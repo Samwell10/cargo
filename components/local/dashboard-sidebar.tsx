@@ -1,3 +1,4 @@
+"use client"
 import { CreditCard, File, Home, MessageCircleMore } from "lucide-react";
 
 import {
@@ -13,7 +14,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-
+import { usePathname } from "next/navigation";
 // Menu items for the first section.
 const mainItems = [
   {
@@ -58,10 +59,11 @@ const ticketItems = [
 ];
 
 export function DashboardSidebar() {
+  const pathname = usePathname();
   return (
     <Sidebar>
       <SidebarHeader className="p-4">
-        <h1 className="text-[24px] font-bold text-[#161616] font-satoshi">
+        <h1 className="text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi">
           cargopaid
         </h1>
       </SidebarHeader>
@@ -73,8 +75,8 @@ export function DashboardSidebar() {
             <SidebarMenu>
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <a href={item.url} className="flex items-center gap-2">
+                  <SidebarMenuButton asChild isActive={item.url === pathname}>
+                    <a href={item.url} className="">
                       <item.icon />
                       <span>{item.title}</span>
                     </a>

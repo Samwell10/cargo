@@ -2,28 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-
 @font-face {
   font-family: "Satoshi";
   src: url("/fonts/satoshi/Satoshi-Medium.ttf") format("truetype");
-  font-weight: 500; 
+  font-weight: 500;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Inter-Display";
   src: url("/fonts/interDisplay/InterVariable.ttf") format("truetype");
-  font-weight: 100 900; 
+  font-weight: 100 900;
   font-style: normal;
 }
-
-
 
 body {
   font-family: "Inter-Display", sans-serif;
 }
-
-
 
 @layer base {
   :root {
@@ -104,4 +99,22 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.react-tel-input .form-control {
+  position: relative;
+  font-size: 14px;
+  letter-spacing: 0.01rem;
+  padding-left: 48px;
+  margin-left: 0;
+  box-shadow: #f1f1f1 0px 0px 0px 0.5px;
+  background: #fff;
+  border: 2px solid #f1f1f1;
+  border-radius: 12px !important;
+  line-height: 25px;
+  height: 48px !important;
+  width: 100% !important;
+  outline: none;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 }

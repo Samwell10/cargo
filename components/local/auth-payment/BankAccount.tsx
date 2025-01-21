@@ -22,7 +22,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { paymentSchema } from "@/lib/zodSchema";
+import { userPaymentSchema } from "@/lib/zodSchema";
 import { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
 
@@ -40,8 +40,8 @@ export default function BankAccount() {
   //   },
   // ] = useLoginMutation();
 
-  const form = useForm<z.infer<typeof paymentSchema>>({
-    resolver: zodResolver(paymentSchema),
+  const form = useForm<z.infer<typeof userPaymentSchema>>({
+    resolver: zodResolver(userPaymentSchema),
     defaultValues: {
       bankName: "",
       bankBranch: "",
@@ -49,7 +49,7 @@ export default function BankAccount() {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof paymentSchema>) => {
+  const onSubmit = async (values: z.infer<typeof userPaymentSchema>) => {
     setGlobalError("");
     try {
       console.log(values);

@@ -1,19 +1,53 @@
 import { z } from "zod";
 
 export const signUpSchema = z.object({
-    name: z
-        .string({ required_error: "Business name is required" })
-        .min(1, "Business Name is required"),
+    first_name: z
+        .string({ required_error: "First name is required" })
+        .min(1, "First name is required"),
+    last_name: z
+        .string({ required_error: "Last name is required" })
+        .min(1, "Last name is required"),
+    address: z.string().optional(), // Initially optional
+    name: z.string().optional(), // Initially optional
     email: z
         .string({ required_error: "Email is required" })
         .email("Invalid email address"),
-    userType: z
-        .enum(["business", "agent"], { required_error: "User type is required" }),
+    phone_number: z
+        .string()
+        .regex(/^\+?[0-9\s-]+$/, "Invalid phone number format")
+        .min(10, "Phone number must be at least 10 digits"),
+    role: z
+        .enum(["CLIENT", "AGENT"], { required_error: "User role is required" }),
+    password: z
+        .string({ required_error: "Password is required" })
+        .min(6, "Password must be at least 6 characters long"),
+}).refine(
+    (data) => data.role === "AGENT" || !!data.address?.trim(),
+    {
+        message: "Address is required for clients",
+        path: ["address"], // Attach error to "address" field
+    }
+)
+    .refine(
+        (data) => data.role === "AGENT" || !!data.name?.trim(),
+        {
+            message: "Business name is required for clients",
+            path: ["name"], // Attach error to "name" field
+        }
+    );
+
+
+
+export const signInSchema = z.object({
+
+    email: z
+        .string({ required_error: "Email is required" })
+        .email("Invalid email address"),
+
     password: z
         .string({ required_error: "Password is required" })
         .min(6, "Password must be at least 6 characters long"),
 });
-
 export const kycSchema = z.object({
     country: z
         .string({ required_error: "Country is required" })
@@ -38,7 +72,7 @@ export const kycSchema = z.object({
         ),
 });
 
-export const paymentSchema = z.object({
+export const userPaymentSchema = z.object({
     bankName: z
         .string({ required_error: "Bank is required" })
         .min(1, "Bank is required"),
@@ -63,5 +97,35 @@ export const cardSchema = z.object({
     expiryDate: z.date({
         required_error: "A date of birth is required.",
     }),
-    
+
+});
+
+export const paymentSchema = z.object({
+    name: z
+        .string({ required_error: "Business name is required" })
+        .min(1, "Business Name is required"),
+    email: z
+        .string({ required_error: "Email is required" })
+        .email("Invalid email address"),
+    address: z.string({ required_error: "Address is required" }).min(1, "Address is required"),
+    amount: z.coerce
+        .number()
+        .min(0, "Amount must be greater than 0"),
+    currency: z.string({ required_error: "Currency is required" }).min(1, "Currency is required"),
+    purpose: z.string({ required_error: "Purpose of Payment is required" }).min(1, "Purpose of Payment is required"),
+    document: z
+        .object({
+            name: z.string(),
+            type: z.string(),
+            size: z.number().max(5 * 1024 * 1024), // 5MB max size
+        })
+        .nullable()
+        .refine(
+            (file) => file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name),
+            { message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed." }
+        )
+        .refine(
+            (file) => file !== null, // Ensure at least one file is uploaded
+            { message: "Please upload a file." }
+        ),
 });

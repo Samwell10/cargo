@@ -20,31 +20,38 @@ export default function PaymentProcessing() {
   ];
 
   return (
-    <div className="p-4 bg-white rounded-[16px] space-y-4 border ">
+    <div className="p-4 bg-white dark:bg-gray-800 rounded-[16px] space-y-4 border dark:border-gray-700">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="font-satoshi font-semibold">Payment Processing</h2>
+        <h2 className="font-satoshi font-semibold text-black dark:text-white">
+          Payment Processing
+        </h2>
         <Button size="sm" variant={"secondary"}>
           See more <ChevronRight />
         </Button>
-      </div>{" "}
+      </div>
+
       {/* Payments List */}
       <ul className="space-y-4 overflow-auto min-h-[100px]">
         {payments.map((payment, index) => (
           <li
             key={index}
-            className="flex justify-between items-center border-t pt-2"
+            className="flex justify-between items-center border-t pt-2 border-gray-200 dark:border-gray-700"
           >
             <div>
-              <h3 className="text-sm font-medium text-black">{payment.name}</h3>
-              <p className="text-xs text-gray-500">
+              <h3 className="text-sm font-medium text-black dark:text-white">
+                {payment.name}
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {payment.date} • {payment.time}
               </p>
             </div>
-            <span className="text-xs text-green-500 bg-green-100 px-2 py-0.5 rounded-full inline-block mt-1">
+            <span className="text-xs text-green-500 bg-green-100 dark:bg-green-900 px-2 py-0.5 rounded-full inline-block mt-1">
               {payment.status}
             </span>
-            <p className="text-sm font-semibold text-black">{payment.amount}</p>
+            <p className="text-sm font-semibold text-black dark:text-white">
+              {payment.amount}
+            </p>
           </li>
         ))}
       </ul>

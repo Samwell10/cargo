@@ -1,0 +1,178 @@
+"use client";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useForm } from "react-hook-form";
+import { Loader2 } from "lucide-react";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { signInSchema } from "@/lib/zodSchema";
+import { useState } from "react";
+import ErrorMessage from "@/components/local/errorMessage";
+import { useLoginMutation } from "@/redux/appData";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+export default function SignInPage() {
+  const [globalError, setGlobalError] = useState<string>("");
+
+  const router = useRouter();
+  const [
+    login,
+    {
+      isLoading: isLoadingLogin,
+      // isSuccess: isSuccessLogin,
+      // isError: isErrorLogin,
+      // error: errorLogin,
+    },
+  ] = useLoginMutation();
+
+  const form = useForm<z.infer<typeof signInSchema>>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof signInSchema>) => {
+    setGlobalError("");
+    try {
+      console.log(values);
+
+      const response = await login(values);
+
+      console.log(response);
+      if (response?.data?.status) {
+        toast.success(`Login Successful`);
+        // if kyc is not done else go to dashboard
+        router.push("/kyc");
+      } else {
+        toast.error("An unexpected error occurred.");
+      }
+    } catch (error) {
+      // toast.error("An unexpected error occurred.");
+      setGlobalError("An unexpected error occurred.");
+      console.error("An error occurred:", error);
+    }
+  };
+
+  // React.useEffect(() => {
+  //   if (isSuccessLogin) {
+  //     toast.success(`Login Successful`, {
+  //       position: "top-center",
+  //     });
+  //   } else if (isErrorLogin) {
+  //     if ("data" in errorLogin && typeof errorLogin.data === "object") {
+  //       const errorMessage = (errorLogin.data as { message?: string })?.message;
+  //       setGlobalError(errorMessage || "Login failed.");
+  //       toast.error(errorMessage || "Login failed.", {
+  //         position: "top-center",
+  //       });
+  //     } else {
+  //       setGlobalError("An unexpected error occurred.");
+  //       toast.error("An unexpected error occurred.", {
+  //         position: "top-center",
+  //       });
+  //     }
+  //   }
+  // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
+
+  return (
+    <div className="flex flex-col items-center justify-center h-screen max-w-md mx-auto ">
+      <div className="w-full border p-6 rounded-[16px]">
+        <h1 className="text-xl lg:text-[40px] font-medium mb-4 font-satoshi">
+          Sign In
+        </h1>
+        <p className="text-sm text-gray-500 mb-6">
+          Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
+        </p>
+
+        <div className="">
+          {globalError && <ErrorMessage error={globalError} />}
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel className="font-semibold text-base">
+                      Email
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        className="w-full"
+                        type="email"
+                        placeholder="Business"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel className="font-semibold text-base">
+                      Password
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        className=" "
+                        type="password"
+                        placeholder="Password"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="w-full mt-5">
+                {isLoadingLogin ? (
+                  <Button
+                    disabled
+                    className="flex items-center justify-center gap-1 w-full"
+                    type="submit"
+                  >
+                    {" "}
+                    <span>Please wait</span>
+                    <Loader2 className="animate-spin" />
+                  </Button>
+                ) : (
+                  <Button className="w-full" type="submit">
+                    Sign In
+                  </Button>
+                )}
+              </div>
+            </form>
+          </Form>
+        </div>
+
+        <p className="mt-4 text-base text-gray-500 text-center">
+          Don&apos;t have an account?{" "}
+          <a href="/signup" className="font-semibold underline">
+            Signup
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}
