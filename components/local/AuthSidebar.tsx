@@ -3,17 +3,17 @@ import { DollarSign, ListChecks, Lock, UserRoundPlus } from "lucide-react";
 
 export default function AuthSidebar() {
   return (
-    <div className="dark:bg-gray-900 dark:text-gray-100 p-6 rounded-lg">
+    <div className="dark:bg-gray-900 dark:text-gray-100 p-3">
       {/* Logo */}
-      <div className="mb-6">
-        <h1 className="text-[32px] font-bold dark:text-gray-100 text-[#161616] font-satoshi">
+      <div className="mb-4">
+        <h1 className="text-[28px] font-bold dark:text-gray-100 text-[#161616] font-satoshi">
           cargopaid
         </h1>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-7">
         {/* Step 1 */}
-        <div className="flex items-start space-x-4">
+        <div className="flex items-start space-x-3">
           <div className="flex flex-col items-center">
             <div className="w-12 h-12 flex items-center justify-center text-primary rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 dark:border-gray-700">
               <UserRoundPlus className="w-5 h-5 bg-secondary" />

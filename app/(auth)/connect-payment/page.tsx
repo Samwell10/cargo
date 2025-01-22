@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ConnectPayment() {
   return (
-    <div className=" w-full">
+    <div className="w-full">
       <h1 className="text-xl lg:text-[40px] font-medium mb-4 font-satoshi">
         Connect Payment{" "}
       </h1>
@@ -18,7 +18,7 @@ export default function ConnectPayment() {
 
       <div className="">
         <Tabs defaultValue="bank" className="">
-          <TabsList>
+          <TabsList className="">
             <TabsTrigger value="bank">Bank Account</TabsTrigger>
             <TabsTrigger value="card">Credit/Debit Card</TabsTrigger>
             <TabsTrigger value="gateway">Payment Gateways</TabsTrigger>

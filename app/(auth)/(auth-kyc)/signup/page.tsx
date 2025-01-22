@@ -112,10 +112,10 @@ export default function SignUpPage() {
   const role = form.watch("role");
   return (
     <div className=" w-full">
-      <h1 className="text-xl lg:text-[40px] font-medium mb-4 font-satoshi">
+      <h1 className="text-xl lg:text-[30px] xl:text-[40px] font-medium mb-4 font-satoshi">
         Sign Up
       </h1>
-      <p className="text-sm text-gray-500 mb-6">
+      <p className="text-sm text-gray-500 mb-4">
         Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
       </p>
 
@@ -123,7 +123,7 @@ export default function SignUpPage() {
         {globalError && <ErrorMessage error={globalError} />}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
             <div className="flex md:flex-row flex-col items-center w-full gap-3">
               <FormField
                 control={form.control}
@@ -204,8 +204,6 @@ export default function SignUpPage() {
                         value={field.value}
                         onChange={field.onChange}
                         country="ng"
-                        // containerClass="w-full"
-                        inputClass="bg-red-500"
                       />
                     </FormControl>
                     <FormMessage />
