@@ -84,9 +84,9 @@ export const api = createApi({
       },
     }),
 
-    verifyToken: builder.mutation({
+    verifyEmail: builder.mutation({
       query: (credentials) => ({
-        url: "/auth/verify-token",
+        url: "/user/verify/",
         method: "POST",
         body: credentials,
         headers: { "Content-Type": "application/json" },
@@ -103,6 +103,42 @@ export const api = createApi({
     resendVerifyToken: builder.mutation({
       query: (credentials) => ({
         url: "/auth/resend-token",
+        method: "POST",
+        body: credentials,
+        headers: { "Content-Type": "application/json" },
+      }),
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
+    getUser: builder.query({
+      query: () => "/user/me/",
+      headers: { "Content-Type": "application/json" },
+    }),
+    logout: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/logout/",
+        method: "POST",
+        body: credentials,
+        headers: { "Content-Type": "application/json" },
+      }),
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
+    tokenRefresh: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/token/refresh/",
         method: "POST",
         body: credentials,
         headers: { "Content-Type": "application/json" },
@@ -675,9 +711,13 @@ export const api = createApi({
 
 export const {
   useRegisterMutation,
-  useVerifyTokenMutation,
-  useResendVerifyTokenMutation,
+  useVerifyEmailMutation,
   useLoginMutation,
+  useLogoutMutation,
+  useGetUserQuery,
+  useTokenRefreshMutation,
+
+  useResendVerifyTokenMutation,
   useLostPasswordMutation,
   useChangePasswordMutation,
   useVerifyPasswordLinkMutation,

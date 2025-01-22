@@ -1,4 +1,4 @@
-// SignupPage.tsx
+
 "use client";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,21 +30,16 @@ import PhoneInput from "react-phone-input-international";
 import "react-phone-input-international/lib/style.css";
 import { useRegisterMutation } from "@/redux/appData";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SignUpPage() {
   const [globalError, setGlobalError] = useState<string>("");
   const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
   const router = useRouter();
-  const [
-    register,
-    {
-      isLoading: isLoadingRegister,
-      // isSuccess: isSuccessRegister,
-      // isError: isErrorRegister,
-      // error: errorRegister,
-    },
-  ] = useRegisterMutation();
+  const searchParams = useSearchParams();
+  const verificationStatus = searchParams?.get("status");
+
+  const [register, { isLoading: isLoadingRegister }] = useRegisterMutation();
 
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
@@ -63,22 +58,22 @@ export default function SignUpPage() {
   const onSubmit = async (values: z.infer<typeof signUpSchema>) => {
     setGlobalError("");
     try {
-      console.log(values);
       const credentials = {
         first_name: values.first_name,
         last_name: values.last_name,
         email: values.email,
         phone_number: values.phone_number,
         role: values.role,
-        business: { name: values.name, address: values.address },
         password: values.password,
+        ...(values.role === "CLIENT" && {
+          business: { name: values.name, address: values.address },
+        }),
       };
 
       const response = await register(credentials);
-      console.log(response);
       if (response?.data?.status) {
-        toast.success(`Registeration Successful`);
-        router.push("/login");
+        toast.success(`Registration Successful`);
+        router.push("/signup?status=verification");
       } else {
         toast.error("An unexpected error occurred.");
       }
@@ -89,29 +84,34 @@ export default function SignUpPage() {
     }
   };
 
-  // React.useEffect(() => {
-  //   if (isSuccessRegister) {
-  //     toast.success(`Login Successful`, {
-  //       position: "top-center",
-  //     });
-  //   } else if (isErrorRegister) {
-  //     if ("data" in errorRegister && typeof errorRegister.data === "object") {
-  //       const errorMessage = (errorRegister.data as { message?: string })?.message;
-  //       setGlobalError(errorMessage || "Login failed.");
-  //       toast.error(errorMessage || "Login failed.", {
-  //         position: "top-center",
-  //       });
-  //     } else {
-  //       setGlobalError("An unexpected error occurred.");
-  //       toast.error("An unexpected error occurred.", {
-  //         position: "top-center",
-  //       });
-  //     }
-  //   }
-  // }, [isSuccessRegister, isErrorRegister, errorRegister, router]);
+  if (verificationStatus === "verification") {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen w-full">
+        <div className="p-6 max-w-md w-full text-center">
+          <h2 className="text-2xl font-bold text-green-600 mb-4">
+            Email Verification Needed
+          </h2>
+          <p className="text-gray-600 mb-6">
+            We've sent a verification link to your email. Please check your
+            inbox (and spam folder) to verify your email and activate your
+            account.
+          </p>
+          <img
+            src="/images/email.jpg"
+            alt="Email Verification"
+            className="w-48 mx-auto mb-6"
+          />
+          <Button className="w-full" onClick={() => router.push("/login")}>
+            Go to Login
+          </Button>
+        </div>
+      </div>
+    );
+  }
   const role = form.watch("role");
+
   return (
-    <div className=" w-full">
+    <div className="w-full">
       <h1 className="text-xl lg:text-[30px] xl:text-[40px] font-medium mb-4 font-satoshi">
         Sign Up
       </h1>
@@ -120,8 +120,7 @@ export default function SignUpPage() {
       </p>
 
       <div className="">
-        {globalError && <ErrorMessage error={globalError} />}
-
+        {globalError && <ErrorMessage error={globalError} />}{" "}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
             <div className="flex md:flex-row flex-col items-center w-full gap-3">
@@ -169,7 +168,6 @@ export default function SignUpPage() {
                 )}
               />
             </div>
-
             <div className="flex md:flex-row flex-col items-center w-full gap-3">
               <FormField
                 control={form.control}
@@ -211,7 +209,6 @@ export default function SignUpPage() {
                 )}
               />
             </div>
-
             <FormField
               control={form.control}
               name="role"
@@ -239,7 +236,6 @@ export default function SignUpPage() {
                 </FormItem>
               )}
             />
-
             {role === "CLIENT" && (
               <div className="flex md:flex-row flex-col items-center w-full gap-3">
                 <FormField
@@ -287,7 +283,6 @@ export default function SignUpPage() {
                 />
               </div>
             )}
-
             <div className="flex md:flex-row flex-col items-center w-full gap-3">
               <FormField
                 control={form.control}
@@ -329,8 +324,7 @@ export default function SignUpPage() {
                   </Link>
                 </span>
               </label>
-            </div>
-
+            </div>{" "}
             <div className="w-full mt-5">
               {isLoadingRegister ? (
                 <Button
@@ -338,7 +332,6 @@ export default function SignUpPage() {
                   className="flex items-center justify-center gap-1 w-full"
                   type="submit"
                 >
-                  {" "}
                   <span>Please wait</span>
                   <Loader2 className="animate-spin" />
                 </Button>
@@ -350,14 +343,13 @@ export default function SignUpPage() {
             </div>
           </form>
         </Form>
+        <p className="mt-4 text-base text-gray-500 text-center">
+          Have an account?{" "}
+          <Link href="/login" className="font-semibold underline">
+            Login
+          </Link>
+        </p>
       </div>
-
-      <p className="mt-4 text-base text-gray-500 text-center">
-        Have an account?{" "}
-        <a href="/login" className="font-semibold underline">
-          Login
-        </a>
-      </p>
     </div>
   );
 }

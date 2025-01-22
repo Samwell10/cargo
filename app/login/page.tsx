@@ -53,8 +53,11 @@ export default function SignInPage() {
       console.log(response);
       if (response?.data?.status) {
         toast.success(`Login Successful`);
-        // if kyc is not done else go to dashboard
-        router.push("/kyc");
+        if (response?.data?.kyc_status === "Not Verified") {
+          router.push("/kyc");
+        } else {
+          router.push("/");
+        }
       } else {
         toast.error("An unexpected error occurred.");
       }
