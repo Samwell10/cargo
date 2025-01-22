@@ -1,0 +1,31 @@
+import ContractTemplates from "./ContractTemplates";
+
+const templates = [
+  {
+    title: "Letter of Intent (LOI)",
+    description: "Outline preliminary agreements before formal contracts",
+  },
+  {
+    title: "Corporate Purchase Agreement (CPA)",
+    description: "Govern the terms of the sale of goods or services",
+  },
+  
+];
+
+const ClauseLibrary = () => {
+  return (
+    <div className="p-3 border rounded-[16px] bg-white dark:bg-gray-800 dark:border-gray-700">
+      <div className="flex gap-2 items-center mb-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+          Clause Library
+        </h2>
+        <span className="text-sm text-blue-600 bg-blue-100 dark:text-blue-400 dark:bg-blue-600 px-3 py-1 rounded-full">
+          2
+        </span>
+      </div>
+      <ContractTemplates templates={templates} />
+    </div>
+  );
+};
+
+export default ClauseLibrary;

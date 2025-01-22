@@ -19,3 +19,20 @@ export interface IPayment {
 }
 
 
+export interface ChildFormRef {
+    validateAndGetData: () => Promise<{
+        isValid: boolean;
+        values: any;
+        errors: any;
+    }>;
+}
+
+
+export interface Template {
+    title: string;
+    description: string;
+}
+
+export interface ContractTemplatesProps {
+    templates: Template[]; 
+}
