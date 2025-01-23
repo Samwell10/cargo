@@ -1,7 +1,7 @@
 "use client";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-
+import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
@@ -53,11 +53,12 @@ export default function SignInPage() {
       console.log(response);
       if (response?.data?.status) {
         toast.success(`Login Successful`);
-        if (response?.data?.kyc_status === "Not Verified") {
-          router.push("/kyc");
-        } else {
-          router.push("/");
-        }
+        // if (response?.data?.kyc_status === "Not Verified") {
+        //   router.push("/onboarding/kyc");
+        // } else {
+        //   router.push("/");
+        // }
+        router.push("/");
       } else {
         toast.error("An unexpected error occurred.");
       }
@@ -67,6 +68,19 @@ export default function SignInPage() {
       console.error("An error occurred:", error);
     }
   };
+
+  // useEffect(() => {
+  //   // Clear the refresh interval on component unmount
+  //   return () => {
+  //     const { refreshIntervalId } = useSelector(
+  //       (state) => state.refreshInterval
+  //     );
+  //     if (refreshIntervalId) {
+  //       clearInterval(refreshIntervalId);
+  //       dispatch(clearRefreshIntervalId());
+  //     }
+  //   };
+  // }, []);
 
   // React.useEffect(() => {
   //   if (isSuccessLogin) {
@@ -90,92 +104,104 @@ export default function SignInPage() {
   // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen max-w-md mx-auto ">
-      <div className="w-full border p-6 rounded-[16px]">
-        <h1 className="text-xl lg:text-[40px] font-medium mb-4 font-satoshi">
-          Sign In
-        </h1>
-        <p className="text-sm text-gray-500 mb-6">
-          Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
-        </p>
+    <div className='flex flex-col items-center justify-center h-screen max-w-md mx-auto '>
+      <AnimatePresence>
+        <motion.div
+          key='signInForm' // Make sure key is constant for this component to animate once
+          initial={{ opacity: 0, y: 20 }} // Starting animation state
+          animate={{ opacity: 1, y: 0 }} // Ending animation state
+          transition={{ duration: 1 }} // Transition duration
+        >
+          <div className='w-full border p-6 rounded-[16px]'>
+            <h1 className='text-xl lg:text-[40px] font-medium mb-4 font-satoshi'>
+              Sign In
+            </h1>
+            <p className='text-sm text-gray-500 mb-6'>
+              Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
+            </p>
 
-        <div className="">
-          {globalError && <ErrorMessage error={globalError} />}
+            <div className=''>
+              {globalError && <ErrorMessage error={globalError} />}
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="w-full">
-                    <FormLabel className="font-semibold text-base">
-                      Email
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        className="w-full"
-                        type="email"
-                        placeholder="Business"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className='space-y-4'
+                >
+                  <FormField
+                    control={form.control}
+                    name='email'
+                    render={({ field }) => (
+                      <FormItem className='w-full'>
+                        <FormLabel className='font-semibold text-base'>
+                          Email
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            className='w-full'
+                            type='email'
+                            placeholder='Business'
+                            autoComplete='off'
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="w-full">
-                    <FormLabel className="font-semibold text-base">
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        className=" "
-                        type="password"
-                        placeholder="Password"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name='password'
+                    render={({ field }) => (
+                      <FormItem className='w-full'>
+                        <FormLabel className='font-semibold text-base'>
+                          Password
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            className=' '
+                            type='password'
+                            placeholder='Password'
+                            autoComplete='off'
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <div className="w-full mt-5">
-                {isLoadingLogin ? (
-                  <Button
-                    disabled
-                    className="flex items-center justify-center gap-1 w-full"
-                    type="submit"
-                  >
-                    {" "}
-                    <span>Please wait</span>
-                    <Loader2 className="animate-spin" />
-                  </Button>
-                ) : (
-                  <Button className="w-full" type="submit">
-                    Sign In
-                  </Button>
-                )}
-              </div>
-            </form>
-          </Form>
-        </div>
+                  <div className='w-full mt-5'>
+                    {isLoadingLogin ? (
+                      <Button
+                        disabled
+                        className='flex items-center justify-center gap-1 w-full'
+                        type='submit'
+                      >
+                        {" "}
+                        <span>Please wait</span>
+                        <Loader2 className='animate-spin' />
+                      </Button>
+                    ) : (
+                      <Button className='w-full' type='submit'>
+                        Sign In
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </Form>
+            </div>
 
-        <p className="mt-4 text-base text-gray-500 text-center">
-          Don&apos;t have an account?{" "}
-          <a href="/signup" className="font-semibold underline">
-            Signup
-          </a>
-        </p>
-      </div>
+            <p className='mt-4 text-base text-gray-500 text-center'>
+              Don&apos;t have an account?{" "}
+              <a href='/signup' className='font-semibold underline'>
+                Signup
+              </a>
+            </p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

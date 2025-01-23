@@ -101,20 +101,64 @@ body {
   }
 }
 
+/* Common styles for both light and dark modes */
 .react-tel-input .form-control {
-  position: relative;
-  font-size: 14px;
-  letter-spacing: 0.01rem;
-  padding-left: 48px;
-  margin-left: 0;
-  box-shadow: #f1f1f1 0px 0px 0px 0.5px;
-  background: #fff;
-  border: 2px solid #f1f1f1;
+  position: relative !important;
+  font-size: 14px !important;
+  letter-spacing: 0.01rem !important;
+  padding-left: 48px !important;
+  margin-left: 0 !important;
+  box-shadow: #f1f1f1 0px 0px 0px 0.5px !important;
   border-radius: 12px !important;
-  line-height: 25px;
+  line-height: 25px !important;
   height: 40px !important;
   width: 100% !important;
-  outline: none;
+  outline: none !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+}
+
+/* Light Mode Styles */
+@media (prefers-color-scheme: light) {
+  .react-tel-input .form-control {
+    background: #fff !important; /* White background for light mode */
+    border: 2px solid #f1f1f1 !important; /* Light grey border */
+    color: #333 !important; /* Dark text for light mode */
+  }
+
+  /* Placeholder color for light mode */
+  .react-tel-input .form-control::placeholder {
+    color: #888 !important; /* Light grey placeholder text */
+  }
+
+  /* Focus state for light mode */
+  .react-tel-input .form-control:focus {
+    border-color: #6a82fb !important; /* Highlight on focus */
+    box-shadow: 0 0 0 0.5px #6a82fb !important; /* Blue glow on focus */
+  }
+}
+
+
+/* Dark Mode Styles */
+@media (prefers-color-scheme: dark) {
+  .react-tel-input .form-control {
+    background: #000 !important; /* Dark background for dark mode */
+    border: 2px solid #444 !important; /* Darker border for dark mode */
+    color: #fff !important; /* Light text for dark mode */
+  }
+
+  /* Placeholder color for dark mode */
+  .react-tel-input .form-control::placeholder {
+    color: #aaa !important; /* Light grey placeholder text */
+  }
+
+  /* Focus state for dark mode */
+  .react-tel-input .form-control:focus {
+    border-color: #6a82fb !important; /* Highlight on focus */
+    box-shadow: 0 0 0 0.5px #6a82fb !important; /* Blue glow on focus */
+  }
+
+  .selected-flag {
+    background-color: #000 !important;
+  }
 }

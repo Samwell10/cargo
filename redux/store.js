@@ -1,35 +1,45 @@
-// src/store.js
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { persistStore, persistReducer } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 import { api } from "./appData";
-import authReducer from "./slices/authSlice";
-import cartReducer from "./slices/cartSlice";
-import favoritesReducer from "./slices/favoriteSlice";
+import userReducer from "./slices/userSlice";
+import refreshIntervalReducer from "./slices/refreshIntervalSlice";
 
-
-const persistConfig = {
-  key: "authYoa",
+// Persist configuration for the user slice
+const userPersistConfig = {
+  key: "user_cargo",
   storage,
 };
 
-const persistedAuthReducer = persistReducer(persistConfig, authReducer);
+// Persist configuration for the refreshInterval slice
+const refreshIntervalPersistConfig = {
+  key: "refresh_interval",
+  storage,
+};
 
+// Create persisted reducers
+const persistedUserReducer = persistReducer(userPersistConfig, userReducer);
+const persistedRefreshIntervalReducer = persistReducer(
+  refreshIntervalPersistConfig,
+  refreshIntervalReducer
+);
+
+// Configure the Redux store
 export const store = configureStore({
   reducer: {
     [api.reducerPath]: api.reducer,
-    auth: persistedAuthReducer,
-    // user: userReducer,
-    cart: cartReducer,
-    favorites: favoritesReducer,
+    user: persistedUserReducer,
+    refreshInterval: persistedRefreshIntervalReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: false,
+      serializableCheck: false, // Required for redux-persist
     }).concat(api.middleware),
 });
 
+// Create the persistor
 export const persistor = persistStore(store);
 
+// Enable listeners for RTK Query
 setupListeners(store.dispatch);

@@ -1,80 +1,72 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { jwtDecode } from "jwt-decode";
-import Cookies from "js-cookie";
-import { clearCredentials, setCredentials } from "./slices/authSlice";
+
+import { clearUserInfo, setUserInfo } from "./slices/userSlice";
+
+import { clearRefreshIntervalId } from "./slices/refreshIntervalSlice";
+
 import { base_url } from "@/lib/constants";
 
+import {
+  getCookie,
+  setCookie,
+  scheduleAccessTokenRefresh,
+} from "@/lib/session";
+
 const baseQuery = fetchBaseQuery({
-  // baseUrl: "http://localhost:5004/api/",
   baseUrl: base_url,
+
   prepareHeaders: (headers) => {
-    const token = Cookies.get("token");
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
+    const access_token = getCookie("access_token");
+
+    if (access_token && access_token !== "undefined") {
+      headers.set("Authorization", `Bearer ${access_token}`);
     }
 
     return headers;
   },
-  // Custom response handler to handle text responses
-  async responseHandler(response, api) {
-    const text = await response.text();
-    try {
-      const jsonResponse = JSON.parse(text);
 
-      if (jsonResponse && jsonResponse.message === "jwt expired") {
-        Cookies.remove("token");
+  // async responseHandler(args, api, extraOptions) {
+  //   const result = await baseQuery(args, api, extraOptions);
 
-        // Dispatch logout to clear Redux state
-        api.dispatch(clearCredentials());
-        window.location.href = "/my-account";
-      }
+  //   if (result?.error?.status === 401) {
+  //     const refresh_token = getCookie("refresh_token");
 
-      return jsonResponse;
-    } catch {
-      return text; // If JSON parsing fails, return the raw text
-    }
-  },
+  //     if (refresh_token) {
+  //       const refreshResult = await api.dispatch(
+  //         api.endpoints.tokenRefresh.initiate({ refresh_token: refresh_token })
+  //       );
+
+  //       if (refreshResult?.data) {
+  //         setCookie("access_token", refreshResult?.data?.access, 15);
+
+  //         return await baseQuery(args, api, extraOptions);
+  //       }
+  //     }
+  //   }
+
+  //   return result;
+  // },
 });
 
 export const api = createApi({
   reducerPath: "api",
+
   baseQuery,
-  tagTypes: ["Category", "Product", "Order", "OrderID", "Driver"],
+
+  tagTypes: ["User"],
 
   endpoints: (builder) => ({
-    // start optimistic updates yet to be tested
-
-    // addCategory: builder.mutation({
-    //   query: (formData) => ({
-    //     url: "/category/create",
-    //     method: "POST",
-    //     body: formData,
-    //   }),
-    //   onQueryStarted: async (arg, {  queryFulfilled }) => {
-    //     const patchResult = dispatch(
-    //       api.util.updateQueryData("getAllCategory", undefined, (draft) => {
-    //         draft.push(arg); // Add the new category optimistically
-    //       })
-    //     );
-    //     try {
-    //       await queryFulfilled;
-    //     } catch (err) {
-    //       patchResult.undo(); // Rollback on error
-    //       console.error("Category add failed:", err);
-    //     }
-    //   },
-    //   invalidatesTags: ["Category"],
-    // }),
-
-    // end optimistic updates
-
     register: builder.mutation({
       query: (credentials) => ({
         url: "/user/register/",
+
         method: "POST",
+
         body: credentials,
+
         headers: { "Content-Type": "application/json" },
       }),
+
       onQueryStarted: async (arg, { queryFulfilled }) => {
         try {
           await queryFulfilled;
@@ -87,26 +79,14 @@ export const api = createApi({
     verifyEmail: builder.mutation({
       query: (credentials) => ({
         url: "/user/verify/",
-        method: "POST",
-        body: credentials,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
 
-    resendVerifyToken: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/resend-token",
         method: "POST",
+
         body: credentials,
+
         headers: { "Content-Type": "application/json" },
       }),
+
       onQueryStarted: async (arg, { queryFulfilled }) => {
         try {
           await queryFulfilled;
@@ -118,20 +98,48 @@ export const api = createApi({
 
     getUser: builder.query({
       query: () => "/user/me/",
+      providesTags: ["User"],
       headers: { "Content-Type": "application/json" },
+      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
+        try {
+          const result = await queryFulfilled;
+          // console.log("getUser response:", result);
+          dispatch(setUserInfo(result?.data?.data));
+          document.cookie = `user=${JSON.stringify(
+            result?.data?.data
+          )}; path=/; max-age=604800`;
+        } catch (err) {
+          console.error("getUser query failed:", err);
+        }
+      },
     }),
     logout: builder.mutation({
       query: (credentials) => ({
         url: "/user/logout/",
+
         method: "POST",
+
         body: credentials,
+
         headers: { "Content-Type": "application/json" },
       }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
+
+      onQueryStarted: async (arg, { dispatch, queryFulfilled }) => {
         try {
           await queryFulfilled;
+
+          document.cookie =
+            "access_token=; max-age=0; path=/; Secure; SameSite=Strict";
+
+          document.cookie =
+            "refresh_token=; max-age=0; path=/; Secure; SameSite=Strict";
+          document.cookie = "user=; max-age=0; path=/; Secure; SameSite=Strict";
+          dispatch(clearUserInfo());
+          dispatch(clearRefreshIntervalId());
+
+          window.location.href = "/login";
         } catch (err) {
-          console.error("Register failed:", err);
+          console.error("logout failed:", err);
         }
       },
     }),
@@ -139,13 +147,18 @@ export const api = createApi({
     tokenRefresh: builder.mutation({
       query: (credentials) => ({
         url: "/user/token/refresh/",
+
         method: "POST",
+
         body: credentials,
+
         headers: { "Content-Type": "application/json" },
       }),
+
       onQueryStarted: async (arg, { queryFulfilled }) => {
         try {
-          await queryFulfilled;
+          const r = await queryFulfilled;
+          console.log(r);
         } catch (err) {
           console.error("Register failed:", err);
         }
@@ -160,605 +173,45 @@ export const api = createApi({
         headers: { "Content-Type": "application/json" },
       }),
       onQueryStarted: async (arg, { dispatch, queryFulfilled }) => {
-        // const { setAuthSession } = useSession();
-        try {
-          // const result = await queryFulfilled;
-          await queryFulfilled;
-
-          // const { token } = result.data;
-
-          // const decodedToken = jwtDecode(token);
-          // const { email, name, userId, role } = decodedToken;
-          // console.log(decodedToken);
-
-          // Set credentials in Redux
-          // dispatch(
-          //   setCredentials({ token: result.data.token, userData: decodedToken })
-          // );
-
-          // Set the cookie
-          // Cookies.set("token", result.data.token);
-          // Cookies.set("token", result.data.token, {
-          //   expires: 7,
-          //   secure: true,
-          //   sameSite: "strict",
-          // });
-          // const token = result.data.token;
-          // setAuthSession(token);
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    lostPassword: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/generate-password-link",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    verifyPasswordLink: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/verify-password-link",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    changePassword: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/update-password",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    createOrder: builder.mutation({
-      query: (credentials) => ({
-        url: "/order/create-order",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    updateOrder: builder.mutation({
-      query: ({ credentials, orderId }) => ({
-        url: `/order/update-order/${orderId}`,
-        method: "POST",
-        body: credentials,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Order", "OrderID"],
-    }),
-
-    getAllUserOrders: builder.query({
-      query: () => "/order/user-orders",
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getAllOrders: builder.query({
-      query: () => "/order/all/orders",
-      providesTags: ["Order"],
-
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getUserOrderById: builder.query({
-      query: (orderId) => `/order/${orderId}`,
-      providesTags: ["OrderID"],
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    updateProfile: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/update-profile",
-        method: "PATCH",
-        body: credentials,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled, dispatch }) => {
         try {
           const result = await queryFulfilled;
-
-          const { token } = result.data; // Assume the response contains the updated token
-
-          // Decode the new token to get user details
-          const decodedToken = jwtDecode(token);
-          // Update credentials in Redux
-          dispatch(
-            setCredentials({ token: result.data.token, userData: decodedToken })
+console.log(result);
+          // Save tokens in cookies
+          setCookie("access_token", result?.data?.data?.access_token, 15 * 60);
+          setCookie(
+            "refresh_token",
+            result?.data?.data?.refresh_token,
+            7 * 24 * 60 * 60
           );
 
-          // Update the cookie with the new token
-          Cookies.set("token", result.data.token, {
-            expires: 7,
-            secure: true,
-            sameSite: "strict",
-          });
+          // const refreshIntervalId = await dispatch(
+          //   (state) => state.refreshInterval.refreshIntervalId
+          // ); 
 
-          // console.log("Profile updated successfully and session refreshed.");
+          // Schedule token refresh
+          scheduleAccessTokenRefresh(api, dispatch);
+
+          // Trigger the getUser query
+          await dispatch(api.endpoints.getUser.initiate());
         } catch (err) {
-          console.error("Profile update failed:", err);
+          console.error("Login failed:", err);
         }
       },
-    }),
-
-    getAllCategory: builder.query({
-      query: () => "/category/all-category",
-      providesTags: ["Category"],
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getCategoryById: builder.query({
-      query: (id) => ({
-        url: `/category/${id}`,
-        method: "GET",
-      }),
-    }),
-
-    getAllProduct: builder.query({
-      // query: ({ page, limit, category, min, max, sort }) =>
-      //   `/product/products?page=${page}&limit=${limit}`,
-      query: ({
-        page = 1,
-        limit = 10,
-        category,
-        min,
-        max,
-        sort,
-        inStock,
-        outOfStock,
-      }) => {
-        const queryParams = new URLSearchParams();
-        if (page) queryParams.append("page", page.toString());
-        if (limit) queryParams.append("limit", limit.toString());
-        if (category) {
-          category.forEach((cat) => {
-            queryParams.append("category", cat); // Append each category individually
-          });
-        }
-        if (min) queryParams.append("min", min.toString());
-        if (max) queryParams.append("max", max.toString());
-        if (sort) queryParams.append("sort", sort);
-        if (inStock) queryParams.append("inStock", inStock.toString());
-        if (outOfStock) queryParams.append("outOfStock", outOfStock.toString());
-
-        return `/product/products?${queryParams.toString()}`;
-      },
-      providesTags: ["Product"],
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    search: builder.query({
-      query: ({ title, page = 1, limit = 10 }) =>
-        `/search/products?title=${title}&page=${page}&limit=${limit}`,
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getProductById: builder.query({
-      query: (id) => ({
-        url: `/product/${id}`,
-        method: "GET",
-      }),
-    }),
-    toggleStock: builder.mutation({
-      query: (productId) => ({
-        url: `/product/stock`,
-        method: "POST",
-        body: productId,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    isHot: builder.mutation({
-      query: (productId) => ({
-        url: `/product/isHot`,
-        method: "POST",
-        body: productId,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    bestSeller: builder.mutation({
-      query: (productId) => ({
-        url: `/product/isFeatured`,
-        method: "POST",
-        body: productId,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    deleteProduct: builder.mutation({
-      query: (id) => ({
-        url: `/product/${id}`,
-        method: "DELETE",
-        // body: formData,
-      }),
-
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          // console.log("registered");
-          await queryFulfilled;
-        } catch (err) {
-          console.error("category delete failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    createProduct: builder.mutation({
-      query: (credentials) => ({
-        url: "/product/create-product",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    editProduct: builder.mutation({
-      query: ({ credentials, productId }) => ({
-        url: `/product/${productId}`,
-        method: "PATCH",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Product"],
-    }),
-
-    createCategory: builder.mutation({
-      query: (credentials) => ({
-        url: "/category/create-category",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Category"],
-    }),
-
-    editCategory: builder.mutation({
-      query: ({ credentials, categoryId }) => ({
-        url: `/category/${categoryId}`,
-        method: "PATCH",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Category"],
-    }),
-
-    deleteCategory: builder.mutation({
-      query: (id) => ({
-        url: `/category/${id}`,
-        method: "DELETE",
-        // body: formData,
-      }),
-
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          // console.log("registered");
-          await queryFulfilled;
-        } catch (err) {
-          console.error("category delete failed:", err);
-        }
-      },
-      invalidatesTags: ["Category"],
-    }),
-
-    exportToCsv: builder.query({
-      query: () => ({
-        url: "/product/export/csv/",
-        method: "GET",
-        responseHandler: (response) => response.blob(), // Treat the response as a Blob
-      }),
-    }),
-    confirmPayment: builder.mutation({
-      query: (orderId) => ({
-        url: `/order/confirm-payment/${orderId}`,
-        method: "POST",
-        // body: credentials,
-        headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Order", "OrderID"],
-    }),
-
-    confirmOrder: builder.mutation({
-      query: ({ credentials, orderId }) => {
-        const queryOptions = {
-          url: `/order/${orderId}`,
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        };
-
-        // Add the body only if credentials are provided
-        if (credentials) {
-          queryOptions.body = credentials;
-        }
-
-        return queryOptions;
-      },
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Order confirmation failed:", err);
-        }
-      },
-      invalidatesTags: ["Order", "OrderID"],
-    }),
-
-    getChart: builder.query({
-      query: () => "/order/stats/chart",
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getSummary: builder.query({
-      query: () => "/order/stats/summary",
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    getDrivers: builder.query({
-      query: () => "/driver/all-drivers",
-      providesTags: ["Driver"],
-      headers: { "Content-Type": "application/json" },
-    }),
-
-    createDriver: builder.mutation({
-      query: (credentials) => ({
-        url: "/driver/create",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Driver"],
-    }),
-
-    editDriver: builder.mutation({
-      query: ({ credentials, driverId }) => ({
-        url: `/driver/${driverId}`,
-        method: "PATCH",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-      invalidatesTags: ["Driver"],
-    }),
-
-    deleteDriver: builder.mutation({
-      query: (id) => ({
-        url: `/driver/${id}`,
-        method: "DELETE",
-        // body: formData,
-      }),
-
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          // console.log("registered");
-          await queryFulfilled;
-        } catch (err) {
-          console.error("category delete failed:", err);
-        }
-      },
-      invalidatesTags: ["Driver"],
-    }),
-
-    createContact: builder.mutation({
-      query: (credentials) => ({
-        url: `/contact/create-contact`,
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    createNewsletter: builder.mutation({
-      query: (credentials) => ({
-        url: `/newsletter/create-newsletter`,
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    createAdmin: builder.mutation({
-      query: (credentials) => ({
-        url: "/auth/create-admin",
-        method: "POST",
-        body: credentials,
-        // headers: { "Content-Type": "application/json" },
-      }),
-      onQueryStarted: async (arg, { queryFulfilled }) => {
-        try {
-          await queryFulfilled;
-        } catch (err) {
-          console.error("Register failed:", err);
-        }
-      },
-    }),
-
-    getGoogleSignin: builder.query({
-      query: () => "/google",
-      // headers: { "Content-Type": "application/json" },
+      invalidatesTags: ["User"],
     }),
   }),
 });
 
 export const {
   useRegisterMutation,
+
   useVerifyEmailMutation,
+
   useLoginMutation,
+
   useLogoutMutation,
+
   useGetUserQuery,
+
   useTokenRefreshMutation,
-
-  useResendVerifyTokenMutation,
-  useLostPasswordMutation,
-  useChangePasswordMutation,
-  useVerifyPasswordLinkMutation,
-  useCreateOrderMutation,
-  useUpdateOrderMutation,
-  useGetAllUserOrdersQuery,
-  useGetUserOrderByIdQuery,
-  useUpdateProfileMutation,
-  useToggleStockMutation,
-  useIsHotMutation,
-  useBestSellerMutation,
-  useDeleteCategoryMutation,
-
-  useDeleteProductMutation,
-
-  useGetAllCategoryQuery,
-  useGetCategoryByIdQuery,
-  useLazySearchQuery,
-
-  useGetAllProductQuery,
-  useLazyExportToCsvQuery,
-
-  useGetProductByIdQuery,
-  useGetAllOrdersQuery,
-  useCreateProductMutation,
-  useEditProductMutation,
-  useConfirmPaymentMutation,
-  useConfirmOrderMutation,
-
-  useCreateCategoryMutation,
-  useEditCategoryMutation,
-  useGetChartQuery,
-  useGetSummaryQuery,
-  useCreateContactMutation,
-  useCreateNewsletterMutation,
-  useCreateAdminMutation,
-
-  useGetDriversQuery,
-  useCreateDriverMutation,
-  useEditDriverMutation,
-  useDeleteDriverMutation,
-
-  useGetGoogleSigninQuery,
 } = api;
