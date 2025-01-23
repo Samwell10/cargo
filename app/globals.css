@@ -126,6 +126,10 @@ body {
     color: #333 !important; /* Dark text for light mode */
   }
 
+  .selected-flag {
+    background-color: #fff !important;
+  }
+
   /* Placeholder color for light mode */
   .react-tel-input .form-control::placeholder {
     color: #888 !important; /* Light grey placeholder text */
