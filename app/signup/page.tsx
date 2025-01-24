@@ -72,6 +72,7 @@ export default function SignUpPage() {
       };
 
       const response = await register(credentials);
+      
       if (response?.data?.status) {
         toast.success(`Registration Successful`);
         router.push("/signup?status=verification");
