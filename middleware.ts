@@ -2,7 +2,7 @@
 import { NextResponse, NextRequest } from "next/server";
 
 const authPages = ["/login", "/signup"];
-const protectedPaths = [/\/(?!login|signup).*/]; // Protect all except login, signup
+const protectedPaths = [/^\/(\/.*)?$/, /^\/document(\/.*)?$/, /^\/payment(\/.*)?$/, /^\/onboarding(\/.*)?$/];
 const kycRedirectPath = "/onboarding/kyc";
 
 export async function middleware(request: NextRequest) {
@@ -27,6 +27,7 @@ export async function middleware(request: NextRequest) {
 
     // If no token and accessing a protected page, redirect to login
     const isProtected = protectedPaths.some((path) => path.test(request.nextUrl.pathname));
+    console.log(request.nextUrl.pathname)
     if (!isTokenValid(token) && isProtected) {
         const url = new URL("/login", request.url);
         url.searchParams.set("redirect", request.nextUrl.pathname); // Store the original path as 'redirect'

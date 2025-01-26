@@ -24,7 +24,7 @@ import {
 import { signUpSchema } from "@/lib/zodSchema";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
 import Link from "next/link";
 import PhoneInput from "react-phone-input-international";
@@ -40,7 +40,15 @@ export default function SignUpPage() {
   const searchParams = useSearchParams();
   const verificationStatus = searchParams?.get("status");
 
-  const [register, { isLoading: isLoadingRegister }] = useRegisterMutation();
+  const [
+    register,
+    {
+      isLoading: isLoadingRegister,
+      isSuccess: isSuccessRegister,
+      isError: isErrorRegister,
+      error: errorRegister,
+    },
+  ] = useRegisterMutation();
 
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
@@ -71,20 +79,33 @@ export default function SignUpPage() {
         }),
       };
 
-      const response = await register(credentials);
-      
-      if (response?.data?.status) {
-        toast.success(`Registration Successful`);
-        router.push("/signup?status=verification");
-      } else {
-        toast.error("An unexpected error occurred.");
-      }
+      await register(credentials);
     } catch (error) {
-      toast.error("An unexpected error occurred.");
-      setGlobalError("An unexpected error occurred.");
+      const message =
+        (error as { data?: { message?: string } })?.data?.message ||
+        "An unexpected error occurred.";
+      toast.error(message);
+      setGlobalError(message);
       console.error("An error occurred:", error);
     }
   };
+
+  React.useEffect(() => {
+    if (isSuccessRegister) {
+      toast.success(`Registration Successful`);
+      router.push("/signup?status=verification");
+    } else if (isErrorRegister) {
+      if ("data" in errorRegister && typeof errorRegister.data === "object") {
+        const errorMessage = (errorRegister.data as { message?: string })
+          ?.message;
+        setGlobalError(errorMessage || "Register failed.");
+        toast.error(errorMessage || "Register failed.");
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.");
+      }
+    }
+  }, [isSuccessRegister, isErrorRegister, errorRegister, router]);
 
   if (verificationStatus === "verification") {
     return (

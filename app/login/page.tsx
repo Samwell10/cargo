@@ -15,7 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { signInSchema } from "@/lib/zodSchema";
-import { useState } from "react";
+import React, { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
 import { useLoginMutation } from "@/redux/appData";
 import { useRouter } from "next/navigation";
@@ -29,9 +29,10 @@ export default function SignInPage() {
     login,
     {
       isLoading: isLoadingLogin,
-      // isSuccess: isSuccessLogin,
-      // isError: isErrorLogin,
-      // error: errorLogin,
+      isSuccess: isSuccessLogin,
+      isError: isErrorLogin,
+      error: errorLogin,
+      data: dataLogin,
     },
   ] = useLoginMutation();
 
@@ -46,62 +47,41 @@ export default function SignInPage() {
   const onSubmit = async (values: z.infer<typeof signInSchema>) => {
     setGlobalError("");
     try {
-      console.log(values);
+      // console.log(values);
 
-      const response = await login(values);
+      await login(values);
 
-      console.log(response);
-      if (response?.data?.status) {
-        toast.success(`Login Successful`);
-        // if (response?.data?.kyc_status === "Not Verified") {
-        //   router.push("/onboarding/kyc");
-        // } else {
-        //   router.push("/");
-        // }
-        router.push("/");
-      } else {
-        toast.error("An unexpected error occurred.");
-      }
     } catch (error) {
-      // toast.error("An unexpected error occurred.");
-      setGlobalError("An unexpected error occurred.");
+      const message =
+        (error as { data?: { message?: string } })?.data?.message ||
+        "An unexpected error occurred.";
+      toast.error(message);
+      setGlobalError(message);
       console.error("An error occurred:", error);
     }
   };
 
-  // useEffect(() => {
-  //   // Clear the refresh interval on component unmount
-  //   return () => {
-  //     const { refreshIntervalId } = useSelector(
-  //       (state) => state.refreshInterval
-  //     );
-  //     if (refreshIntervalId) {
-  //       clearInterval(refreshIntervalId);
-  //       dispatch(clearRefreshIntervalId());
-  //     }
-  //   };
-  // }, []);
+  
 
-  // React.useEffect(() => {
-  //   if (isSuccessLogin) {
-  //     toast.success(`Login Successful`, {
-  //       position: "top-center",
-  //     });
-  //   } else if (isErrorLogin) {
-  //     if ("data" in errorLogin && typeof errorLogin.data === "object") {
-  //       const errorMessage = (errorLogin.data as { message?: string })?.message;
-  //       setGlobalError(errorMessage || "Login failed.");
-  //       toast.error(errorMessage || "Login failed.", {
-  //         position: "top-center",
-  //       });
-  //     } else {
-  //       setGlobalError("An unexpected error occurred.");
-  //       toast.error("An unexpected error occurred.", {
-  //         position: "top-center",
-  //       });
-  //     }
-  //   }
-  // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
+  React.useEffect(() => {
+    if (isSuccessLogin) {
+      toast.success(`Login Successful`);
+      if (dataLogin?.data?.user?.kyc_status === "Not Verified") {
+        router.push("/onboarding/kyc");
+      } else {
+        router.push("/");
+      }
+    } else if (isErrorLogin) {
+      if ("data" in errorLogin && typeof errorLogin.data === "object") {
+        const errorMessage = (errorLogin.data as { message?: string })?.message;
+        setGlobalError(errorMessage || "Login failed.");
+        toast.error(errorMessage || "Login failed.");
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.");
+      }
+    }
+  }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
 
   return (
     <div className='flex flex-col items-center justify-center h-screen max-w-md mx-auto '>
