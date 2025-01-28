@@ -50,7 +50,6 @@ export default function SignInPage() {
       // console.log(values);
 
       await login(values);
-
     } catch (error) {
       const message =
         (error as { data?: { message?: string } })?.data?.message ||
@@ -61,12 +60,11 @@ export default function SignInPage() {
     }
   };
 
-  
-
   React.useEffect(() => {
     if (isSuccessLogin) {
       toast.success(`Login Successful`);
-      if (dataLogin?.data?.user?.kyc_status === "Not Verified") {
+      // console.log(dataLogin);
+      if (dataLogin?.data?.user?.kyc_status === "Not Submitted") {
         router.push("/onboarding/kyc");
       } else {
         router.push("/");

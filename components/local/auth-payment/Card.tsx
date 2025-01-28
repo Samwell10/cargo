@@ -141,10 +141,10 @@ export default function Card() {
                 name="expiryDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col w-full">
-                    <FormLabel className="mb-3 text-base font-semibold">Expiry Date</FormLabel>
+                    <FormLabel className="mb-[5px] text-base font-semibold">Expiry Date</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
-                        <FormControl>
+                        <FormControl className="bg-transparent hover:bg-transparent">
                           <Button
                             variant={"outline"}
                             className={cn(

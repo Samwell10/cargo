@@ -6,7 +6,7 @@ const protectedPaths = [/^\/(\/.*)?$/, /^\/document(\/.*)?$/, /^\/payment(\/.*)?
 const kycRedirectPath = "/onboarding/kyc";
 
 export async function middleware(request: NextRequest) {
-    const token = request.cookies.get("refresh_token")?.value;
+    const token = request.cookies.get("access_token")?.value;
     const userCookie = request.cookies.get("user")?.value;
 
     // Helper function to validate token
@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
 
     // If no token and accessing a protected page, redirect to login
     const isProtected = protectedPaths.some((path) => path.test(request.nextUrl.pathname));
-    console.log(request.nextUrl.pathname)
+    // console.log(request.nextUrl.pathname)
     if (!isTokenValid(token) && isProtected) {
         const url = new URL("/login", request.url);
         url.searchParams.set("redirect", request.nextUrl.pathname); // Store the original path as 'redirect'
@@ -36,12 +36,12 @@ export async function middleware(request: NextRequest) {
 
     // If token exists and accessing an auth page, redirect to KYC or home
     if (isTokenValid(token) && isAuthPage) {
-        const destination = user?.kyc_status === "Not Verified" ? kycRedirectPath : "/";
+        const destination = user?.kyc_status === "Not Submittd" || user?.kyc_status === "Not Veriied" ? kycRedirectPath : "/";
         return NextResponse.redirect(new URL(destination, request.url));
     }
 
     // Redirect to KYC if the user is logged in but not verified
-    if (isTokenValid(token) && user?.kyc_status === "Not Verified" && request.nextUrl.pathname !== kycRedirectPath) {
+    if (isTokenValid(token) && user?.kyc_status === "Not Submtted" || user?.kyc_status === "Not Verfied" && request.nextUrl.pathname !== kycRedirectPath) {
         return NextResponse.redirect(new URL(kycRedirectPath, request.url));
     }
 

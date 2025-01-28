@@ -53,12 +53,12 @@ export const api = createApi({
 
   baseQuery,
 
-  tagTypes: ["User"],
+  tagTypes: ["User", "Country"],
 
   endpoints: (builder) => ({
     register: builder.mutation({
       query: (credentials) => ({
-        url: "/user/register/",
+        url: "/user/auht/register/",
 
         method: "POST",
 
@@ -78,7 +78,7 @@ export const api = createApi({
 
     verifyEmail: builder.mutation({
       query: (credentials) => ({
-        url: "/user/verify/",
+        url: "/user/auth/verify/",
 
         method: "POST",
 
@@ -115,7 +115,7 @@ export const api = createApi({
     }),
     logout: builder.mutation({
       query: (credentials) => ({
-        url: "/user/logout/",
+        url: "/user/auth/logout/",
 
         method: "POST",
 
@@ -146,7 +146,7 @@ export const api = createApi({
 
     tokenRefresh: builder.mutation({
       query: (credentials) => ({
-        url: "/user/token/refresh/",
+        url: "/user/auth/token/refresh/",
 
         method: "POST",
 
@@ -167,7 +167,7 @@ export const api = createApi({
 
     login: builder.mutation({
       query: (credentials) => ({
-        url: "/user/login/",
+        url: "/user/auth/login/",
         method: "POST",
         body: credentials,
         headers: { "Content-Type": "application/json" },
@@ -175,7 +175,7 @@ export const api = createApi({
       onQueryStarted: async (arg, { dispatch, queryFulfilled }) => {
         try {
           const result = await queryFulfilled;
-console.log(result);
+          // console.log(result);
           // Save tokens in cookies
           setCookie("access_token", result?.data?.data?.access_token, 15 * 60);
           setCookie(
@@ -186,7 +186,7 @@ console.log(result);
 
           // const refreshIntervalId = await dispatch(
           //   (state) => state.refreshInterval.refreshIntervalId
-          // ); 
+          // );
 
           // Schedule token refresh
           scheduleAccessTokenRefresh(api, dispatch);
@@ -198,6 +198,31 @@ console.log(result);
         }
       },
       invalidatesTags: ["User"],
+    }),
+    submitKyc: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/kyc/submit/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          const r = await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+    getCountries: builder.query({
+      query: () => "/cargo_admin/countries/",
+      providesTags: ["Country"],
+      headers: { "Content-Type": "application/json" },
     }),
   }),
 });
@@ -214,4 +239,8 @@ export const {
   useGetUserQuery,
 
   useTokenRefreshMutation,
+
+  useSubmitKycMutation,
+
+  useGetCountriesQuery,
 } = api;

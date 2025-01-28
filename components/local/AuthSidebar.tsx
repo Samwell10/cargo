@@ -10,8 +10,10 @@ import {
 } from "lucide-react";
 import { useLogoutMutation } from "@/redux/appData";
 import { getCookie } from "@/lib/session";
+import { usePathname } from "next/navigation";
 
 export default function AuthSidebar() {
+  const pathname = usePathname();
   const [logout, { isLoading }] = useLogoutMutation();
   const refreshToken = getCookie("refresh_token");
   const handleLogout = async () => {
@@ -21,6 +23,7 @@ export default function AuthSidebar() {
     await logout(credentials);
   };
 
+  const isActive = (stepPath: string) => pathname.includes(stepPath);
   return (
     <div className='dark:bg-gray-900 dark:text-gray-100 p-3 flex flex-col h-full'>
       {/* Logo */}
@@ -34,13 +37,25 @@ export default function AuthSidebar() {
         {/* Step 1 */}
         <div className='flex items-start space-x-3'>
           <div className='flex flex-col items-center'>
-            <div className='w-12 h-12 flex items-center justify-center text-primary rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 dark:border-gray-700'>
-              <UserRoundPlus className='w-5 h-5 bg-secondary' />
+            <div
+              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
+                isActive("onboarding/kyc")
+                  ? "text-primary border-primary dark:border-primary"
+                  : "text-[#161616]/50 dark:border-gray-700"
+              }`}
+            >
+              <UserRoundPlus className='w-5 h-5' />
             </div>
-            <div className='min-h-10 h-full border-l-2 border-2 flex-grow border-[#292929]/80 dark:border-gray-600' />
+            <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
           <div className='mt-1'>
-            <p className='text-base font-medium text-[#161616] dark:text-gray-100'>
+            <p
+              className={`text-base font-medium ${
+                isActive("onboarding/kyc")
+                  ? "text-primary"
+                  : "text-[#161616]/50 dark:text-gray-400"
+              }`}
+            >
               Create Account & KYC
             </p>
             <p className='text-sm text-[#5C5C5C] dark:text-gray-400'>
@@ -52,13 +67,25 @@ export default function AuthSidebar() {
         {/* Step 2 */}
         <div className='flex items-start space-x-4'>
           <div className='flex flex-col items-center'>
-            <div className='w-12 h-12 flex items-center justify-center text-[#161616]/50 rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 dark:border-gray-700'>
+            <div
+              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
+                isActive("onboarding/connect-payment")
+                  ? "text-primary border-primary dark:border-primary"
+                  : "text-[#161616]/50 dark:border-gray-700"
+              }`}
+            >
               <DollarSign className='w-5 h-5' />
             </div>
-            <div className='min-h-10 h-full border-l-2 border flex-grow dark:border-gray-600' />
+            <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
           <div className='mt-1'>
-            <p className='text-base font-medium text-[#161616]/50 dark:text-gray-400'>
+            <p
+              className={`text-base font-medium ${
+                isActive("onboarding/connect-payment")
+                  ? "text-primary"
+                  : "text-[#161616]/50 dark:text-gray-400"
+              }`}
+            >
               Connect Payment Methods
             </p>
             <p className='text-sm text-[#5C5C5C]/50 dark:text-gray-500'>
@@ -70,13 +97,25 @@ export default function AuthSidebar() {
         {/* Step 3 */}
         <div className='flex items-start space-x-4'>
           <div className='flex flex-col items-center'>
-            <div className='w-12 h-12 flex items-center justify-center text-[#161616]/50 rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 dark:border-gray-700'>
+            <div
+              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
+                isActive("onboarding/secure-account")
+                  ? "text-primary border-primary dark:border-primary"
+                  : "text-[#161616]/50 dark:border-gray-700"
+              }`}
+            >
               <Lock className='w-5 h-5 dark:text-gray-400' />
             </div>
-            <div className='min-h-10 h-full border-l-2 border flex-grow dark:border-gray-600' />
+            <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
           <div className='mt-1'>
-            <p className='text-base font-medium text-[#161616]/50 dark:text-gray-400'>
+            <p
+              className={`text-base font-medium ${
+                isActive("onboarding/secure-account")
+                  ? "text-primary"
+                  : "text-[#161616]/50 dark:text-gray-400"
+              }`}
+            >
               Start Secure Transactions
             </p>
             <p className='text-sm text-[#5C5C5C]/50 dark:text-gray-500'>
@@ -88,12 +127,24 @@ export default function AuthSidebar() {
         {/* Step 4 */}
         <div className='flex items-start space-x-4'>
           <div className='flex flex-col items-center'>
-            <div className='w-12 h-12 flex items-center justify-center text-[#161616]/50 rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 dark:border-gray-700'>
+            <div
+              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
+                isActive("onboarding/track")
+                  ? "text-primary border-primary dark:border-primary"
+                  : "text-[#161616]/50 dark:border-gray-700"
+              }`}
+            >
               <ListChecks className='w-5 h-5 dark:text-gray-400' />
             </div>
           </div>
           <div className='mt-1'>
-            <p className='text-base font-medium text-[#161616]/50 dark:text-gray-400'>
+            <p
+              className={`text-base font-medium ${
+                isActive("onboarding/track")
+                  ? "text-primary"
+                  : "text-[#161616]/50 dark:text-gray-400"
+              }`}
+            >
               Track & release Payments
             </p>
             <p className='text-sm text-[#5C5C5C]/50 dark:text-gray-500'>
@@ -102,7 +153,6 @@ export default function AuthSidebar() {
           </div>
         </div>
       </div>
-
       {/* Footer */}
       <div className='mt-auto space-y-4'>
         <div

@@ -116,20 +116,11 @@ body {
   outline: none !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+  background: transparent !important;
 }
 
 /* Light Mode Styles */
 @media (prefers-color-scheme: light) {
-  .react-tel-input .form-control {
-    background: #fff !important; /* White background for light mode */
-    border: 2px solid #f1f1f1 !important; /* Light grey border */
-    color: #333 !important; /* Dark text for light mode */
-  }
-
-  .selected-flag {
-    background-color: #fff !important;
-  }
-
   /* Placeholder color for light mode */
   .react-tel-input .form-control::placeholder {
     color: #888 !important; /* Light grey placeholder text */
@@ -142,18 +133,15 @@ body {
   }
 }
 
+.country-name {
+  color: #000 !important;
+}
 
 /* Dark Mode Styles */
 @media (prefers-color-scheme: dark) {
-  .react-tel-input .form-control {
-    background: #000 !important; /* Dark background for dark mode */
-    border: 2px solid #444 !important; /* Darker border for dark mode */
-    color: #fff !important; /* Light text for dark mode */
-  }
-
   /* Placeholder color for dark mode */
   .react-tel-input .form-control::placeholder {
-    color: #aaa !important; /* Light grey placeholder text */
+    color: #160f0f !important; /* Light grey placeholder text */
   }
 
   /* Focus state for dark mode */
@@ -163,6 +151,6 @@ body {
   }
 
   .selected-flag {
-    background-color: #000 !important;
+    background-color: #fafafa !important;
   }
 }

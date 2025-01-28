@@ -21,7 +21,7 @@ import { useLogoutMutation } from "@/redux/appData";
 const mainItems = [
   {
     title: "Dashboard",
-    url: "/dashboard",
+    url: "/",
     icon: Home,
   },
   {

@@ -146,7 +146,7 @@ export default function SignUpPage() {
             <h1 className='text-xl lg:text-[30px] xl:text-[40px] font-medium mb-4 font-satoshi'>
               Sign Up
             </h1>
-            <p className='text-sm text-gray-500 mb-4'>
+            <p className='text-sm text-gray-500 dark:text-gray-400 mb-4'>
               Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
             </p>
 

@@ -48,29 +48,78 @@ export const signInSchema = z.object({
         .string({ required_error: "Password is required" })
         .min(6, "Password must be at least 6 characters long"),
 });
-export const kycSchema = z.object({
-    country: z
-        .string({ required_error: "Country is required" })
-        .min(1, "Country is required"),
-    documentType: z
-        .string({ required_error: "Document type is required" })
-        .min(1, "Document Type is required"),
-    document: z
-        .array(
-            z
-                .object({
-                    name: z.string(),
-                    type: z.string(),
-                    size: z.number().max(5 * 1024 * 1024), // Example: 5MB max size
-                })
-                .nullable()
-        )
-        .min(1, "Please upload at least one file.")
-        .refine(
-            (files) => files.every((file) => file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name)),
-            { message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed." }
-        ),
-});
+export const kycSchema = z
+    .object({
+        country: z
+            .string({ required_error: "Country is required" })
+            .min(1, "Country is required"),
+        document_type: z.enum(["PASSPORT", "DRIVER_LICENSE", "NATIONAL_ID"], {
+            required_error: "Document type is required",
+        }),
+        front_document: z
+            .object({
+                name: z.string(),
+                type: z.string(),
+                size: z.number().max(5 * 1024 * 1024), // 5MB max size
+            })
+            .nullable().optional()
+            .refine(
+                (file) =>
+                    file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name ?? ""),
+                {
+                    message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed.",
+                }
+            ),
+        back_document: z
+            .object({
+                name: z.string(),
+                type: z.string(),
+                size: z.number().max(5 * 1024 * 1024), // 5MB max size
+            })
+            .nullable().optional()
+            .refine(
+                (file) =>
+                    file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name ?? ""),
+                {
+                    message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed.",
+                }
+            ),
+        document: z
+            .object({
+                name: z.string(),
+                type: z.string(),
+                size: z.number().max(5 * 1024 * 1024), // 5MB max size
+            })
+            .nullable().optional()
+            .refine(
+                (file) =>
+                    file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name ?? ""),
+                {
+                    message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed.",
+                }
+            ),
+    })
+    // Refining for document type PASSPORT - document is required
+    .refine(
+        (data) => data.document_type === "PASSPORT" ? !!data.document?.name : true,
+        {
+            message: "Document is required for Passport.",
+            path: ["document"],
+        }
+    )
+    // Refining for document types other than PASSPORT - front_document and back_document are required
+    .refine(
+        (data) =>
+            data.document_type !== "PASSPORT"
+                ? !!data.front_document?.name && !!data.back_document?.name
+                : true,
+        {
+            message: "Front and back documents are required for Driver's License or National ID.",
+            path: ["front_document", "back_document"],
+        }
+    );
+
+
 
 export const userPaymentSchema = z.object({
     bankName: z
