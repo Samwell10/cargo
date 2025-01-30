@@ -7,6 +7,8 @@ const initialState = {
 
   last_name: "",
 
+  username: "",
+
   email: "",
 
   phone_number: "",
@@ -44,6 +46,7 @@ const userSlice = createSlice({
       state.first_name = action.payload.first_name;
 
       state.last_name = action.payload.last_name;
+      state.username = action.payload.username;
 
       state.email = action.payload.email;
 

@@ -1,5 +1,12 @@
 "use client";
-import { CreditCard, File, Home, Loader2, LogOut, MessageCircleMore } from "lucide-react";
+import {
+  CreditCard,
+  File,
+  Home,
+  Loader2,
+  LogOut,
+  MessageCircleMore,
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -85,7 +92,11 @@ export function DashboardSidebar() {
             <SidebarMenu>
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={item.url === pathname}>
+                  {/* <SidebarMenuButton asChild isActive={item.url === pathname}> */}
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.includes(item.url)}
+                  >
                     <a href={item.url} className=''>
                       <item.icon />
                       <span>{item.title}</span>

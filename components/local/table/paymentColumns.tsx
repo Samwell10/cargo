@@ -5,6 +5,7 @@ import { IPayment } from "@/lib/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
+import Link from "next/link";
 
 export const paymentColumns: ColumnDef<IPayment>[] = [
   {
@@ -16,14 +17,14 @@ export const paymentColumns: ColumnDef<IPayment>[] = [
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label='Select all'
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
+        aria-label='Select row'
       />
     ),
     enableSorting: false,
@@ -51,8 +52,8 @@ export const paymentColumns: ColumnDef<IPayment>[] = [
       }
 
       return (
-        <div className="flex items-center gap-2 font-semibold">
-          <div className=" rounded-full flex items-center justify-center border-2 p-2 ">
+        <div className='flex items-center gap-2 font-semibold'>
+          <div className=' rounded-full flex items-center justify-center border-2 p-2 '>
             {getInitials(row.getValue("client"))}
           </div>
           <span>{row.getValue("client")}</span>
@@ -69,13 +70,13 @@ export const paymentColumns: ColumnDef<IPayment>[] = [
       const statusColor =
         status === "In Progress" ? "status_blue" : "status_green";
       return (
-        <span className="flex items-center gap-2 rounded-[16px] border p-1">
+        <span className='flex items-center gap-2 rounded-[16px] border p-1'>
           <Image
             src={`/images/${statusColor}.png`}
             width={10}
             height={10}
-            alt=""
-            className=""
+            alt=''
+            className=''
           />
           {row.getValue("statusTracking")}
         </span>
@@ -107,10 +108,10 @@ export const paymentColumns: ColumnDef<IPayment>[] = [
         <Button
           size={"sm"}
           variant={"secondary"}
-          className="rounded-[16px] border p-2 font-semibold"
-          onClick={() => console.log(payment)}
+          className='rounded-[16px] border p-2 font-semibold'
+          // onClick={() => window.location.href(`/payment/`)}
         >
-          Details
+          <Link href={`/payment/${payment.id}`}>Details</Link>
         </Button>
       );
     },

@@ -219,9 +219,33 @@ export const api = createApi({
         }
       },
     }),
+    createChatRoom: builder.mutation({
+      query: (credentials) => ({
+        url: "/communication/chatroom/create/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
     getCountries: builder.query({
       query: () => "/cargo_admin/countries/",
       providesTags: ["Country"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getChatMessages: builder.query({
+      query: (room_name) => `/communication/chatroom/messages/${room_name}/`,
       headers: { "Content-Type": "application/json" },
     }),
   }),
@@ -243,4 +267,8 @@ export const {
   useSubmitKycMutation,
 
   useGetCountriesQuery,
+
+  useCreateChatRoomMutation,
+
+  useGetChatMessagesQuery,
 } = api;

@@ -6,7 +6,7 @@ import {
   Loader2,
   Lock,
   LogOut,
-  UserRoundPlus,
+  UserPlus,
 } from "lucide-react";
 import { useLogoutMutation } from "@/redux/appData";
 import { getCookie } from "@/lib/session";
@@ -44,7 +44,20 @@ export default function AuthSidebar() {
                   : "text-[#161616]/50 dark:border-gray-700"
               }`}
             >
-              <UserRoundPlus className='w-5 h-5' />
+              <UserPlus
+                className={`w-5 h-5 ${
+                  isActive("onboarding/kyc")
+                    ? "text-primary"
+                    : "text-[#161616]/50 dark:text-gray-400"
+                }`}
+              />
+              {/* <Image
+                src='/icons/UserPlus.png'
+                className=''
+                alt=''
+                width={20}
+                height={20}
+              /> */}
             </div>
             <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
@@ -71,10 +84,16 @@ export default function AuthSidebar() {
               className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
                 isActive("onboarding/connect-payment")
                   ? "text-primary border-primary dark:border-primary"
-                  : "text-[#161616]/50 dark:border-gray-700"
+                  : "text-[#161616]/50 dark:border-gray-400"
               }`}
             >
-              <DollarSign className='w-5 h-5' />
+              <DollarSign
+                className={`w-5 h-5 ${
+                  isActive("onboarding/connect-payment")
+                    ? "text-primary"
+                    : "text-[#161616]/50 dark:text-gray-400"
+                }`}
+              />
             </div>
             <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
@@ -104,7 +123,13 @@ export default function AuthSidebar() {
                   : "text-[#161616]/50 dark:border-gray-700"
               }`}
             >
-              <Lock className='w-5 h-5 dark:text-gray-400' />
+              <Lock
+                className={`w-5 h-5 ${
+                  isActive("onboarding/secure-account")
+                    ? "text-primary"
+                    : "text-[#161616]/50 dark:text-gray-400"
+                }`}
+              />
             </div>
             <div className='min-h-10 h-full border-l-2 flex-grow dark:border-gray-600' />
           </div>
@@ -134,7 +159,13 @@ export default function AuthSidebar() {
                   : "text-[#161616]/50 dark:border-gray-700"
               }`}
             >
-              <ListChecks className='w-5 h-5 dark:text-gray-400' />
+              <ListChecks
+                className={`w-5 h-5 ${
+                  isActive("onboarding/track")
+                    ? "text-primary"
+                    : "text-[#161616]/50 dark:text-gray-400"
+                }`}
+              />
             </div>
           </div>
           <div className='mt-1'>
