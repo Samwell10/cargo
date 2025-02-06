@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -20,10 +20,15 @@ import ErrorMessage from "@/components/local/errorMessage";
 import { useLoginMutation } from "@/redux/appData";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import Image from "next/image";
+// import Image from "next/image";
 
 export default function SignInPage() {
   const [globalError, setGlobalError] = useState<string>("");
+  const [isPasswordVisible, setPasswordVisible] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setPasswordVisible((prev) => !prev);
+  };
 
   const router = useRouter();
   const [
@@ -157,13 +162,26 @@ export default function SignInPage() {
                           Password
                         </FormLabel>
                         <FormControl>
-                          <Input
-                            className=' '
-                            type='password'
-                            placeholder='Password'
-                            autoComplete='off'
-                            {...field}
-                          />
+                          <div className='relative'>
+                            <Input
+                              className='w-full pr-12' // Adding right padding to make space for the icon
+                              type={isPasswordVisible ? "text" : "password"}
+                              placeholder='Password'
+                              autoComplete='off'
+                              {...field}
+                            />
+                            <button
+                              type='button'
+                              onClick={togglePasswordVisibility}
+                              className='absolute right-3 top-1/2 transform -translate-y-1/2'
+                            >
+                              {isPasswordVisible ? (
+                                <EyeOff className='text-gray-500 w-4 h-4' />
+                              ) : (
+                                <Eye className='text-gray-500 w-4 h-4' />
+                              )}
+                            </button>
+                          </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
