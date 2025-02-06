@@ -20,6 +20,7 @@ import ErrorMessage from "@/components/local/errorMessage";
 import { useLoginMutation } from "@/redux/appData";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Image from "next/image";
 
 export default function SignInPage() {
   const [globalError, setGlobalError] = useState<string>("");
@@ -91,11 +92,30 @@ export default function SignInPage() {
           transition={{ duration: 1 }} // Transition duration
         >
           <div className='w-full border p-6 rounded-[16px]'>
+            {/* <div className=' flex justify-center items-center w-full'>
+              <Image
+                src='/images/logo-light-removebg-preview.png' // Path to your logo image in the public folder
+                alt='Company Logo' // Alt text for your logo
+                width={150} // Adjust width as needed
+                height={150} // Adjust height as needed
+                // layout='intrinsic' // Optional, for intrinsic scaling
+                className='dark:hidden object-cover object-bottom w-[200px] h-[120px] '
+              />
+
+              <Image
+                src='/images/logo-dark.png' // Path to your logo image in the public folder
+                alt='Company Logo' // Alt text for your logo
+                width={150} // Adjust width as needed
+                height={50} // Adjust height as needed
+                className=' hidden dark:block' // Optional, for intrinsic scaling
+              />
+            </div> */}
+
             <h1 className='text-xl lg:text-[40px] font-medium mb-4 font-satoshi'>
               Sign In
             </h1>
-            <p className='text-sm text-gray-500 mb-6'>
-              Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
+            <p className='text-sm text-gray-500 dark:text-gray-400 mb-4'>
+              Welcome back! Please enter your credentials to continue.
             </p>
 
             <div className=''>

@@ -58,7 +58,7 @@ export const api = createApi({
   endpoints: (builder) => ({
     register: builder.mutation({
       query: (credentials) => ({
-        url: "/user/auht/register/",
+        url: "/user/auth/register/",
 
         method: "POST",
 

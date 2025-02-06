@@ -147,7 +147,7 @@ export default function SignUpPage() {
               Sign Up
             </h1>
             <p className='text-sm text-gray-500 dark:text-gray-400 mb-4'>
-              Lorem ipsum dolor sit amet consectetur. Mattis posuere nisl odio.
+              Join us and get started! Sign up to unlock all the features.
             </p>
 
             <div className=''>
