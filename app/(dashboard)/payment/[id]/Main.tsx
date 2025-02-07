@@ -79,7 +79,7 @@ const Main = ({ id }: { id: string }) => {
         </div>{" "}
         <div className='flex items-center gap-2'>
           <Link
-            href={`/communication/${id}`}
+            href={`/communication/?id=${id}`}
             className='rounded-[16px] p-2 border border-primary flex items-center gap-1 hover:bg-primary hover:text-white cursor-pointer'
           >
             <MessageCircle className=' w-5 h-5' />{" "}

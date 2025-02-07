@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import React, { useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
+import { useGetContractQuery } from "@/redux/appData";
 
 const formSchema = z.object({
   template: z.string().min(1, "Template is required"),
@@ -38,6 +39,8 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
       },
     });
 
+    const { data, isLoading } = useGetContractQuery(undefined);
+    console.log(data && data);
     const {
       handleSubmit,
       formState: { errors },
@@ -64,29 +67,29 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
       },
     }));
     return (
-      <div className=" w-full">
+      <div className=' w-full'>
         <Form {...form}>
-          <form className="space-y-2">
+          <form className='space-y-2'>
             <FormField
               control={form.control}
-              name="template"
+              name='template'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold text-base">
+                  <FormLabel className='font-semibold text-base'>
                     Template
                   </FormLabel>{" "}
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
-                    defaultValue=""
+                    defaultValue=''
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Role" />
+                      <SelectValue placeholder='Role' />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="CLIENT">Client</SelectItem>
-                        <SelectItem value="AGENT">Agent</SelectItem>
+                        <SelectItem value='CLIENT'>Client</SelectItem>
+                        <SelectItem value='AGENT'>Agent</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>

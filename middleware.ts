@@ -2,7 +2,7 @@
 import { NextResponse, NextRequest } from "next/server";
 
 const authPages = ["/login", "/signup"];
-const protectedPaths = [/^\/(\/.*)?$/, /^\/document(\/.*)?$/, /^\/communication(\/.*)?$/,/^\/payment(\/.*)?$/, /^\/onboarding(\/.*)?$/];
+const protectedPaths = [/^\/(\/.*)?$/, /^\/contract(\/.*)?$/, /^\/communication(\/.*)?$/,/^\/payment(\/.*)?$/, /^\/onboarding(\/.*)?$/];
 const kycRedirectPath = "/onboarding/kyc";
 
 export async function middleware(request: NextRequest) {

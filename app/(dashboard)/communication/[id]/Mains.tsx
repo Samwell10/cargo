@@ -8,6 +8,8 @@ const ChatComponent = dynamic(() => import("../(components)/ChatComponent"), {
 });
 
 const Mains = ({ id }: { id: string }) => {
+    const [roomName, setRoomName] = React.useState("");
+  
   return (
     <div className='space-y-5'>
       <div className='flex items-center justify-between'>
@@ -17,10 +19,13 @@ const Mains = ({ id }: { id: string }) => {
       </div>
       <div className='grid grid-cols-12 space-x-5'>
         <div className='col-span-4'>
-          <ChatListItem />
+          {/* <ChatListItem setRoomName={(roomName) => setRoomName(roomName)} /> */}
         </div>
         <div className='col-span-8'>
-          <ChatComponent roomName={id} />
+          {/* <ChatComponent
+            setRoomName={(roomName) => setRoomName(roomName)}
+            roomName={id}
+          /> */}
         </div>
       </div>
     </div>

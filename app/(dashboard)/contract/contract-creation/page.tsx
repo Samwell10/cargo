@@ -139,7 +139,7 @@ const ContractCreation = () => {
     <div className="flex flex-col min-h-[95vh] dark:bg-gray-900 text-gray-800 dark:text-gray-100">
       {/* Breadcrumb */}
       <div className="text-gray-500 dark:text-gray-400 text-sm mb-4">
-        Documents /{" "}
+        Contracts /{" "}
         <span className="text-gray-800 dark:text-gray-100 font-medium">
           Contract Creation
         </span>

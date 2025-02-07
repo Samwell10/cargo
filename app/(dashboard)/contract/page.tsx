@@ -4,14 +4,14 @@ import React from "react";
 import ContractReport from "./(components)/ContractReport";
 import Link from "next/link";
 
-export default function Document() {
+export default function Contract() {
   return (
     <div className="col-span-12 flex flex-col space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-xl lg:text-2xl font-medium font-satoshi">
-          Document
+          Contract
         </h2>
-        <Link href="/document/contract-creation">
+        <Link href="/contract/contract-creation">
           <Button size={"sm"}>
             <Plus className="mr-2" />
             New Contract

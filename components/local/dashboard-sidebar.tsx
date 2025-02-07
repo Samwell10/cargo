@@ -37,8 +37,8 @@ const mainItems = [
     icon: CreditCard,
   },
   {
-    title: "Document",
-    url: "/document",
+    title: "Contract",
+    url: "/contract",
     icon: File,
   },
   {

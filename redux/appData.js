@@ -53,7 +53,7 @@ export const api = createApi({
 
   baseQuery,
 
-  tagTypes: ["User", "Country"],
+  tagTypes: ["User", "Country", "ChatRooms"],
 
   endpoints: (builder) => ({
     register: builder.mutation({
@@ -244,6 +244,17 @@ export const api = createApi({
       providesTags: ["Country"],
       headers: { "Content-Type": "application/json" },
     }),
+
+    getContract: builder.query({
+      query: () => "/contract/all/",
+      // providesTags: ["Contract"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getChatRooms: builder.query({
+      query: () => "/communication/chatrooms/",
+      providesTags: ["ChatRooms"],
+      headers: { "Content-Type": "application/json" },
+    }),
     getChatMessages: builder.query({
       query: (room_name) => `/communication/chatroom/messages/${room_name}/`,
       headers: { "Content-Type": "application/json" },
@@ -267,6 +278,10 @@ export const {
   useSubmitKycMutation,
 
   useGetCountriesQuery,
+
+  useGetContractQuery,
+
+  useGetChatRoomsQuery,
 
   useCreateChatRoomMutation,
 
