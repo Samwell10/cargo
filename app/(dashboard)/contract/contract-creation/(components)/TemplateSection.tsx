@@ -20,10 +20,13 @@ import {
 } from "@/components/ui/form";
 import React, { useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
-import { useGetContractQuery } from "@/redux/appData";
+import {
+  useGetContractTemplatesQuery,
+} from "@/redux/appData";
+import { Loader2, TriangleAlert } from "lucide-react";
 
 const formSchema = z.object({
-  template: z.string().min(1, "Template is required"),
+  contract_template: z.string().min(1, "Contract Template is required"),
 });
 
 type TemplateSectionFormValues = z.infer<typeof formSchema>;
@@ -35,12 +38,13 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
     const form = useForm<TemplateSectionFormValues>({
       resolver: zodResolver(formSchema),
       defaultValues: defaultValues || {
-        template: "",
+        contract_template: "",
       },
     });
 
-    const { data, isLoading } = useGetContractQuery(undefined);
-    console.log(data && data);
+    const { data, isLoading, isError } =
+      useGetContractTemplatesQuery(undefined);
+    
     const {
       handleSubmit,
       formState: { errors },
@@ -72,7 +76,7 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
           <form className='space-y-2'>
             <FormField
               control={form.control}
-              name='template'
+              name='contract_template'
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className='font-semibold text-base'>
@@ -84,13 +88,46 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
                     defaultValue=''
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder='Role' />
+                      <SelectValue placeholder='Select template' />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className=''>
                       <SelectGroup>
-                        <SelectItem value='CLIENT'>Client</SelectItem>
-                        <SelectItem value='AGENT'>Agent</SelectItem>
+                        {isLoading ? (
+                          <div className='flex items-center gap-1 text-xs'>
+                            Loading templates
+                            <Loader2 className='animate-spin' />
+                          </div>
+                        ) : isError ? (
+                          <div className='flex items-center gap-1 text-xs text-red-500'>
+                            Error loading templates
+                            <TriangleAlert />
+                          </div>
+                        ) : data && data?.length > 0 ? (
+                          data?.map(
+                            (
+                              template: { name: string; id: string },
+                              index: number
+                            ) => (
+                              <SelectItem
+                                className=''
+                                key={index}
+                                value={template.id}
+                              >
+                                {template.name}
+                              </SelectItem>
+                            )
+                          )
+                        ) : (
+                          <div className='flex items-center gap-1 text-xs'>
+                            No templates available
+                          </div>
+                        )}
                       </SelectGroup>
+
+                      {/* <SelectGroup>
+                        <SelectItem value="CLIENT">Client</SelectItem>
+                        <SelectItem value="AGENT">Agent</SelectItem>
+                        </SelectGroup> */}
                     </SelectContent>
                   </Select>
                   <FormMessage />

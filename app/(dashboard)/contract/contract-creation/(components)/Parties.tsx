@@ -10,14 +10,17 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React, { useImperativeHandle, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Input } from "@/components/ui/input";
+// import { useLazyGetUserByEmailQuery } from "@/redux/api/userApi"; // Adjust the import to match your API slice
+import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
-  partyA: z.string().min(1, "Party is required"),
-  partyB: z.string().min(1, "Party is required"),
+  email: z.string().email("Invalid email format"),
 });
+
 interface PartiesProps {
   defaultValues?: PartiesFormValues;
 }
@@ -28,86 +31,113 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
   ({ defaultValues }, ref) => {
     const form = useForm<PartiesFormValues>({
       resolver: zodResolver(formSchema),
-      defaultValues: defaultValues || {
-        partyA: "",
-        partyB: "",
-      },
+      defaultValues: defaultValues || { email: "" },
     });
+
+    // const [fetchUser, { data, isLoading, isError }] =
+    //   useLazyGetUserByEmailQuery();
+    const [userDetails, setUserDetails] = useState<any>(null);
+    const [notFound, setNotFound] = useState(false);
 
     const {
       handleSubmit,
       formState: { errors },
     } = form;
 
+    // Handle email lookup
+    const handleEmailLookup = async () => {
+      setUserDetails(null);
+      setNotFound(false);
+      const email = form.getValues("email");
+      if (!email) return;
+
+      // const response = await fetchUser(email)
+      //   .unwrap()
+      //   .catch(() => null);
+      // if (response) {
+      //   setUserDetails(response);
+      // } else {
+      //   setNotFound(true);
+      // }
+    };
+
     useImperativeHandle(ref, () => ({
       async validateAndGetData() {
         let isValid = false;
-        let values: PartiesFormValues = form.getValues();
+        let values: string | null = null;
 
-        // Call handleSubmit with two callbacks
         await handleSubmit(
-          (data) => {
-            isValid = true;
-            values = data;
+          () => {
+            isValid = !!userDetails;
+            values = userDetails?.id || null;
           },
           () => {
             isValid = false;
           }
         )();
 
-        // Return what the parent needs
         return { isValid, values, errors };
       },
     }));
-    return (
-      <div className=" w-full">
-        <Form {...form}>
-          <form className="space-y-2">
-            <FormField
-              control={form.control}
-              name="partyA"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel className="font-semibold text-base">
-                    Party A
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      className="w-full "
-                      type="text"
-                      placeholder="party A"
-                      autoComplete="off"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
+    return (
+      <div className='w-full space-y-4'>
+        <Form {...form}>
+          <form className='space-y-2' onSubmit={(e) => e.preventDefault()}>
             <FormField
               control={form.control}
-              name="partyB"
+              name='email'
               render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel className="font-semibold text-base">
-                    Party B
+                <FormItem className='w-full'>
+                  <FormLabel className='font-semibold text-base'>
+                    Enter Email
                   </FormLabel>
-                  <FormControl>
-                    <Input
-                      className="w-full "
-                      type="text"
-                      placeholder="party B"
-                      autoComplete="off"
-                      {...field}
-                    />
-                  </FormControl>
+                  <div className='flex gap-2'>
+                    <FormControl>
+                      <Input
+                        className='w-full'
+                        type='email'
+                        placeholder='Enter user email'
+                        autoComplete='off'
+                        {...field}
+                      />
+                    </FormControl>
+                    <Button type='button' onClick={handleEmailLookup}>
+                      Search
+                    </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </form>
         </Form>
+
+        {/* Loading state */}
+        {/* {isLoading && (
+          <div className='flex justify-center items-center'>
+            <Loader2 className='animate-spin' /> 
+          </div>
+        )}
+
+        {isError || notFound ? (
+          <p className='text-red-500 text-sm'>User not found</p>
+        ) : null} */}
+
+        {/* Display user details */}
+        {userDetails && (
+          <div className='border rounded-md p-3 bg-gray-100 shadow-md'>
+            <p>
+              <strong>Company Name:</strong> {userDetails.companyName}
+            </p>
+            <p>
+              <strong>Company Email:</strong> {userDetails.companyEmail}
+            </p>
+            <p>
+              <strong>User ID:</strong> {userDetails.id}
+            </p>
+          </div>
+        )}
       </div>
     );
   }

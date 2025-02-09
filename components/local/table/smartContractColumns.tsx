@@ -1,13 +1,23 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ISmartContract } from "@/lib/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreVertical } from "lucide-react";
+import { MoreHorizontalIcon } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
-    accessorKey: "id",
+    accessorKey: "uid",
     header: "ID",
   },
   {
@@ -18,23 +28,36 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const status: "Pending Review" | "Success" = row.getValue("status");
-      const statusColor =
-        status === "Pending Review" ? "status_blue" : "status_green";
+      const status = row.getValue("status") as string; // Ensure it's a string
+
+      // Define a mapping of statuses to colors
+      const statusColorMap: Record<string, string> = {
+        // DRAFT: "status_grey",
+        DRAFT: "status_blue",
+
+        ACTIVE: "status_blue",
+        COMPLETED: "status_green",
+        CANCELLED: "status_red",
+      };
+
+      // Get the color class or default to "status_grey"
+      const statusColor = statusColorMap[status] || "status_grey";
+
       return (
-        <span className="flex items-center gap-2 rounded-[16px] border p-2 lg:w-[80%]">
+        <span className='flex items-center gap-2 rounded-[16px] border p-2 lg:w-[80%]'>
           <Image
             src={`/images/${statusColor}.png`}
             width={10}
             height={10}
-            alt=""
-            className=""
+            alt=''
+            className=''
           />
-          {row.getValue("status")}
+          {status}
         </span>
       );
     },
   },
+
   {
     accessorKey: "milestone",
     header: "Milestone",
@@ -45,7 +68,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     header: "Document",
     cell: ({ row }) => {
       return (
-        <span className="rounded-[16px] border p-2">
+        <span className='rounded-[16px] border p-2'>
           {row.getValue("document")}
         </span>
       );
@@ -56,11 +79,17 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     accessorKey: "releaseSchedule",
     header: "Release Schedule",
     cell: ({ row }) => {
-      const date = row.getValue("releaseSchedule") as string; // Assert it's a string
-      const formattedDate = new Intl.DateTimeFormat("en-GB", {
-        dateStyle: "medium",
-      }).format(new Date(date));
-      return <span className="">{formattedDate}</span>;
+      const date = row.getValue("releaseSchedule");
+
+      let formattedDate = "N/A"; // Default if value is missing or invalid
+
+      if (typeof date === "string" && !isNaN(Date.parse(date))) {
+        formattedDate = new Intl.DateTimeFormat("en-GB", {
+          dateStyle: "medium",
+        }).format(new Date(date));
+      }
+
+      return <span>{formattedDate}</span>;
     },
   },
 
@@ -70,12 +99,25 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       const contract = row.original;
 
       return (
-        <span className="cursor-pointer flex items-center justify-center border py-2 rounded-full hover:bg-gray-300">
-          <MoreVertical
-            className=" w-4 h-4"
-            onClick={() => console.log(contract)}
-          />
-        </span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' className='h-8 w-8 p-0'>
+              <span className='sr-only'>Open menu</span>
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <Link href={`contract/contract-creation/${contract.uid}`}>
+                Edit contract
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem>Delete Contract</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       );
     },
   },

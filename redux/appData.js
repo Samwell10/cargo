@@ -250,6 +250,65 @@ export const api = createApi({
       // providesTags: ["Contract"],
       headers: { "Content-Type": "application/json" },
     }),
+
+    getContractTemplates: builder.query({
+      query: () => "/contract/templates/",
+      // providesTags: ["Contract"],
+      headers: { "Content-Type": "application/json" },
+    }),
+
+    getContractTerms: builder.query({
+      query: () => "/contract/terms/",
+      // providesTags: ["Contract"],
+      headers: { "Content-Type": "application/json" },
+    }),
+
+    createContract: builder.mutation({
+      query: (credentials) => ({
+        url: "/contract/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+    getAllContracts: builder.query({
+      query: () => "/contract/",
+
+      headers: { "Content-Type": "application/json" },
+    }),
+
+    updateContract: builder.mutation({
+      query: ({ credentials, uid }) => ({
+        url: `/contract/${uid}/`,
+
+        method: "PATCH",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
     getChatRooms: builder.query({
       query: () => "/communication/chatrooms/",
       providesTags: ["ChatRooms"],
@@ -280,7 +339,11 @@ export const {
   useGetCountriesQuery,
 
   useGetContractQuery,
-
+  useGetContractTemplatesQuery,
+  useGetContractTermsQuery,
+  useCreateContractMutation,
+  useGetAllContractsQuery,
+  useUpdateContractMutation,
   useGetChatRoomsQuery,
 
   useCreateChatRoomMutation,

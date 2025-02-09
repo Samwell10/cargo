@@ -1,38 +1,76 @@
+"use client";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import React from "react";
 import ContractReport from "./(components)/ContractReport";
-import Link from "next/link";
+import {
+  useCreateContractMutation,
+  useGetAllContractsQuery,
+} from "@/redux/appData";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
+import { useRouter } from "next/navigation";
+import LoaderDialog from "@/components/local/LoaderDialog";
 
 export default function Contract() {
+  const userId = useSelector((state: RootState) => state.user.id);
+  const router = useRouter();
+  const [createContract, { isLoading }] = useCreateContractMutation();
+  const { data, isLoading: isLoadingContracts } =
+    useGetAllContractsQuery(undefined);
+  const contracts = data ? data : [];
+
+  const handleCreateContract = async () => {
+    try {
+      const credentials = {
+        client: userId,
+
+        status: "DRAFT",
+      };
+      const response = await createContract(credentials).unwrap();
+
+      if (response?.data?.contract_id) {
+        router.push(`/contract/contract-creation/${response.data.contract_id}`);
+      }
+    } catch (error) {
+      console.error("Error creating contract:", error);
+    }
+  };
+
   return (
-    <div className="col-span-12 flex flex-col space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl lg:text-2xl font-medium font-satoshi">
-          Contract
-        </h2>
-        <Link href="/contract/contract-creation">
-          <Button size={"sm"}>
-            <Plus className="mr-2" />
+    <>
+      {" "}
+      <LoaderDialog isLoading={isLoading} />
+      <div className='col-span-12 flex flex-col space-y-3'>
+        <div className='flex items-center justify-between'>
+          <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
+            Contract
+          </h2>
+          <Button size='sm' onClick={handleCreateContract} disabled={isLoading}>
+            <Plus className='mr-2' />
             New Contract
+            {/* {isLoading ? "Creating..." : "New Contract"} */}
           </Button>
-        </Link>
-      </div>
-
-      <div className="border rounded-[16px] p-3 flex items-center justify-between">
-        <div className="flex flex-col gap-2">
-          <p className="">
-            <span className="font-semibold">cargopaid</span> simplifies,
-            verifies, and accelerates global freight transactions.
-          </p>
-          <p className="text-[#888888] font-semibold font-satoshi">
-            Try our payment now.
-          </p>
         </div>
-        <p className="underline font-semibold font-satoshi">Dismiss</p>
-      </div>
 
-      <ContractReport />
-    </div>
+        <div className='border rounded-[16px] p-3 flex items-center justify-between'>
+          <div className='flex flex-col gap-2'>
+            <p>
+              <span className='font-semibold'>cargopaid</span> simplifies,
+              verifies, and accelerates global freight transactions.
+            </p>
+            <p className='text-[#888888] font-semibold font-satoshi'>
+              Try our payment now.
+            </p>
+          </div>
+          <p className='underline font-semibold font-satoshi'>Dismiss</p>
+        </div>
+        {isLoadingContracts ? (
+          <Loader2 className='animate-spin' />
+        ) : (
+          <ContractReport data={contracts} />
+        )}
+      </div>
+    </>
   );
 }
