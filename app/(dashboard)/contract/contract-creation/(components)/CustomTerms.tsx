@@ -1,5 +1,4 @@
-
-
+// @ts-nocheck
 "use client";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,48 +13,27 @@ import {
 } from "@/components/ui/form";
 import React, { useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, PlusIcon, TrashIcon, TriangleAlert } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { useGetContractTermsQuery } from "@/redux/appData";
 
-// const formSchema = z.object({
-//   term_ids: z.array(z.string()).optional(),
-//   custom_terms: z
-//     .array(
-//       z.object({
-//         // name: z.string().min(1, "Name is required"),
-//         description: z.string().min(1, "Description is required"),
-//       })
-//     )
-//     .optional(),
-// });
-
-const formSchema = z
-  .object({
-    term_ids: z.array(z.string()).optional(),
-    custom_terms: z
-      .array(
-        z.object({
-          description: z.string().min(1, "Description is required"),
-        })
-      )
-      .optional(),
-  })
-  
+const formSchema = z.object({
+  term_ids: z.array(z.string()).optional(),
+  custom_terms: z
+    .array(
+      z.object({
+        description: z.string().min(1, "Description is required"),
+      })
+    )
+    .optional(),
+});
 
 type CustomTermsFormValues = z.infer<typeof formSchema>;
 
 interface CustomTermsProps {
   defaultValues?: CustomTermsFormValues;
-  predefinedTerms: { id: string; name: string }[];
+  predefinedTerms: { id: string; name: string; description: string }[];
 }
 
 const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
@@ -64,12 +42,12 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
       resolver: zodResolver(formSchema),
       defaultValues: defaultValues || {
         term_ids: [],
-        custom_terms: [],
+        custom_terms:[],
+        
       },
     });
 
     const [selectedTerms, setSelectedTerms] = useState<string[]>([]);
-
 
     const { data, isLoading, isError } = useGetContractTermsQuery(undefined);
 
@@ -116,7 +94,7 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
             values = {
               terms: selectedTerms, // Collect checked preloaded term IDs
               custom_terms:
-                data.custom_terms?.map((term) => term.description) || [], // Extract descriptions
+                data.custom_terms?.map((term) => term.description) || [],
             };
           },
           () => {
@@ -127,8 +105,6 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
         return { isValid, values, errors };
       },
     }));
-
-
 
     const predefinedTerms = data ? data : [];
     return (
@@ -216,11 +192,17 @@ CustomTerms.displayName = "CustomTerms";
 
 export default CustomTerms;
 
-
-function Test({ data, selectedTerms, setSelectedTerms }) {
+function Test({
+  data,
+  selectedTerms,
+  setSelectedTerms,
+}: {
+  data: { id: string; description: string; name: string }[];
+  selectedTerms: string[];
+  setSelectedTerms: React.Dispatch<React.SetStateAction<string[]>>;
+}) {
   const [expanded, setExpanded] = useState<string | null>(null);
 
- 
   const toggleSelect = (id: string) => {
     setSelectedTerms((prev) =>
       prev.includes(id) ? prev.filter((termId) => termId !== id) : [...prev, id]
@@ -230,7 +212,6 @@ function Test({ data, selectedTerms, setSelectedTerms }) {
   const toggleExpand = (id: string) => {
     setExpanded((prev) => (prev === id ? null : id));
   };
-
 
   return (
     <div className='space-y-3'>

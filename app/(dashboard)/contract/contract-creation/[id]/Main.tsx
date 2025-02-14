@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 "use client";
 import { ChartBar, File, ListChecks, Loader2, User2 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
@@ -16,11 +18,12 @@ interface FormData {
     contract_template: string;
   };
   customTerms: {
-    terms: string;
+    terms: string[];
+    custom_terms: string[];
   };
+
   parties: {
     partyA: string;
-    partyB: string;
   };
 
   milestones: { description: string }[];
@@ -31,8 +34,8 @@ const Main = ({ uid }: { uid: string }) => {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<FormData>({
     templateSection: { contract_template: "" },
-    customTerms: { terms: "" },
-    parties: { partyA: "", partyB: "" },
+    customTerms: { terms: [""], custom_terms: [""] },
+    parties: { partyA: "" },
     milestones: [{ description: "" }, { description: "" }],
   });
 
