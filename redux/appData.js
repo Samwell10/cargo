@@ -2,8 +2,6 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import { clearUserInfo, setUserInfo } from "./slices/userSlice";
 
-import { clearRefreshIntervalId } from "./slices/refreshIntervalSlice";
-
 import { base_url } from "@/lib/constants";
 
 import {
@@ -11,6 +9,10 @@ import {
   setCookie,
   scheduleAccessTokenRefresh,
 } from "@/lib/session";
+import {
+  clearLastRefreshTime,
+  setLastRefreshTime,
+} from "./slices/refreshIntervalSlice";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: base_url,
@@ -135,7 +137,7 @@ export const api = createApi({
             "refresh_token=; max-age=0; path=/; Secure; SameSite=Strict";
           document.cookie = "user=; max-age=0; path=/; Secure; SameSite=Strict";
           dispatch(clearUserInfo());
-          dispatch(clearRefreshIntervalId());
+          dispatch(clearLastRefreshTime());
 
           window.location.href = "/login";
         } catch (err) {
@@ -184,13 +186,10 @@ export const api = createApi({
             7 * 24 * 60 * 60
           );
 
-          // const refreshIntervalId = await dispatch(
-          //   (state) => state.refreshInterval.refreshIntervalId
-          // );
+          dispatch(setLastRefreshTime(Date.now()));
 
-          // Schedule token refresh
-          scheduleAccessTokenRefresh(api, dispatch);
-
+          // ✅ Start the token refresh process
+          scheduleAccessTokenRefresh(api, dispatch, Date.now());
           // Trigger the getUser query
           await dispatch(api.endpoints.getUser.initiate());
         } catch (err) {
@@ -318,6 +317,38 @@ export const api = createApi({
       query: (room_name) => `/communication/chatroom/messages/${room_name}/`,
       headers: { "Content-Type": "application/json" },
     }),
+    getUserByEmail: builder.query({
+      query: (credentials) => ({
+        url: `/user/check/`,
+
+        method: "GET",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+    }),
+
+    userDetailsByEmail: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/check/",
+
+        method: "GET",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
   }),
 });
 
@@ -349,4 +380,6 @@ export const {
   useCreateChatRoomMutation,
 
   useGetChatMessagesQuery,
+  useLazyGetUserByEmailQuery,
+  useUserDetailsByEmailMutation,
 } = api;

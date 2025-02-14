@@ -1,18 +1,42 @@
+"use client";
+import { useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/local/dashboard-sidebar";
+import Header from "@/components/local/Header";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    console.log(open);
+  }, [open]);
+
   return (
-    <div className="bg-secondary p-2">
-      <SidebarProvider>
-        <DashboardSidebar />
-        <main className="bg-white dark:bg-black rounded-[16px] lg:p-5 p-2 w-full">
-          <span className="lg:hidden">
-            <SidebarTrigger />
-          </span>
-          {children}
-        </main>
-      </SidebarProvider>
+    // <div className='bg-secondary min-h-screen flex flex-col '>
+    <div className='grid grid-rows-[auto,1fr] grid-cols-1 min-h-screen'>
+      {/* Fixed Header */}
+      {/* <header className=' '> */}
+      <Header open={open} setOpen={(open) => setOpen(open)} />
+
+      {/* Adjust padding-top based on Header height */}
+      <div className='flex'>
+        <SidebarProvider>
+          <DashboardSidebar />
+          <aside className='bg-white dark:bg-black lg:px-5 px-2 py-2 w-full overflow-y-auto'>
+            <span className='lg:hidden'>
+              <SidebarTrigger />
+            </span>
+            <div
+              className={`transition-all duration-300 ${
+                open ? "mr-[32%]" : ""
+              }`}
+            >
+              {children}
+            </div>
+          </aside>
+        </SidebarProvider>
+      
+      </div>
     </div>
   );
 }

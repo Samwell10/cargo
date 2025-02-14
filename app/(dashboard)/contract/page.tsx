@@ -18,7 +18,8 @@ export default function Contract() {
   const [createContract, { isLoading }] = useCreateContractMutation();
   const { data, isLoading: isLoadingContracts } =
     useGetAllContractsQuery(undefined);
-  const contracts = data ? data : [];
+    console.log("f", data && data)
+  const contracts = data ? data.data : [];
 
   const handleCreateContract = async () => {
     try {
@@ -28,9 +29,9 @@ export default function Contract() {
         status: "DRAFT",
       };
       const response = await createContract(credentials).unwrap();
-
-      if (response?.data?.contract_id) {
-        router.push(`/contract/contract-creation/${response.data.contract_id}`);
+console.log(response)
+      if (response?.data?.uid) {
+        router.push(`/contract/contract-creation/${response.data.uid}`);
       }
     } catch (error) {
       console.error("Error creating contract:", error);

@@ -2,7 +2,7 @@ import { Calendar, MapPin, Truck } from "lucide-react";
 
 export default function CargoDetails() {
   return (
-    <div className="p-4 bg-white dark:bg-gray-800 rounded-[16px] space-y-4">
+    <div className="border p-2 bg-white dark:bg-gray-800 rounded-[16px] space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h2 className="text-sm font-medium text-gray-600 dark:text-gray-300">

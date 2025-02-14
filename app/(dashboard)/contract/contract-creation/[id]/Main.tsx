@@ -173,8 +173,9 @@ const Main = ({ uid }: { uid: string }) => {
           ...values,
           ...(step === forms.length - 1 ? { status: "ACTIVE" } : {}), // Set status "ACTIVE" on last step
         };
-        console.log(credentials);
-        const res = await updateContract(credentials).unwrap();
+        console.log(credentials, uid);
+
+        const res = await updateContract({ credentials, uid }).unwrap();
 
         console.log(res);
 

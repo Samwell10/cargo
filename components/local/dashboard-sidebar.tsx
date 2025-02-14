@@ -1,11 +1,14 @@
 "use client";
 import {
+  ChevronRight,
   CreditCard,
   File,
   Home,
-  Loader2,
-  LogOut,
+  
   MessageCircleMore,
+  PlusCircle,
+  Settings,
+  SidebarIcon,
 } from "lucide-react";
 
 import {
@@ -22,8 +25,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { usePathname } from "next/navigation";
-import { getCookie } from "@/lib/session";
-import { useLogoutMutation } from "@/redux/appData";
 // Menu items for the first section.
 const mainItems = [
   {
@@ -69,20 +70,13 @@ const ticketItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
-  const [logout, { isLoading }] = useLogoutMutation();
-  const refreshToken = getCookie("refresh_token");
-  const handleLogout = async () => {
-    const credentials = {
-      refresh_token: refreshToken,
-    };
-    await logout(credentials);
-  };
+ 
   return (
     <Sidebar>
       <SidebarHeader className='p-4'>
-        <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
+        {/* <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
           cargopaid
-        </h1>
+        </h1> */}
       </SidebarHeader>
       <SidebarContent className=''>
         {/* Main Section */}
@@ -111,12 +105,14 @@ export function DashboardSidebar() {
         {/* Divider */}
         <Separator className='my-2 w-[90%] mx-auto' />
 
-        {/* Tickets Section */}
+        {/* Apps Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>TICKETS</SidebarGroupLabel>
+          <SidebarGroupLabel className='flex justify-between items-center'>
+            Apps <ChevronRight />
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {ticketItems.map((item) => (
+              {/* {ticketItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <a
@@ -130,49 +126,29 @@ export function DashboardSidebar() {
                     </a>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
+              ))} */}
+
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <a
+                    href={"#"}
+                    className='flex items-center gap-2'
+                  >
+                    <PlusCircle />
+                    <span>Add apps</span>
+                    
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <div className='space-y-4'>
-          <div
-            className='flex items-center space-x-4 cursor-pointer hover:bg-gray-300'
-            onClick={handleLogout}
-          >
-            <div className='w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500'>
-              {isLoading ? (
-                <Loader2 className='w-5 h-5 animate-spin' />
-              ) : (
-                <LogOut className='w-5 h-5' />
-              )}
-            </div>
-            <p className='text-sm text-gray-500 dark:text-gray-400'>Logout</p>
-          </div>
-          <div className='flex items-center space-x-4'>
+          <div className='flex items-center space-x-4 hover:bg-gray-300 cursor-pointer rounded-[12px]'>
             <div className='w-8 h-8 flex items-center justify-center text-gray-400'>
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                className='h-5 w-5'
-                viewBox='0 0 20 20'
-                fill='currentColor'
-              >
-                <path d='M3 3.5a.5.5 0 01.5-.5h13a.5.5 0 010 1h-13a.5.5 0 01-.5-.5zM3 7a.5.5 0 01.5-.5h13a.5.5 0 010 1h-13A.5.5 0 013 7zm0 3.5a.5.5 0 01.5-.5h13a.5.5 0 010 1h-13a.5.5 0 01-.5-.5z' />
-              </svg>
-            </div>
-            <p className='text-sm text-gray-500'>Help</p>
-          </div>
-          <div className='flex items-center space-x-4'>
-            <div className='w-8 h-8 flex items-center justify-center text-gray-400'>
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                className='h-5 w-5'
-                viewBox='0 0 20 20'
-                fill='currentColor'
-              >
-                <path d='M4 3a2 2 0 100 4h12a2 2 0 100-4H4zM3 8h14v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm9 3a1 1 0 00-2 0v2a1 1 0 002 0v-2z' />
-              </svg>
+              <Settings className='' />
             </div>
             <p className='text-sm text-gray-500'>Settings</p>
           </div>

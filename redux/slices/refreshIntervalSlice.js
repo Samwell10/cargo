@@ -1,23 +1,23 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  refreshIntervalId: null,
+  lastRefreshTime: null, // Store the last token refresh time
 };
 
 const refreshIntervalSlice = createSlice({
   name: "refreshInterval",
   initialState,
   reducers: {
-    setRefreshIntervalId: (state, action) => {
-      state.refreshIntervalId = action.payload;
+    setLastRefreshTime: (state, action) => {
+      state.lastRefreshTime = action.payload;
     },
-    clearRefreshIntervalId: (state) => {
-      state.refreshIntervalId = null;
+    clearLastRefreshTime: (state) => {
+      state.lastRefreshTime = null;
     },
   },
 });
 
-export const { setRefreshIntervalId, clearRefreshIntervalId } =
+export const { setLastRefreshTime, clearLastRefreshTime } =
   refreshIntervalSlice.actions;
 
 export default refreshIntervalSlice.reducer;

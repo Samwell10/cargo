@@ -21,8 +21,26 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     header: "ID",
   },
   {
-    accessorKey: "parties",
+    accessorKey: "client_data",
     header: "Parties",
+    cell: ({ row }) => {
+      const clientData = row.original?.client_data || {};
+      const freightAgentData = row.original?.freight_agent_data || {};
+
+      const clientName =
+        clientData?.business_name || clientData?.name || "Unknown Client";
+      const freightAgentName =
+        freightAgentData?.name || "Unknown Freight Agent";
+
+      // Function to truncate text
+      const truncate = (text, maxLength = 10) => {
+        return text.length > maxLength
+          ? text.substring(0, maxLength) + "..."
+          : text;
+      };
+
+      return `${truncate(clientName)} and ${truncate(freightAgentName)}`;
+    },
   },
   {
     accessorKey: "status",
@@ -44,7 +62,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       const statusColor = statusColorMap[status] || "status_grey";
 
       return (
-        <span className='flex items-center gap-2 rounded-[16px] border p-2 lg:w-[80%]'>
+        <span className='flex items-center gap-2 rounded-[16px] border p-2  lg:w-[120px] md:w-[90px]'>
           <Image
             src={`/images/${statusColor}.png`}
             width={10}
@@ -63,35 +81,35 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     header: "Milestone",
   },
 
-  {
-    accessorKey: "document",
-    header: "Document",
-    cell: ({ row }) => {
-      return (
-        <span className='rounded-[16px] border p-2'>
-          {row.getValue("document")}
-        </span>
-      );
-    },
-  },
+  // {
+  //   accessorKey: "document",
+  //   header: "Document",
+  //   cell: ({ row }) => {
+  //     return (
+  //       <span className='rounded-[16px] border p-2'>
+  //         {row.getValue("document")}
+  //       </span>
+  //     );
+  //   },
+  // },
 
-  {
-    accessorKey: "releaseSchedule",
-    header: "Release Schedule",
-    cell: ({ row }) => {
-      const date = row.getValue("releaseSchedule");
+  // {
+  //   accessorKey: "releaseSchedule",
+  //   header: "Release Schedule",
+  //   cell: ({ row }) => {
+  //     const date = row.getValue("releaseSchedule");
 
-      let formattedDate = "N/A"; // Default if value is missing or invalid
+  //     let formattedDate = "N/A"; // Default if value is missing or invalid
 
-      if (typeof date === "string" && !isNaN(Date.parse(date))) {
-        formattedDate = new Intl.DateTimeFormat("en-GB", {
-          dateStyle: "medium",
-        }).format(new Date(date));
-      }
+  //     if (typeof date === "string" && !isNaN(Date.parse(date))) {
+  //       formattedDate = new Intl.DateTimeFormat("en-GB", {
+  //         dateStyle: "medium",
+  //       }).format(new Date(date));
+  //     }
 
-      return <span>{formattedDate}</span>;
-    },
-  },
+  //     return <span>{formattedDate}</span>;
+  //   },
+  // },
 
   {
     id: "actions",
@@ -115,7 +133,9 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
                 Edit contract
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>Delete Contract</DropdownMenuItem>
+            {contract.status === "DRAFT" && (
+              <DropdownMenuItem>Delete Contract</DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       );

@@ -14,7 +14,7 @@ const userPersistConfig = {
 
 // Persist configuration for the refreshInterval slice
 const refreshIntervalPersistConfig = {
-  key: "refresh_interval",
+  key: "last_refresh_time",
   storage,
 };
 

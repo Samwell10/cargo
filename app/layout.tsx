@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/local/theme-provider";
 import ReduxProvider from "@/lib/ReduxProvider";
 import { Toaster } from "sonner";
 import TokenRefresh from "@/lib/TokenRefresh";
+import Header from "@/components/local/Header";
 
 export const metadata: Metadata = {
   title: "Cargopaid Escrow App",
@@ -26,7 +27,8 @@ export default function RootLayout({
         >
           <ReduxProvider>
             <TokenRefresh />
-            {children}
+
+              {children}
           </ReduxProvider>{" "}
           <Toaster richColors closeButton />{" "}
         </ThemeProvider>{" "}

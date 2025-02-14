@@ -10,12 +10,15 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React, { useEffect, useImperativeHandle, useState } from "react";
+import React, { useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Input } from "@/components/ui/input";
-// import { useLazyGetUserByEmailQuery } from "@/redux/api/userApi"; // Adjust the import to match your API slice
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import {
+  useLazyGetUserByEmailQuery,
+  useUserDetailsByEmailMutation,
+} from "@/redux/appData";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email format"),
@@ -34,8 +37,10 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
       defaultValues: defaultValues || { email: "" },
     });
 
-    // const [fetchUser, { data, isLoading, isError }] =
-    //   useLazyGetUserByEmailQuery();
+    const [fetchUser, { data, isLoading, isError }] =
+      useLazyGetUserByEmailQuery();
+
+    const [userDetailsByEmail] = useUserDetailsByEmailMutation();
     const [userDetails, setUserDetails] = useState<any>(null);
     const [notFound, setNotFound] = useState(false);
 
@@ -51,10 +56,14 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
       const email = form.getValues("email");
       if (!email) return;
 
-      // const response = await fetchUser(email)
-      //   .unwrap()
+      const credentials = {
+        email: email,
+      };
+      const response = await userDetailsByEmail(credentials).unwrap();
+      console.log(response);
       //   .catch(() => null);
       // if (response) {
+      //   console.log(response);
       //   setUserDetails(response);
       // } else {
       //   setNotFound(true);
@@ -114,15 +123,15 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
         </Form>
 
         {/* Loading state */}
-        {/* {isLoading && (
+        {isLoading && (
           <div className='flex justify-center items-center'>
-            <Loader2 className='animate-spin' /> 
+            <Loader2 className='animate-spin' />
           </div>
         )}
 
         {isError || notFound ? (
           <p className='text-red-500 text-sm'>User not found</p>
-        ) : null} */}
+        ) : null}
 
         {/* Display user details */}
         {userDetails && (
