@@ -15,6 +15,7 @@ import {
   Edit,
   X,
   Loader2,
+  Menu,
 } from "lucide-react";
 import {
   Select,
@@ -58,9 +59,13 @@ import { getCookie } from "@/lib/session";
 export default function Header({
   open,
   setOpen,
+  openSidebar,
+  setOpenSidebar,
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
+  openSidebar: boolean;
+  setOpenSidebar: (open: boolean) => void;
 }) {
   const [languageCode, setLanguageCode] = useState<string>("en");
   const codeMap: { en: string; fr: string; es: string } = {
@@ -72,9 +77,13 @@ export default function Header({
   return (
     <div className='flex items-center justify-between p-3 w-full bg-secondary   sticky top-0 dark:bg-black z-50'>
       {/* Search Bar */}
-      <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
+      <h1 className='hidden lg:block text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
         namat technology
       </h1>
+      <Menu
+        onClick={() => setOpenSidebar(!openSidebar)}
+        className='w-6 h-6 cursor-pointer lg:hidden'
+      />
       <div className='relative flex items-center lg:w-1/3 w-1/2'>
         <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />
         <Input
@@ -85,7 +94,7 @@ export default function Header({
       </div>
 
       {/* Action Buttons */}
-      <div className='flex items-center gap-4'>
+      <div className='flex items-center gap-2'>
         {/* Language Selector */}
         {/* <div className='hidden lg:block'>
           <Select
@@ -94,7 +103,7 @@ export default function Header({
               setLanguageCode(codeMap[value]);
             }}
           >
-            <SelectTrigger className='flex gap-2 items-center bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full'>
+            <SelectTrigger className='flex gap-2 items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-full'>
               <Globe className='w-4 h-4 text-gray-500 dark:text-gray-400' />
               <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
                 {languageCode}
@@ -108,10 +117,10 @@ export default function Header({
           </Select>
         </div> */}
 
-        <button className='hidden lg:flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+        <button className='hidden lg:flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
           <Bot
             onClick={() => setOpen(!open)}
-            className='w-7 h-7 text-gray-500 dark:text-gray-400'
+            className='w-5 h-5 text-gray-500 dark:text-gray-400'
           />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
@@ -119,8 +128,8 @@ export default function Header({
         </button>
 
         {/* Notifications */}
-        <button className='hidden lg:flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <Bell className='w-7 h-7 text-gray-500 dark:text-gray-400' />
+        <button className='flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+          <Bell className='w-5 h-5 text-gray-500 dark:text-gray-400' />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
           </span> */}
@@ -155,11 +164,11 @@ function UserProfileComponent() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <div className='hidden lg:flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <div className='w-7 h-7 flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[16px] text-sm font-semibold text-black dark:text-white'>
+        <div className='flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+          <div className='p-1 flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[12px] text-sm font-semibold text-black dark:text-white'>
             TS
           </div>
-          <div className='ml-2'>
+          <div className='hidden lg:block ml-2'>
             <p className='text-sm font-medium text-black dark:text-white'>
               Tony Stark
             </p>

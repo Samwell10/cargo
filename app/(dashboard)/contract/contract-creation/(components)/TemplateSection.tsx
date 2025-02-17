@@ -18,11 +18,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React, { useImperativeHandle, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
-import {
-  useGetContractTemplatesQuery,
-} from "@/redux/appData";
+import { useGetContractTemplatesQuery } from "@/redux/appData";
 import { Loader2, TriangleAlert } from "lucide-react";
 
 const formSchema = z.object({
@@ -41,14 +39,19 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
         contract_template: "",
       },
     });
-
     const { data, isLoading, isError } =
       useGetContractTemplatesQuery(undefined);
-    
+
     const {
       handleSubmit,
       formState: { errors },
     } = form;
+
+    useEffect(() => {
+      if (defaultValues?.contract_template) {
+        form.setValue("contract_template", defaultValues.contract_template);
+      }
+    }, [defaultValues]);
 
     useImperativeHandle(ref, () => ({
       async validateAndGetData() {
@@ -111,7 +114,7 @@ const TemplateSection = React.forwardRef<ChildFormRef, TemplateSectionProps>(
                               <SelectItem
                                 className=''
                                 key={index}
-                                value={template.id}
+                                value={template.id.toString()}
                               >
                                 {template.name}
                               </SelectItem>

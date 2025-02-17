@@ -331,10 +331,27 @@ export const api = createApi({
 
     userDetailsByEmail: builder.mutation({
       query: (credentials) => ({
-        url: "/user/check/",
-
+        url: `/user/check/?email=${credentials.email}`,
         method: "GET",
+        // body: credentials,
 
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
+    createMilestone: builder.mutation({
+      query: ({ credentials, contract_uid }) => ({
+        url: `/contract/${contract_uid}/milestones/`,
+        method: "POST",
         body: credentials,
 
         headers: { "Content-Type": "application/json" },
@@ -348,6 +365,14 @@ export const api = createApi({
           console.error("Register failed:", err);
         }
       },
+    }),
+    getMilestones: builder.query({
+      query: (contract_uid) => `/contract/${contract_uid}/milestones/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getContractDetails: builder.query({
+      query: (uid) => `/contract/${uid}/detail/`,
+      headers: { "Content-Type": "application/json" },
     }),
   }),
 });
@@ -382,4 +407,7 @@ export const {
   useGetChatMessagesQuery,
   useLazyGetUserByEmailQuery,
   useUserDetailsByEmailMutation,
+  useCreateMilestoneMutation,
+  useGetMilestonesQuery,
+  useGetContractDetailsQuery,
 } = api;

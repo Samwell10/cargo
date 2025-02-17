@@ -98,7 +98,6 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    @apply scrollbar-thin scrollbar-webkit;
   }
 }
 

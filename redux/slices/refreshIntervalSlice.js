@@ -5,7 +5,7 @@ const initialState = {
 };
 
 const refreshIntervalSlice = createSlice({
-  name: "refreshInterval",
+  name: "last_refresh_time",
   initialState,
   reducers: {
     setLastRefreshTime: (state, action) => {

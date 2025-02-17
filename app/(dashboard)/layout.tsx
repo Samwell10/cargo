@@ -6,26 +6,30 @@ import Header from "@/components/local/Header";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-
+  const [openSidebar, setOpenSidebar] = useState(false);
   useEffect(() => {
-    console.log(open);
-  }, [open]);
-
+    console.log(openSidebar);
+  });
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
     <div className='grid grid-rows-[auto,1fr] grid-cols-1 min-h-screen'>
       {/* Fixed Header */}
       {/* <header className=' '> */}
-      <Header open={open} setOpen={(open) => setOpen(open)} />
+      <Header
+        openSidebar={openSidebar}
+        setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
+        open={open}
+        setOpen={(open) => setOpen(open)}
+      />
 
       {/* Adjust padding-top based on Header height */}
       <div className='flex'>
-        <SidebarProvider>
+        <SidebarProvider open={openSidebar} onOpenChange={setOpenSidebar}>
           <DashboardSidebar />
           <aside className='bg-white dark:bg-black lg:px-5 px-2 py-2 w-full overflow-y-auto'>
-            <span className='lg:hidden'>
+            {/* <span className='lg:hidden'>
               <SidebarTrigger />
-            </span>
+            </span> */}
             <div
               className={`transition-all duration-300 ${
                 open ? "mr-[32%]" : ""
@@ -35,7 +39,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </aside>
         </SidebarProvider>
-      
       </div>
     </div>
   );

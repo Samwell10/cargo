@@ -1,3 +1,4 @@
+"use client";
 import {
   ChevronRight,
   Plane,
@@ -13,27 +14,14 @@ import PaymentProcessing from "./(components)/PaymentProcessing";
 import { DataTable } from "@/components/local/table/data-table";
 import { smartContractColumns } from "@/components/local/table/smartContractColumns";
 import { ISmartContract } from "@/lib/types";
-
-const data: ISmartContract[] = [
-  {
-    id: "ID0808129",
-    parties: "ABC Corp and XYZ Ltd.",
-    status: "Pending Review",
-    milestone: "Initial Payment",
-    document: "LOI.pdf",
-    releaseSchedule: new Date("2024-11-18"),
-  },
-  {
-    id: "ID0808128",
-    parties: "DEF Inc. and GHI LLC",
-    status: "Success",
-    milestone: "Delivery Confirmation",
-    document: "CPA.pdf",
-    releaseSchedule: new Date("2022-05-29"),
-  },
-];
+import { useGetAllContractsQuery } from "@/redux/appData";
 
 export default function Dashboard() {
+  const { data, isLoading: isLoadingContracts } =
+    useGetAllContractsQuery(undefined);
+  console.log("f", data && data);
+  const contracts = data ? data.data : [];
+
   return (
     <>
       <div className='grid grid-cols-12 gap-3 mt-5'>
@@ -71,8 +59,32 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <div className='grid grid-cols-2 gap-3'>
+            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
+              <p className='text-sm'>Active Contract</p>
+
+              <span className='flex items-center gap-2'>
+                <span className='text-2xl font-satoshi'>32</span>
+                <span className='p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2'>
+                  <TrendingDown className='w-4 h-4' />
+                  <p className='text-xs'>12%</p>
+                </span>
+              </span>
+            </div>
+
+            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
+              <p className='text-sm'>Active Contract</p>
+
+              <span className='flex items-center gap-2'>
+                <span className='text-2xl font-satoshi'>32</span>
+                <span className='p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2'>
+                  <TrendingDown className='w-4 h-4' />
+                  <p className='text-xs'>12%</p>
+                </span>
+              </span>
+            </div>
+
+            {/* <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
               <p className="text-sm">Active Contract</p>
 
               <span className="flex items-center gap-2">
@@ -94,32 +106,8 @@ export default function Dashboard() {
                   <p className="text-xs">12%</p>
                 </span>
               </span>
-            </div>
-
-            <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
-              <p className="text-sm">Active Contract</p>
-
-              <span className="flex items-center gap-2">
-                <span className="text-2xl font-satoshi">32</span>
-                <span className="p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2">
-                  <TrendingDown className="w-4 h-4" />
-                  <p className="text-xs">12%</p>
-                </span>
-              </span>
-            </div>
-
-            <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
-              <p className="text-sm">Active Contract</p>
-
-              <span className="flex items-center gap-2">
-                <span className="text-2xl font-satoshi">32</span>
-                <span className="p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2">
-                  <TrendingDown className="w-4 h-4" />
-                  <p className="text-xs">12%</p>
-                </span>
-              </span>
-            </div>
-          </div> */}
+            </div> */}
+          </div>
 
           {/* <div className="grid">
             <RecentActivity />
@@ -157,19 +145,22 @@ export default function Dashboard() {
           <div className=''>
             <CargoDetails />
           </div>
-          {/* <div className="">
-            <PaymentProcessing />
-          </div> */}
         </div>
-        <div className='col-span-12'>
-          <RecentActivity />
-        </div>
+
         <div className='col-span-12'>
           <DataTable
             title={"Smart Contract"}
             columns={smartContractColumns}
-            data={data}
+            data={contracts}
           />
+        </div>
+        <div className='grid grid-cols-2 col-span-12 gap-3'>
+          <div className=''>
+            <RecentActivity />
+          </div>
+          <div className=''>
+            <PaymentProcessing />
+          </div>
         </div>
       </div>
     </>

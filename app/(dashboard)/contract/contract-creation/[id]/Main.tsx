@@ -10,12 +10,17 @@ import { ChildFormRef } from "@/lib/types";
 import CustomTerms from "../(components)/CustomTerms";
 import Parties from "../(components)/Parties";
 import Milestones from "../(components)/Milestones";
-import { useUpdateContractMutation } from "@/redux/appData";
+import {
+  useCreateMilestoneMutation,
+  useGetContractDetailsQuery,
+  useGetMilestonesQuery,
+  useUpdateContractMutation,
+} from "@/redux/appData";
 import { toast } from "sonner";
 
 interface FormData {
   templateSection: {
-    contract_template: string;
+    contract_template: number;
   };
   customTerms: {
     terms: string[];
@@ -33,16 +38,92 @@ const Main = ({ uid }: { uid: string }) => {
   console.log("contract id", uid);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<FormData>({
-    templateSection: { contract_template: "" },
+    templateSection: { contract_template: undefined },
     customTerms: { terms: [""], custom_terms: [""] },
     parties: { partyA: "" },
     milestones: [{ description: "" }, { description: "" }],
   });
+  const { data: milestonesData, isLoading: isLoadingMilestones } =
+    useGetMilestonesQuery({
+      contract_uid: uid,
+    });
+  console.log("h", milestonesData && milestonesData);
+
+  const { data: contractData, isLoading: isLoadingContractData } =
+    useGetContractDetailsQuery(uid);
+  console.log(contractData && contractData);
+  // {
+  //     "id": 2,
+  //     "uid": "43KDVQ",
+  //     "client": 3,
+  //     "freight_agent": 2,
+  //     "contract_template": 3,
+  //     "terms": [
+  //         {
+  //             "id": 2,
+  //             "name": "DELIVERY_60",
+  //             "description": "Delivery must be completed within 60 days of shipment."
+  //         },
+  //         {
+  //             "id": 3,
+  //             "name": "UPFRONT_50",
+  //             "description": "Client must pay 50% upfront before shipment begins."
+  //         }
+  //     ],
+  //     "custom_terms": [],
+  //     "status": "ACTIVE",
+  //     "created_at": "2025-02-12T16:19:34.652126Z",
+  //     "client_data": {
+  //         "id": 3,
+  //         "name": "simone-hatfield-5502",
+  //         "business_name": null
+  //     },
+  //     "freight_agent_data": {
+  //         "id": 2,
+  //         "name": "samuel-akinyemi-0365"
+  //     }
+  // }
+  const [
+    createMilestone,
+    {
+      isLoading: isCreatingMilestone,
+      isError: isErrorMilestone,
+      error: errorMilestone,
+    },
+  ] = useCreateMilestoneMutation();
 
   const [
     updateContract,
     { isLoading: isUpdating, isError: isErrorUpdating, error: errorUpdating },
   ] = useUpdateContractMutation();
+
+  // console.log("F",contractData?.data?.contract_template);
+
+  useEffect(() => {
+    if (contractData || milestonesData) {
+      setFormData((prev) => ({
+        templateSection: {
+          contract_template:
+            contractData?.data?.contract_template ??
+            prev.templateSection.contract_template,
+        },
+        customTerms: {
+          terms:
+            contractData?.data?.terms?.map((term) => term.id) ??
+            prev.customTerms.terms,
+          custom_terms:
+            contractData?.data?.custom_terms ?? prev.customTerms.custom_terms,
+        },
+        parties: {
+          partyA: contractData?.data?.client_data?.name ?? prev.parties.partyA,
+        },
+        milestones:
+          milestonesData?.data?.map((milestone) => ({
+            description: milestone.description,
+          })) ?? prev.milestones,
+      }));
+    }
+  }, [contractData, milestonesData]);
 
   const templateSectionRef = useRef<ChildFormRef>(null);
   const customTermsRef = useRef<ChildFormRef>(null);
@@ -105,58 +186,6 @@ const Main = ({ uid }: { uid: string }) => {
     }
   }, []);
 
-  //   const handleNext = async () => {
-  //     const currentStepObj = forms[step];
-  //     const currentRef = currentStepObj.ref.current;
-  //     if (!currentRef) return;
-
-  //     const { isValid, values } = await currentRef.validateAndGetData();
-  //     if (isValid) {
-  //       // Update formData in state
-  //       let updatedData = {};
-  //       setFormData((prev) => {
-  //         const updatedData: FormData = {
-  //           ...prev,
-  //           [currentStepObj.keyInFormData]: {
-  //             ...prev[currentStepObj.keyInFormData as keyof FormData],
-  //             ...values,
-  //           },
-  //         };
-
-  //         const credentials = {
-  //           client: 0,
-  //           freight_agent: 0,
-  //           contract_template: 0,
-  //           term_ids: [""],
-  //           custom_terms: "",
-  //           status: "DRAFT",
-  //         };
-  //         // try {
-  //         //   const response = await createContract(updatedData);
-  //         //   console.log("g", response);
-  //         // } catch (error) {
-  //         //   console.log(error);
-  //         // }
-
-  //         // Save updated data to local storage
-  //         localStorage.setItem("contractFormData", JSON.stringify(updatedData));
-  //         return updatedData;
-  //       });
-
-  //       // Move to the next step
-  //       if (step < forms.length - 1) {
-  //         setStep((prev) => prev + 1);
-  //       } else {
-  //         // Final step: Log the updated formData and clear local storage
-  //         console.log("Submitting data:", updatedData);
-  //         localStorage.removeItem("contractFormData");
-  //         alert("Form submitted successfully!");
-  //       }
-  //     } else {
-  //       // alert("Please fix validation errors before proceeding.");
-  //     }
-  //   };
-
   const handleNext = async () => {
     const currentStepObj = forms[step];
     const currentRef = currentStepObj.ref.current;
@@ -169,7 +198,7 @@ const Main = ({ uid }: { uid: string }) => {
         [currentStepObj.keyInFormData]: values,
       };
       console.log(values);
-      // Send to server
+
       try {
         const credentials = {
           uid,
@@ -178,9 +207,52 @@ const Main = ({ uid }: { uid: string }) => {
         };
         console.log(credentials, uid);
 
-        const res = await updateContract({ credentials, uid }).unwrap();
+        if (step === forms.length - 1) {
+          // Extract milestones from values
+          const milestones =
+            values.milestones?.map((milestone: any) => ({
+              contract: uid,
+              description: milestone.description,
+            })) || [];
 
-        console.log(res);
+          // Create milestones first
+          console.log(milestones);
+          try {
+            await Promise.all(
+              milestones.map((milestone) =>
+                createMilestone({
+                  credentials: {
+                    contract: uid,
+                    description: milestone.description,
+                  },
+                  contract_uid: uid,
+                }).unwrap()
+              )
+            );
+            console.log("All milestones created successfully.");
+          } catch (error) {
+            console.error("Error creating milestones:", error);
+            toast.error("Failed to create milestones. Please try again.");
+            return; // Stop execution if milestones fail
+          }
+
+          // Once milestones are created, update the contract with ACTIVE status
+          try {
+            const res = await updateContract({ credentials, uid }).unwrap();
+            console.log("Contract successfully updated:", res);
+            toast.success("Contract successfully submitted!");
+          } catch (error) {
+            console.error("Update failed", error);
+            toast.error("Failed to update contract. Please try again.");
+            return;
+          }
+        } else {
+          const res = await updateContract({
+            credentials,
+            uid,
+          }).unwrap();
+          console.log("Contract successfully updated:", res);
+        }
 
         // Update local state (for UI purposes)
         setFormData((prev) => ({
@@ -188,19 +260,16 @@ const Main = ({ uid }: { uid: string }) => {
           ...stepData,
         }));
 
-        // Move to the next step
+        // Move to the next step or finalize
         if (step < forms.length - 1) {
           setStep((prev) => prev + 1);
         } else {
           localStorage.removeItem("contractFormData"); // Clear storage on final submission
-          toast.success("Contract successfully submitted!");
         }
       } catch (error) {
         console.error("Update failed", error);
         toast.error("Failed to update contract. Please try again.");
       }
-    } else {
-      //   alert("Please fix validation errors before proceeding.");
     }
   };
 

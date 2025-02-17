@@ -11,7 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React, { useImperativeHandle, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Loader2, PlusIcon, TrashIcon, TriangleAlert } from "lucide-react";
@@ -42,8 +42,7 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
       resolver: zodResolver(formSchema),
       defaultValues: defaultValues || {
         term_ids: [],
-        custom_terms:[],
-        
+        custom_terms: [],
       },
     });
 
@@ -63,6 +62,14 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
       control,
       name: "custom_terms",
     });
+
+    console.log("terms", defaultValues);
+    useEffect(() => {
+      if (defaultValues?.terms) {
+        setSelectedTerms(defaultValues.terms);
+        form.setValue("custom_terms", defaultValues.custom_terms);
+      }
+    }, [defaultValues]);
 
     // useImperativeHandle(ref, () => ({
     //   async validateAndGetData() {

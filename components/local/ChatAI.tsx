@@ -31,43 +31,11 @@ export default function ChatAI() {
   };
 
   return (
-    // <div className='flex flex-col h-full bg-blue-500'>
-    //   {/* Chat Messages */}
-    //   <div className='flex-grow overflow-y-auto p-2 space-y-3 '>
-    //     {!isChatStarted ? (
-    //       <WelcomeScreen />
-    //     ) : (
-    //       <>
-    //         {messages.map((msg, index) => (
-    //           <ChatBubble key={index} sender={msg.sender} text={msg.text} />
-    //         ))}
-    //         {isThinking && <ThinkingState />}
-    //       </>
-    //     )}
-    //   </div>
-
-    //   {/* Input Box */}
-    //   <div className='fixed bottom-0 w-full shadow-sm p-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center'>
-    //     <input
-    //       type='text'
-    //       className='flex-1 p-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none dark:bg-gray-800 dark:text-white text-sm'
-    //       placeholder='Ask anything...'
-    //       value={input}
-    //       onChange={(e) => setInput(e.target.value)}
-    //       onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-    //     />
-    //     <button
-    //       onClick={sendMessage}
-    //       className='ml-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 p-2 rounded-full'
-    //     >
-    //       <Send className='w-5 h-5' />
-    //     </button>
-    //   </div>
-    // </div>
+   
 
     <div className='flex flex-col h-full pb-10'>
       {/* Chat Messages (Flex-grow to fill available space) */}
-      <div className='flex-1 overflow-y-auto p-2 space-y-3 flex flex-col justify-end '>
+      <div className='flex-1 overflow-y-auto p-2 space-y-3  no-scrollbar  '>
         {!isChatStarted ? (
           <WelcomeScreen />
         ) : (
@@ -151,7 +119,8 @@ const ThinkingState = () => (
 const WelcomeScreen = () => (
   <div className='flex flex-col items-center text-center p-2 justify-center h-full'>
     <div className='bg-gray-100 dark:bg-gray-800 p-3 rounded-full'>
-      <img src='/bot-icon.png' alt='Bot' className='w-10 h-10' />
+      {/* <img src='/bot-icon.png' alt='Bot' className='w-10 h-10' /> */}
+      <Bot className='w-10 h-10' />
     </div>
     <h2 className='mt-3 text-xl font-semibold text-gray-900 dark:text-gray-200'>
       Hi there,

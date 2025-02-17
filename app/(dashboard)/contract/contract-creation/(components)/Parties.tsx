@@ -1,3 +1,4 @@
+//@ts-nocheck
 "use client";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,7 +15,7 @@ import React, { useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Loader, Loader2, TriangleAlert } from "lucide-react";
 import {
   useLazyGetUserByEmailQuery,
   useUserDetailsByEmailMutation,
@@ -37,10 +38,8 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
       defaultValues: defaultValues || { email: "" },
     });
 
-    const [fetchUser, { data, isLoading, isError }] =
-      useLazyGetUserByEmailQuery();
-
-    const [userDetailsByEmail] = useUserDetailsByEmailMutation();
+    const [userDetailsByEmail, { isLoading: isFetchingUser, isError }] =
+      useUserDetailsByEmailMutation();
     const [userDetails, setUserDetails] = useState<any>(null);
     const [notFound, setNotFound] = useState(false);
 
@@ -59,15 +58,15 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
       const credentials = {
         email: email,
       };
-      const response = await userDetailsByEmail(credentials).unwrap();
-      console.log(response);
-      //   .catch(() => null);
-      // if (response) {
-      //   console.log(response);
-      //   setUserDetails(response);
-      // } else {
-      //   setNotFound(true);
-      // }
+      const response = await userDetailsByEmail(credentials)
+        .unwrap()
+        .catch(() => null);
+      if (response) {
+        console.log(response);
+        setUserDetails(response?.data);
+      } else {
+        setNotFound(true);
+      }
     };
 
     useImperativeHandle(ref, () => ({
@@ -78,7 +77,7 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
         await handleSubmit(
           () => {
             isValid = !!userDetails;
-            values = userDetails?.id || null;
+            values = { freight_agent: userDetails?.id } || null;
           },
           () => {
             isValid = false;
@@ -112,7 +111,13 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
                       />
                     </FormControl>
                     <Button type='button' onClick={handleEmailLookup}>
-                      Search
+                      {isFetchingUser ? (
+                        <div className='flex items-center gap-2'>
+                          <Loader className='animate-spin' /> Searching...{" "}
+                        </div>
+                      ) : (
+                        "Search"
+                      )}
                     </Button>
                   </div>
                   <FormMessage />
@@ -122,29 +127,29 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
           </form>
         </Form>
 
-        {/* Loading state */}
-        {isLoading && (
-          <div className='flex justify-center items-center'>
-            <Loader2 className='animate-spin' />
-          </div>
-        )}
-
         {isError || notFound ? (
-          <p className='text-red-500 text-sm'>User not found</p>
+          <p className='text-red-500 text-sm'>
+            {" "}
+            <TriangleAlert /> User not found
+          </p>
         ) : null}
 
-        {/* Display user details */}
         {userDetails && (
-          <div className='border rounded-md p-3 bg-gray-100 shadow-md'>
-            <p>
-              <strong>Company Name:</strong> {userDetails.companyName}
-            </p>
-            <p>
-              <strong>Company Email:</strong> {userDetails.companyEmail}
-            </p>
-            <p>
-              <strong>User ID:</strong> {userDetails.id}
-            </p>
+          <div className='flex items-center space-x-4 p-4 bg-gray-100 shadow-md rounded-lg'>
+            {/* Profile Image */}
+            <img
+              src={userDetails.profile_image} 
+              alt='Profile'
+              className='w-14 h-14 rounded-full border border-gray-300'
+            />
+
+            {/* Name and Email */}
+            <div className='flex flex-col'>
+              <span className='text-lg font-semibold text-gray-900'>
+                {userDetails.first_name} {userDetails.last_name}
+              </span>
+              <span className='text-sm text-gray-600'>{userDetails.email}</span>
+            </div>
           </div>
         )}
       </div>

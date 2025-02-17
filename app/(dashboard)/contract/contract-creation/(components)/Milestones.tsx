@@ -10,7 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import React, { useImperativeHandle } from "react";
+import React, { useEffect, useImperativeHandle } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,13 @@ const Milestones = React.forwardRef<ChildFormRef, MilestonesProps>(
       control,
       name: "milestones",
     });
+
+    console.log("milestones", defaultValues);
+        useEffect(() => {
+          if (defaultValues?.milestones) {
+            form.setValue("milestones", defaultValues.milestones);
+          }
+        }, [defaultValues]);
 
     useImperativeHandle(ref, () => ({
       async validateAndGetData() {
