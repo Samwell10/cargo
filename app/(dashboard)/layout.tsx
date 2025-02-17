@@ -29,9 +29,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <SidebarProvider openSidebar={openSidebar}>
           <DashboardSidebar />
           <aside className='bg-white dark:bg-black lg:px-5 px-2 py-2 w-full overflow-y-auto'>
-            {/* <span className='lg:hidden'>
+            <span className='lg:hidden'>
               <SidebarTrigger />
-            </span> */}
+            </span>
             <div
               className={`transition-all duration-300 ${
                 open && !isMobile ? "mr-[32%]" : ""
