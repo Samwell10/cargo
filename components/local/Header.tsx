@@ -89,7 +89,7 @@ export default function Header({
         <Input
           type='text'
           placeholder='Search'
-          className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dark:bg-gray-800 dark:placeholder-gray-500'
+          className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dar2:placeholder-gray-500'
         />
       </div>
 
@@ -103,7 +103,7 @@ export default function Header({
               setLanguageCode(codeMap[value]);
             }}
           >
-            <SelectTrigger className='flex gap-2 items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-full'>
+            <SelectTrigger className='flex gap-2 items-center  px-2 py-1 rounded-full'>
               <Globe className='w-4 h-4 text-gray-500 dark:text-gray-400' />
               <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
                 {languageCode}
@@ -117,7 +117,7 @@ export default function Header({
           </Select>
         </div> */}
 
-        <button className='hidden lg:flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+        <button className='flex items-center  px-2 py-1 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
           <Bot
             onClick={() => setOpen(!open)}
             className='w-5 h-5 text-gray-500 dark:text-gray-400'
@@ -128,7 +128,7 @@ export default function Header({
         </button>
 
         {/* Notifications */}
-        <button className='flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+        <button className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
           <Bell className='w-5 h-5 text-gray-500 dark:text-gray-400' />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
@@ -164,7 +164,7 @@ function UserProfileComponent() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <div className='flex items-center bg-gray-100 dark:bg-gray-800 px-4 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+        <div className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
           <div className='p-1 flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[12px] text-sm font-semibold text-black dark:text-white'>
             TS
           </div>

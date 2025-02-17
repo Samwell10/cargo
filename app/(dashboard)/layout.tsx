@@ -6,7 +6,7 @@ import Header from "@/components/local/Header";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [openSidebar, setOpenSidebar] = useState(false);
+  const [openSidebar, setOpenSidebar] = useState(true);
   useEffect(() => {
     console.log(openSidebar);
   });
