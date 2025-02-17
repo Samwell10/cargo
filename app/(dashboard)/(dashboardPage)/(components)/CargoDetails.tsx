@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Truck } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, MapPin, Truck } from "lucide-react";
 
 export default function CargoDetails() {
   return (
@@ -12,20 +12,20 @@ export default function CargoDetails() {
           </span>
         </h2>
         <div className='flex items-center gap-2'>
-          <span className='text-xs text-white bg-blue-500 px-2 py-0.5 rounded-full flex items-center gap-1'>
+          <span className=' h-7 text-xs text-white bg-blue-500 px-2 py-0.5 rounded-full flex items-center gap-1'>
             In Transit <Truck className='w-4 h-4 text-white' />
           </span>
           <button
             className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition'
             aria-label='Previous'
           >
-            <span className='text-gray-500 dark:text-gray-300'>&lt;</span>
+            <ChevronLeft className='text-gray-500 dark:text-gray-300' />
           </button>
           <button
             className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition'
             aria-label='Next'
           >
-            <span className='text-gray-500 dark:text-gray-300'>&gt;</span>
+            <ChevronRight className='text-gray-500 dark:text-gray-300' />
           </button>
         </div>
       </div>

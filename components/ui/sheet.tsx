@@ -32,7 +32,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out",
+  "fixed z-50 gap-4 bg-background p-0 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out",
   {
     variants: {
       side: {
@@ -71,25 +71,25 @@ const SheetContent = React.forwardRef<
         {!pushPage && <SheetOverlay />} {/* Hide overlay if pushing page */}
         <SheetPrimitive.Content
           ref={ref}
-          // className={cn(
-          //   sheetVariants({ side }),
-          //   pushPage
-          //     ? `fixed top-[75px] h-[calc(100vh-75px)] right-0 ${
-          //         isMobile ? "w-1/2" : "w-1/4"
-          //       } translate-x-0 transition-transform duration-300 ease-in-out`
-          //     : "fixed right-0 z-50 shadow-lg", // Default behavior (overlay)
-          //   className
-          // )}
-
           className={cn(
             sheetVariants({ side }),
-            "fixed right-0 transition-transform duration-300 ease-in-out shadow-lg", // Base styles
             pushPage
-              ? `top-[75px] h-[calc(100vh-75px)] ${
+              ? `fixed top-[70px] h-[calc(100vh-70px)] right-0 ${
                   isMobile ? "w-1/2" : "w-1/4"
-                } translate-x-0`
-              : "z-50" // Default overlay behavior
+                } translate-x-0 transition-transform duration-300 ease-in-out`
+              : "fixed right-0 z-50 shadow-lg", // Default behavior (overlay)
+            className
           )}
+
+          // className={cn(
+          //   sheetVariants({ side }),
+          //   "fixed right-0 transition-transform duration-300 ease-in-out shadow-lg", // Base styles
+          //   pushPage
+          //     ? `top-[70px] h-[calc(100vh-70px)] ${
+          //         isMobile ? "w-1/2" : "w-1/4"
+          //       } translate-x-0`
+          //     : "z-50" // Default overlay behavior
+          // )}
           {...props}
         >
           {!pushPage && (

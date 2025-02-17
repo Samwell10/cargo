@@ -24,7 +24,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className='grid grid-cols-12 gap-3 mt-5'>
+      <div className='grid grid-cols-12 gap-3'>
         {/* left div */}
         <div className='col-span-12 lg:col-span-6 flex flex-col gap-3'>
           <div className='grid grid-cols-3 gap-3'>

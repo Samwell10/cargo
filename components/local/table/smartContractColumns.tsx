@@ -71,7 +71,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
             alt=''
             className=''
           />
-          {status}
+          {status.toLowerCase()}
         </span>
       );
     },

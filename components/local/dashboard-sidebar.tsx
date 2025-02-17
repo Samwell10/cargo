@@ -4,7 +4,6 @@ import {
   CreditCard,
   File,
   Home,
-  
   MessageCircleMore,
   PlusCircle,
   Settings,
@@ -70,7 +69,7 @@ const ticketItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
- 
+
   return (
     <Sidebar>
       <SidebarHeader className='p-4'>
@@ -87,10 +86,7 @@ export function DashboardSidebar() {
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   {/* <SidebarMenuButton asChild isActive={item.url === pathname}> */}
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.includes(item.url)}
-                  >
+                  <SidebarMenuButton asChild isActive={pathname === item.url}>
                     <a href={item.url} className=''>
                       <item.icon />
                       <span>{item.title}</span>
@@ -130,13 +126,9 @@ export function DashboardSidebar() {
 
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a
-                    href={"#"}
-                    className='flex items-center gap-2'
-                  >
+                  <a href={"#"} className='flex items-center gap-2'>
                     <PlusCircle />
                     <span>Add apps</span>
-                    
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -146,9 +138,9 @@ export function DashboardSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <div className='space-y-4'>
-          <div className='flex items-center space-x-4 hover:bg-gray-300 cursor-pointer rounded-[12px]'>
-            <div className='w-8 h-8 flex items-center justify-center text-gray-400'>
-              <Settings className='' />
+          <div className='flex items-center space-x-2 hover:bg-gray-300 cursor-pointer rounded-[12px]'>
+            <div className=' text-gray-400'>
+              <Settings className='w-4 h-4' />
             </div>
             <p className='text-sm text-gray-500'>Settings</p>
           </div>
