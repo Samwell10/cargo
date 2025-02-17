@@ -232,6 +232,7 @@ export function SkipperAi({
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
+  
   return (
     <Sheet open={open} onOpenChange={() => {}} modal={false}>
       <SheetContent className='p-0 rounded-t-[16px] border shadow-md' pushPage>

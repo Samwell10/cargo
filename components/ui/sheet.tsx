@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Sheet = SheetPrimitive.Root;
 
@@ -60,26 +61,34 @@ const SheetContent = React.forwardRef<
   } // Add pushPage prop
 >(
   (
-    {
-      side = "right",
-      pushPage = false,
-      className,
-      children,
-      ...props
-    },
+    { side = "right", pushPage = false, className, children, ...props },
     ref
   ) => {
+    const isMobile = useIsMobile();
+
     return (
       <SheetPortal>
         {!pushPage && <SheetOverlay />} {/* Hide overlay if pushing page */}
         <SheetPrimitive.Content
           ref={ref}
+          // className={cn(
+          //   sheetVariants({ side }),
+          //   pushPage
+          //     ? `fixed top-[75px] h-[calc(100vh-75px)] right-0 ${
+          //         isMobile ? "w-1/2" : "w-1/4"
+          //       } translate-x-0 transition-transform duration-300 ease-in-out`
+          //     : "fixed right-0 z-50 shadow-lg", // Default behavior (overlay)
+          //   className
+          // )}
+
           className={cn(
             sheetVariants({ side }),
+            "fixed right-0 transition-transform duration-300 ease-in-out shadow-lg", // Base styles
             pushPage
-              ? "fixed top-[75px] h-[calc(100vh-75px)] right-0 w-1/4 translate-x-0 transition-transform duration-300 ease-in-out" // Push page instead of overlay
-              : "fixed right-0 z-50 shadow-lg", // Default behavior (overlay)
-            className
+              ? `top-[75px] h-[calc(100vh-75px)] ${
+                  isMobile ? "w-1/2" : "w-1/4"
+                } translate-x-0`
+              : "z-50" // Default overlay behavior
           )}
           {...props}
         >
