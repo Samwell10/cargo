@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { usePathname } from "next/navigation";
+import { SettingsDrawer } from "./Settings";
+import { useState } from "react";
 // Menu items for the first section.
 const mainItems = [
   {
@@ -49,26 +51,27 @@ const mainItems = [
 ];
 
 // Ticket items for the second section.
-const ticketItems = [
-  {
-    title: "New",
-    url: "#",
-    badge: 5,
-  },
-  {
-    title: "In Progress",
-    url: "#",
-    badge: 3,
-  },
-  {
-    title: "Complete",
-    url: "#",
-    badge: 8,
-  },
-];
+// const ticketItems = [
+//   {
+//     title: "New",
+//     url: "#",
+//     badge: 5,
+//   },
+//   {
+//     title: "In Progress",
+//     url: "#",
+//     badge: 3,
+//   },
+//   {
+//     title: "Complete",
+//     url: "#",
+//     badge: 8,
+//   },
+// ];
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   return (
     <Sidebar>
@@ -138,7 +141,10 @@ export function DashboardSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <div className='space-y-4'>
-          <div className='flex items-center space-x-2 hover:bg-gray-300 cursor-pointer rounded-[12px]'>
+          <div
+            onClick={() => setOpen(!open)}
+            className='flex items-center space-x-2 hover:bg-gray-300 p-1 cursor-pointer rounded-[12px]'
+          >
             <div className=' text-gray-400'>
               <Settings className='w-4 h-4' />
             </div>
@@ -146,6 +152,7 @@ export function DashboardSidebar() {
           </div>
         </div>
       </SidebarFooter>
+      <SettingsDrawer open={open} setOpen={(open) => setOpen(open)} />
     </Sidebar>
   );
 }

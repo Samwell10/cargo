@@ -51,9 +51,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
 
       // Define a mapping of statuses to colors
       const statusColorMap: Record<string, string> = {
-        // DRAFT: "status_grey",
         DRAFT: "status_blue",
-
         ACTIVE: "status_blue",
         COMPLETED: "status_green",
         CANCELLED: "status_red",
@@ -62,17 +60,25 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       // Get the color class or default to "status_grey"
       const statusColor = statusColorMap[status] || "status_grey";
 
+      // Capitalize first letter of the status
+      const capitalizedStatus =
+        status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+
       return (
-        <span className='flex items-center gap-2 rounded-[16px] border p-2  lg:w-[120px] md:w-[90px]'>
+        <Button
+          variant='outline'
+          size='sm'
+          type='button'
+          className='flex items-center gap-2 rounded-[16px]'
+        >
           <Image
             src={`/images/${statusColor}.png`}
             width={10}
             height={10}
             alt=''
-            className=''
           />
-          {status.toLowerCase()}
-        </span>
+          {capitalizedStatus}
+        </Button>
       );
     },
   },
@@ -129,6 +135,11 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
             <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <Link href={`/communication/?id=${contract.uid}`}>
+                Message Client
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>
               <Link href={`contract/contract-creation/${contract.uid}`}>
                 Edit contract
