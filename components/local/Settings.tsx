@@ -110,6 +110,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Separator } from "../ui/separator";
 
 export function SettingsDrawer({
   open,
@@ -160,28 +161,33 @@ export function SettingsDrawer({
               }
             `}
           >
-            <h2 className='text-lg font-semibold text-gray-700 dark:text-gray-300 mb-8'>
+            <h2 className='text-lg font-semibold text-gray-700 dark:text-gray-300 '>
               Settings
             </h2>
-            {sidebarItems.map((item) => (
-              <div
-                key={item.key}
-                className={`text-sm cursor-pointer w-full justify-start flex items-center gap-2 
+            <div className=''>
+            <Separator
+            className='my-5' />{" "}</div>
+            <div className='space-y-3'>
+              {sidebarItems.map((item) => (
+                <div
+                  key={item.key}
+                  className={`text-sm cursor-pointer w-full justify-start flex items-center gap-2 
       ${
         activeTab === item.key
           ? "text-primary font-semibold"
           : "text-black dark:text-white"
       }
     `}
-                onClick={() => {
-                  setActiveTab(item.key);
-                  setShowSidebar(false);
-                }}
-              >
-                {item.icon}
-                {item.label}
-              </div>
-            ))}
+                  onClick={() => {
+                    setActiveTab(item.key);
+                    setShowSidebar(false);
+                  }}
+                >
+                  {item.icon}
+                  {item.label}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Content Area */}
@@ -271,7 +277,11 @@ function ChangePassword() {
   };
 
   return (
-    <div className='w-[90%] mx-auto h-full mt-10'>
+    <div className='w-[90%] mx-auto h-full '>
+      <h2 className='text-[18px] font-semibold text-gray-600 dark:text-gray-400 '>
+        Settings / <span className='font-semibold text-gray-900 dark:text-gray-200'>Change Password</span>
+      </h2>
+      <Separator className='my-5' />
       <h2 className='text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4'>
         Change Password
       </h2>
@@ -450,7 +460,15 @@ function ProfileSettings() {
   };
 
   return (
-    <div className='w-[90%] mx-auto h-full mt-10'>
+    <div className='w-[90%] mx-auto h-full '>
+      <h2 className='text-[18px] font-semibold text-gray-600 dark:text-gray-400 '>
+        Settings /{" "}
+        <span className='font-semibold text-gray-900 dark:text-gray-200'>
+          Profile Settings
+        </span>
+      </h2>
+      <Separator className='my-5' />
+
       <h2 className='text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4'>
         Profile Settings
       </h2>
