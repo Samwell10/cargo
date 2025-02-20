@@ -26,29 +26,8 @@ import { Separator } from "@/components/ui/separator";
 import { usePathname } from "next/navigation";
 import { SettingsDrawer } from "./Settings";
 import { useState } from "react";
+import { useGetChatRoomsQuery } from "@/redux/appData";
 // Menu items for the first section.
-const mainItems = [
-  {
-    title: "Dashboard",
-    url: "/",
-    icon: Home,
-  },
-  {
-    title: "Payment",
-    url: "/payment",
-    icon: CreditCard,
-  },
-  {
-    title: "Contract",
-    url: "/contract",
-    icon: File,
-  },
-  {
-    title: "Communication",
-    url: "/communication",
-    icon: MessageCircleMore,
-  },
-];
 
 // Ticket items for the second section.
 // const ticketItems = [
@@ -73,13 +52,47 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  const {
+    data: allRooms,
+    isLoading,
+    refetch,
+  } = useGetChatRoomsQuery(undefined);
+
+  const chatsData = allRooms?.data || [];
+
+  // Find the most recent chat
+  const latestChat =
+    chatsData
+      .filter((chat: any) => chat.last_message) // Only consider rooms with messages
+      .sort(
+        (a: any, b: any) =>
+          new Date(b.last_message.timestamp).getTime() -
+          new Date(a.last_message.timestamp).getTime()
+      )[0]?.name || "default-room"; // Fallback if no valid room exists
+  const mainItems = [
+    {
+      title: "Dashboard",
+      url: "/",
+      icon: Home,
+    },
+    {
+      title: "Payment",
+      url: "/payment",
+      icon: CreditCard,
+    },
+    {
+      title: "Contract",
+      url: "/contract",
+      icon: File,
+    },
+    {
+      title: "Communication",
+      url: `/communication/rooms/${latestChat}`,
+      icon: MessageCircleMore,
+    },
+  ];
   return (
     <Sidebar>
-      <SidebarHeader className='p-4'>
-        {/* <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
-          cargopaid
-        </h1> */}
-      </SidebarHeader>
       <SidebarContent className=''>
         {/* Main Section */}
         <SidebarGroup>

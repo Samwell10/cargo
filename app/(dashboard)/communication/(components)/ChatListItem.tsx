@@ -3,7 +3,10 @@ import { Loader2 } from "lucide-react";
 import Image from "next/image";
 
 const ChatListItem = ({
-  setRoomName, isLoading, data, refetch
+  setRoomName,
+  isLoading,
+  data,
+  refetch,
 }: {
   setRoomName: (roomName: string) => void;
   isLoading: boolean;
@@ -11,6 +14,7 @@ const ChatListItem = ({
   refetch: () => void;
 }) => {
   const chatsData = data?.data || [];
+  console.log(data && data);
 
   if (isLoading) {
     return (
@@ -20,14 +24,12 @@ const ChatListItem = ({
     );
   }
 
-  
+  const chats = [...chatsData].sort((a: any, b: any) => {
+    const timeA = new Date(a.last_message?.timestamp || 0).getTime();
+    const timeB = new Date(b.last_message?.timestamp || 0).getTime();
 
-  // Sort chats by latest timestamp first
-  const chats = [...chatsData].sort(
-    (a: any, b: any) =>
-      new Date(b.last_message.timestamp).getTime() -
-      new Date(a.last_message.timestamp).getTime()
-  );
+    return timeB - timeA;
+  });
 
   return (
     <div className='grid space-y-2'>
@@ -43,7 +45,7 @@ const ChatListItem = ({
           <div className='flex-shrink-0 w-12 h-12 rounded-full overflow-hidden mr-4'>
             <Image
               src={"/default-avatar.png"}
-              alt={`${chat.last_message.sender}'s profile`}
+              alt={`${chat.last_message?.sender}'s profile`}
               className='w-full h-full object-cover rounded-full bg-gray-300'
               width={50}
               height={50}
@@ -53,10 +55,10 @@ const ChatListItem = ({
           {/* Chat Details */}
           <div className='flex-1 w-[60%]'>
             <h2 className='text-[16px] line-clamp-1 font-medium truncate text-gray-900 dark:text-gray-100 w-[80%]'>
-              {chat.last_message.sender}
+              {chat.last_message?.sender}
             </h2>
             <p className='text-sm text-gray-500 dark:text-gray-400 truncate mb-2 w-[85%]'>
-              {chat.last_message.message}
+              {chat.last_message?.message}
             </p>
           </div>
 

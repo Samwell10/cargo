@@ -161,16 +161,32 @@ function UserProfileComponent() {
     };
     await logout(credentials);
   };
+  const user = useSelector((state: RootState) => state.user);
+  const initials = getInitials(user?.first_name, user?.last_name);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <div className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <div className='p-1 flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[12px] text-sm font-semibold text-black dark:text-white'>
-            TS
+          <div className='w-[25px] h-[25px]'>
+            {user &&
+            user?.profile_image ? (
+              <Image
+                src={`${user.profile_image}`}
+                width={25}
+                height={25}
+                className='rounded-full'
+                alt=''
+              />
+            ) : (
+              <div className='w-full h-full  flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[12px] text-sm font-semibold text-black dark:text-white'>
+                {initials}
+              </div>
+            )}
           </div>
+
           <div className='hidden lg:block ml-2'>
             <p className='text-sm font-medium text-black dark:text-white'>
-              Tony Stark
+              {user?.first_name} {user?.last_name}
             </p>
           </div>
         </div>{" "}
@@ -225,6 +241,72 @@ function UserProfileComponent() {
   );
 }
 
+const getInitials = (firstName: string, lastName: string) => {
+  if (!firstName || !lastName) return "";
+
+  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+};
+
+// export function SkipperAi({
+//   open,
+//   setOpen,
+// }: {
+//   open: boolean;
+//   setOpen: (open: boolean) => void;
+// }) {
+
+//   return (
+//     <Sheet open={open} onOpenChange={() => {}} modal={false}>
+//       <SheetContent className='p-0 rounded-t-[16px] border shadow-md' pushPage>
+//         <SheetHeader className='py-1 '>
+//           <div className='flex items-center justify-between w-full px-2'>
+//             <span className=''>
+//               <div className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'>
+//                 <Clock className='h-5 w-5' />
+//                 <span className='sr-only'>history</span>
+//               </div>{" "}
+//             </span>
+//             <SheetTitle className='text-base'>Skipper</SheetTitle>
+//             <span className='flex items-center gap-3'>
+//               <div className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'>
+//                 <Edit className='h-5 w-5' />
+//                 <span className='sr-only'>Edit</span>
+//               </div>{" "}
+//               <div
+//                 onClick={() => setOpen(!open)}
+//                 className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'
+//               >
+//                 <X className='h-5 w-5' />
+//                 <span className='sr-only'>Close</span>
+//               </div>
+//             </span>
+//           </div>
+//           <Separator className='my-2 w-full' />
+//         </SheetHeader>
+//         <div className='h-full flex flex-col'>
+//           <ChatAI />
+//         </div>
+//       </SheetContent>
+//     </Sheet>
+//   );
+// }
+
+import React, { useEffect, useRef } from "react";
+import { ThumbsUp, ThumbsDown, Send } from "lucide-react";
+import { useSelector } from "react-redux";
+import { useCreateChatRoomMutation } from "@/redux/appData";
+import { RootState } from "@/redux/store";
+import Image from "next/image";
+
+interface Message {
+  id?: string;
+  sender: string;
+  message: string;
+  timestamp?: string;
+  fileUrl?: string;
+  fileType?: string;
+}
+
 export function SkipperAi({
   open,
   setOpen,
@@ -232,37 +314,119 @@ export function SkipperAi({
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
-  
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [socket, setSocket] = useState<WebSocket | null>(null);
+  const [roomName, setRoomName] = useState<string | null>(null);
+  const [isChatStarted, setIsChatStarted] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const username = useSelector((state: RootState) => state.user.username);
+
+  const generateRoomName = () => {
+    return `${username.replace(/[-\s]+/g, "").toLowerCase()}_${Date.now()}`;
+  };
+
+  // Auto-scroll to latest message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSendMessage = async () => {
+    if (!input.trim()) return;
+
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      console.error("❌ WebSocket is not open. Unable to send message.");
+      return;
+    }
+
+    const payload = { sender: username, message: input };
+
+    // Send message via WebSocket
+    socket.send(JSON.stringify(payload));
+
+    // Optimistically update UI before receiving WebSocket response
+    // setMessages((prev) => [...prev, payload]);
+
+    setInput("");
+    setIsChatStarted(true);
+  };
+
+  // Cleanup WebSocket when component unmounts
+  useEffect(() => {
+    if (!open) {
+      console.log("🛑 Closing WebSocket...");
+      if (socket) {
+        socket.close();
+      }
+      setRoomName(null); // Reset room name when chat is closed
+      setMessages([]); // Clear chat messages
+      setIsChatStarted(false);
+
+      return;
+    }
+
+    if (open) {
+      const newRoom = roomName || generateRoomName();
+      console.log("fff", newRoom);
+      setRoomName(newRoom);
+      // setRoomName("simonehatfield5502_1740043765611");
+      connectWebSocket(newRoom);
+    }
+  }, [open]);
+
+  const connectWebSocket = (room: string) => {
+    const token = getCookie("access_token");
+    const ws = new WebSocket(
+      `wss://cargopaid.onrender.com/ws/skipper/chat/${room}/?token=${token}`
+    );
+
+    ws.onopen = () => console.log("🔵 WebSocket connected!");
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      setMessages((prevMessages) => {
+        // Prevent duplicate messages
+        if (prevMessages.some((msg) => msg.message === data.message)) {
+          return prevMessages;
+        }
+        return [...prevMessages, data];
+      });
+    };
+    ws.onerror = (error) => console.error("❌ WebSocket error:", error);
+    ws.onclose = () => console.log("❌ WebSocket disconnected.");
+
+    setSocket(ws);
+  };
+
   return (
     <Sheet open={open} onOpenChange={() => {}} modal={false}>
       <SheetContent className='p-0 rounded-t-[16px] border shadow-md' pushPage>
-        <SheetHeader className='py-1 '>
+        <SheetHeader className='py-1'>
           <div className='flex items-center justify-between w-full px-2'>
-            <span className=''>
-              <div className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'>
-                <Clock className='h-5 w-5' />
-                <span className='sr-only'>history</span>
-              </div>{" "}
+            <span className='cursor-pointer opacity-70'>
+              <Clock className='h-5 w-5' />
             </span>
             <SheetTitle className='text-base'>Skipper</SheetTitle>
             <span className='flex items-center gap-3'>
-              <div className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'>
-                <Edit className='h-5 w-5' />
-                <span className='sr-only'>Edit</span>
-              </div>{" "}
-              <div
-                onClick={() => setOpen(!open)}
-                className='cursor-pointer rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'
-              >
-                <X className='h-5 w-5' />
-                <span className='sr-only'>Close</span>
-              </div>
+              <Edit className='h-5 w-5 cursor-pointer opacity-70' />
+              <X
+                className='h-5 w-5 cursor-pointer opacity-70'
+                onClick={() => setOpen(false)}
+              />
             </span>
           </div>
           <Separator className='my-2 w-full' />
         </SheetHeader>
+
         <div className='h-full flex flex-col'>
-          <ChatAI />
+          <ChatAI
+            messages={messages}
+            input={input}
+            setInput={setInput}
+            handleSendMessage={handleSendMessage}
+            isChatStarted={isChatStarted}
+            messagesEndRef={messagesEndRef}
+          />
         </div>
       </SheetContent>
     </Sheet>

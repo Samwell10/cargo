@@ -24,24 +24,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         setOpen={(open) => setOpen(open)}
       />
 
-      {/* Adjust padding-top based on Header height */}
-      <div className='flex'>
-        <SidebarProvider openSidebar={openSidebar}>
-          <DashboardSidebar />
-          <aside className='bg-gray-100 dark:bg-black lg:px-5 px-2 py-2 w-full overflow-y-auto '>
-            {/* <span className='lg:hidden'>
-              <SidebarTrigger />
-            </span> */}
-            <div
-              className={`transition-all duration-300 bg-white dark:bg-gray-800 rounded-t-[30px] p-2 ${
-                open && !isMobile ? "mr-[32%]" : ""
-              }`}
-            >
-              {children}
-            </div>
-          </aside>
-        </SidebarProvider>
-      </div>
+      <SidebarProvider
+        className='bg-secondary'
+        openSidebar={openSidebar}
+      >
+        <DashboardSidebar />
+        <div
+          className={`transition-all duration-300 rounded-t-[16px] p-2 w-full ${
+            open && !isMobile ? "mr-[25%]" : ""
+          }`}
+        >
+          {children}
+        </div>
+      </SidebarProvider>
     </div>
   );
 }

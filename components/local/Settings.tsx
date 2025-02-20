@@ -142,10 +142,7 @@ export function SettingsDrawer({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => isOpen && setOpen(isOpen)}>
-      <DialogContent
-        hideClose
-        className='max-w-3xl p-0 overflow-hidden h-[80vh]'
-      >
+      <DialogContent hideClose className='max-w-3xl p-0 overflow-hidden min-h-[70vh] h-auto'>
         <div
           onClick={() => setOpen(false)}
           className='cursor-pointer absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'
@@ -183,7 +180,7 @@ export function SettingsDrawer({
 
           {/* Content Area */}
           <div
-            className={`overflow-y-auto h-[87%]  flex-1 p-4 bg-white dark:bg-black ${
+            className={`overflow-y-auto h-auto flex-1 p-4 bg-white dark:bg-black ${
               showSidebar ? "hidden" : "block"
             } md:block`}
           >

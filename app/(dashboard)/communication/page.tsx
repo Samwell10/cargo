@@ -38,6 +38,7 @@ import dynamic from "next/dynamic";
 import ChatListItem from "./(components)/ChatListItem";
 import { useSearchParams } from "next/navigation";
 import { useGetChatRoomsQuery } from "@/redux/appData";
+import MessagesPage from "./(components)/MessagesPage";
 
 const ChatComponent = dynamic(() => import("./(components)/ChatComponent"), {
   ssr: false,
@@ -46,19 +47,10 @@ const ChatComponent = dynamic(() => import("./(components)/ChatComponent"), {
 export default function Communication() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  const [roomName, setRoomName] = React.useState(id || "");
-  const { data, isLoading, refetch } = useGetChatRoomsQuery(undefined);
 
   return (
-    <div className='space-y-5'>
-      <div className='flex items-center justify-between'>
-        <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
-          Communication
-        </h2>
-      </div>
-      <div className='grid grid-cols-12 gap-5'>
-        {/* On small screens: Show either ChatListItem or ChatComponent full width */}
-        {/* On large screens: Maintain 4:8 split */}
+    <div className='w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+      {/* <div className='grid grid-cols-12 gap-5'>
         <div
           className={`${
             roomName
@@ -82,6 +74,16 @@ export default function Communication() {
             refetch={refetch}
           />
         </div>
+      </div> */}
+
+      <div className=''>
+        <MessagesPage
+          // allRooms={data}
+          // isLoading={isLoading}
+          // setRoomName={(roomName) => setRoomName(roomName)}
+          room={id}
+          // refetch={refetch}
+        />
       </div>
     </div>
   );

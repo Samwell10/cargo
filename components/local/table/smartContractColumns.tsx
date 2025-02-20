@@ -136,7 +136,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
 
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              <Link href={`/communication/?id=${contract.uid}`}>
+              <Link href={`/communication/rooms/${contract.uid}`}>
                 Message Client
               </Link>
             </DropdownMenuItem>

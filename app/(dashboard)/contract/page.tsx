@@ -42,7 +42,7 @@ console.log(response)
     <>
       {" "}
       <LoaderDialog isLoading={isLoading} />
-      <div className='col-span-12 flex flex-col space-y-3'>
+      <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
         <div className='flex items-center justify-between'>
           <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
             Contract

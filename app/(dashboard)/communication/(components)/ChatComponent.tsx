@@ -1,3 +1,6 @@
+//@ts-nocheck
+
+
 // import React, { useEffect, useState, useRef } from "react";
 // import { Mic, Video, Send } from "lucide-react";
 // import { Separator } from "@/components/ui/separator";
@@ -231,23 +234,21 @@ const ChatComponent = ({
 
   const { data } = useGetChatMessagesQuery(roomName, { skip: !roomName });
 
-  useEffect(() => {
-    const createRoom = async () => {
-      try {
-        await createChatRoom({ name: roomName }).unwrap();
-      } catch (error) {
-        console.error("❌ Failed to create chat room:", error);
-      }
-    };
 
-    if (roomName) createRoom();
+  
+
+  const connectWebSocket = (room: string) => {
+    if (socket) {
+      socket.close(); // Close existing WebSocket before reconnecting
+    }
 
     const token = getCookie("access_token");
-    const ws = new WebSocket(
-      `wss://cargopaid.onrender.com/ws/chat/${roomName}/?token=${token}`
-    );
+    const wsUrl = `wss://cargopaid.onrender.com/ws/chat/${room}/?token=${token}`;
+    console.log("🔗 Connecting WebSocket:", wsUrl);
 
-    ws.onopen = () => console.log("🔵 WebSocket connected!");
+    const ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => console.log("✅ WebSocket connected.");
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       setMessages((prevMessages) => [...prevMessages, data]);
@@ -256,8 +257,51 @@ const ChatComponent = ({
     ws.onclose = () => console.log("❌ WebSocket disconnected.");
 
     setSocket(ws);
-    return () => ws.close();
-  }, [roomName, createChatRoom]);
+  };
+
+  useEffect(() => {
+    if (roomName) {
+      createChatRoom({ name: roomName })
+        .unwrap()
+        .then(() => {
+          connectWebSocket(roomName);
+        })
+        .catch((error) =>
+          console.error("❌ Failed to create chat room:", error)
+        );
+    }
+  }, [roomName]);
+
+
+   useEffect(() => {
+     if (roomName) {
+       createChatRoom({ name: roomName })
+         .unwrap()
+         .catch((error) =>
+           console.error("❌ Failed to create chat room:", error)
+         );
+     }
+   }, [roomName]);
+
+   useEffect(() => {
+     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+   }, [messages]);
+
+   const handleSendMessage = () => {
+     if (!socket || !message.trim()) return;
+
+     const payload = { sender: username, message };
+
+     // Optimistically update UI before WebSocket response
+     setMessages((prev) => [...prev, payload]);
+
+     // Send message to WebSocket
+     socket.send(JSON.stringify(payload));
+     setMessage("");
+   };
+
+
+  
 
   useEffect(() => {
     if (data?.data) {
@@ -275,36 +319,16 @@ const ChatComponent = ({
   }, [data]);
 
   useEffect(() => {
+  return () => {
+    console.log("Cleaning up WebSocket connection...");
+    if (socket) socket.close();
+  };
+}, []);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSendMessage = () => {
-    if (!socket || (!message.trim() && !selectedFile)) return;
-
-    let payload: any = { sender: username };
-
-    if (message.trim()) {
-      payload.message = message;
-    }
-
-    if (selectedFile) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        payload.fileUrl = reader.result;
-        payload.fileType = selectedFile.type;
-        socket.send(JSON.stringify(payload));
-        setSelectedFile(null);
-
-        // refetch();
-      };
-      reader.readAsDataURL(selectedFile);
-    } else {
-      socket.send(JSON.stringify(payload));
-      // refetch();
-    }
-
-    setMessage("");
-  };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
