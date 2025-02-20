@@ -123,10 +123,16 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const handleSendMessage = () => {
     if (!socket || !message.trim()) return;
 
-    const payload = { sender: username, message };
+    const currentTimestamp = new Date().toISOString(); // Get current timestamp
+
+    const payload = {
+      sender: username,
+      message,
+      timestamp: currentTimestamp, // Add timestamp for optimistic update
+    };
 
     // Optimistically update UI before WebSocket response
-    setMessages((prev) => [...prev, payload]);
+    // setMessages((prev) => [...prev, payload]);
 
     // Send message to WebSocket
     socket.send(JSON.stringify(payload));
@@ -336,7 +342,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                   key={msg.id || index}
                   name={msg.sender}
                   avatar={
-                    msg.fileUrl ||
+                    
                     "http://res.cloudinary.com/dw1fqhlai/image/upload/v1734540380/user.png"
                   }
                   message={msg.message}

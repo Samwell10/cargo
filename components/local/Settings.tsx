@@ -120,14 +120,12 @@ export function SettingsDrawer({
 }) {
   const isMobile = useIsMobile();
 
-  const [activeTab, setActiveTab] = React.useState<
-    "account" | "password" | "appearance" | "integration" | ""
-  >(isMobile ? "" : "account");
+  const [activeTab, setActiveTab] = React.useState(isMobile ? "" : "account");
   const [showSidebar, setShowSidebar] = React.useState(true);
 
   const sidebarItems = [
-    { key: "account", label: "Account", icon: <User2 className='h-5 w-5' /> },
-    { key: "password", label: "Password", icon: <Lock className='h-5 w-5' /> },
+    { key: "account", label: "Account", icon: <User2 className='h-4 w-4' /> },
+    { key: "password", label: "Password", icon: <Lock className='h-4 w-4' /> },
     // {
     //   key: "appearance",
     //   label: "Appearance",
@@ -142,7 +140,10 @@ export function SettingsDrawer({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => isOpen && setOpen(isOpen)}>
-      <DialogContent hideClose className='max-w-3xl p-0 overflow-hidden min-h-[70vh] h-auto'>
+      <DialogContent
+        hideClose
+        className='md:max-w-6xl sm:max-w-xl p-0 overflow-hidden min-h-[90vh] h-auto'
+      >
         <div
           onClick={() => setOpen(false)}
           className='cursor-pointer absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none'
@@ -163,18 +164,23 @@ export function SettingsDrawer({
               Settings
             </h2>
             {sidebarItems.map((item) => (
-              <Button
+              <div
                 key={item.key}
-                variant={activeTab === item.key ? "default" : "ghost"}
-                className={`w-full justify-start flex items-center gap-2`}
+                className={`text-sm cursor-pointer w-full justify-start flex items-center gap-2 
+      ${
+        activeTab === item.key
+          ? "text-primary font-semibold"
+          : "text-black dark:text-white"
+      }
+    `}
                 onClick={() => {
-                  setActiveTab(item.key as any);
+                  setActiveTab(item.key);
                   setShowSidebar(false);
                 }}
               >
                 {item.icon}
                 {item.label}
-              </Button>
+              </div>
             ))}
           </div>
 
@@ -265,7 +271,7 @@ function ChangePassword() {
   };
 
   return (
-    <div className='max-w-lg mx-auto h-full'>
+    <div className='w-[90%] mx-auto h-full mt-10'>
       <h2 className='text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4'>
         Change Password
       </h2>
@@ -444,7 +450,7 @@ function ProfileSettings() {
   };
 
   return (
-    <div className='max-w-lg mx-auto h-full'>
+    <div className='w-[90%] mx-auto h-full mt-10'>
       <h2 className='text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4'>
         Profile Settings
       </h2>
