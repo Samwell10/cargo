@@ -183,6 +183,9 @@ export const cargoSchema = z.object({
     volume: z
         .string({ required_error: "volume is required" })
         .min(1, "volume is required"),
+    route: z
+        .string({ required_error: "route is required" })
+        .min(1, "route is required"),
     service: z.string().optional(),
     cargo_status: z.string().optional(),
     weight: z

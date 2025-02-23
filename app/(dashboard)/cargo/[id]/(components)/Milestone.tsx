@@ -71,7 +71,7 @@ const Milestone: React.FC<MilestoneProps> = ({ cargoStatus }) => {
             {/* Date and Time Column */}
             <div className='w-1/4 text-right pr-4 -mt-8'>
               <div className='text-sm font-medium text-gray-800'>
-                {milestone.date}
+                {/* {milestone.date} */}
               </div>
               <div className='text-sm text-gray-600'>{milestone.time}</div>
             </div>

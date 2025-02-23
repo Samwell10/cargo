@@ -1,40 +1,70 @@
 // components/ReleaseTrigger.tsx
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { RootState } from "@/store"; // Adjust path as necessary
-
-interface Trigger {
-  title: string;
-  status: string;
-  time: string;
-}
+import { RootState } from "@/redux/store"; // Adjust path as necessary
+import { Loader2 } from "lucide-react";
+import {
+  useGetMilestonesQuery,
+  useUpdateMilestoneMutation,
+} from "@/redux/appData"; // Adjust path as needed
 
 interface ReleaseTriggerProps {
-  status: string;
-  triggers: Trigger[];
+  contract_uid: string;
 }
 
-const ReleaseTrigger: React.FC<ReleaseTriggerProps> = ({
-  status,
-  triggers,
-}) => {
-  // Get the logged-in user from the Redux store
+const ReleaseTrigger: React.FC<ReleaseTriggerProps> = ({ contract_uid }) => {
+  // Get logged-in user and allow only CLIENT to mark milestones as met
   const user = useSelector((state: RootState) => state.user);
   const isClient = user.role.toUpperCase() === "CLIENT";
 
-  // Initialize local state for triggers to allow client-side updates.
-  const [localTriggers, setLocalTriggers] = useState<Trigger[]>(triggers);
+  // Fetch milestones for the contract
+  const {
+    data: milestones,
+    isLoading,
+    error,
+    refetch,
+  } = useGetMilestonesQuery({ contract_uid });
 
-  // Compute the overall status based on whether all triggers are met.
-  const allMet = localTriggers.every((trigger) => trigger.status === "Met");
-  const overallStatus = allMet ? "Completed" : "Pending";
+  // Mutation hook to update a milestone
+  const [updateMilestone, {isLoading: isUpdating}] = useUpdateMilestoneMutation();
 
-  // Handler to mark a trigger as met. Once marked, it cannot be changed.
-  const handleMarkMet = (index: number) => {
-    if (localTriggers[index].status === "Met") return;
-    const updatedTriggers = [...localTriggers];
-    updatedTriggers[index] = { ...updatedTriggers[index], status: "Met" };
-    setLocalTriggers(updatedTriggers);
+  // Local state for showing loader on the milestone being updated
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
+
+  if (isLoading) return <div>Loading milestones...</div>;
+  if (error || !milestones)
+    return <div>Error loading milestones. Please try again.</div>;
+
+  // Assuming milestones.data is an ordered array of milestone objects.
+  const orderedMilestones = milestones.data;
+
+  // Find the index of the first incomplete milestone.
+  // This milestone is the only one that can be marked as met.
+  const firstIncompleteIndex = orderedMilestones.findIndex(
+    (ms: any) => !ms.is_completed
+  );
+
+  // Overall status is "Completed" only if every milestone is marked as completed.
+  const overallCompleted = orderedMilestones.every(
+    (ms: any) => ms.is_completed
+  );
+  const overallStatus = overallCompleted ? "Completed" : "Pending";
+
+  // Handler to mark a milestone as met (only for the first incomplete milestone)
+  const handleMarkMet = async (milestoneId: number) => {
+    setUpdatingId(milestoneId);
+    try {
+      await updateMilestone({
+        id: milestoneId,
+        contract_uid,
+        credentials: { is_completed: true },
+      }).unwrap();
+      refetch();
+    } catch (err) {
+      console.error("Failed to update milestone:", err);
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
@@ -51,30 +81,35 @@ const ReleaseTrigger: React.FC<ReleaseTriggerProps> = ({
           {overallStatus}
         </span>
       </div>
-      <div className='mt-4'>
-        {localTriggers.map((trigger, index) => (
-          <div key={index} className='flex justify-between items-center mb-4'>
-            <div className='text-gray-800'>{trigger.title}</div>
+      <div className='mt-4 space-y-4'>
+        {orderedMilestones.map((ms: any, index: number) => (
+          <div key={ms.id} className='flex justify-between items-center'>
+            <div className='text-gray-800'>{ms.description}</div>
             <div className='flex items-center space-x-4'>
-              {isClient && trigger.status !== "Met" ? (
+              {isClient &&
+              index === firstIncompleteIndex &&
+              !ms.is_completed ? (
                 <button
-                  onClick={() => handleMarkMet(index)}
-                  className='text-sm px-2 py-1 rounded bg-blue-100 text-blue-600'
+                  onClick={() => handleMarkMet(ms.id)}
+                  className='text-sm px-2 py-1 rounded bg-blue-100 text-blue-600 flex items-center gap-1'
                 >
-                  Mark as Met
+                  {updatingId === ms.id ? (
+                    <Loader2 className='animate-spin w-4 h-4' />
+                  ) : (
+                    "Mark as Met"
+                  )}
                 </button>
               ) : (
                 <span
                   className={`text-sm px-2 py-1 rounded ${
-                    trigger.status === "Met"
+                    ms.is_completed
                       ? "bg-green-100 text-green-600"
                       : "bg-red-100 text-red-600"
                   }`}
                 >
-                  {trigger.status}
+                  {ms.is_completed ? "Met" : "Not Met"}
                 </span>
               )}
-              <div className='text-gray-500 text-sm'>{trigger.time}</div>
             </div>
           </div>
         ))}

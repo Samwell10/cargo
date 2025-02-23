@@ -55,7 +55,15 @@ export const api = createApi({
 
   baseQuery,
 
-  tagTypes: ["User", "Country", "ChatRooms", "Contracts"],
+  tagTypes: [
+    "User",
+    "Country",
+    "ChatRooms",
+    "Contracts",
+    "Cargo",
+    "Milestones",
+    "Documents",
+  ],
 
   endpoints: (builder) => ({
     register: builder.mutation({
@@ -408,11 +416,61 @@ export const api = createApi({
         }
       },
     }),
+    createCargoDoc: builder.mutation({
+      query: ({ credentials, id }) => {
+        const formData = new FormData();
+        formData.append("file", credentials.file);
+        return {
+          url: `/cargo/${id}/documents/`,
+          method: "POST",
+          body: formData,
+        };
+      },
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Documents"],
+    }),
+
+    getCargoDoc: builder.query({
+      query: ({ id }) => `/cargo/${id}/documents/`,
+      // query: (contract_uid) => `/contract/7AYBOM/milestones/`,
+      providesTags: ["Documents"],
+      headers: { "Content-Type": "application/json" },
+    }),
+
     getMilestones: builder.query({
       query: ({ contract_uid }) => `/contract/${contract_uid}/milestones/`,
       // query: (contract_uid) => `/contract/7AYBOM/milestones/`,
-
+      providesTags: ["Milestones"],
       headers: { "Content-Type": "application/json" },
+    }),
+    updateMilestone: builder.mutation({
+      query: ({ credentials, id, contract_uid }) => ({
+        url: `/contract/${contract_uid}/milestones/${id}/`,
+
+        method: "PATCH",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Milestones"],
     }),
     getContractDetails: builder.query({
       query: (uid) => `/contract/${uid}/detail/`,
@@ -424,7 +482,29 @@ export const api = createApi({
     }),
     getCargoDetails: builder.query({
       query: (id) => `/cargo/${id}/`,
+      providesTags: ["Cargo"],
       headers: { "Content-Type": "application/json" },
+    }),
+    updateCargo: builder.mutation({
+      query: ({ credentials, id }) => ({
+        url: `/cargo/${id}/`,
+
+        method: "PUT",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Cargo"],
     }),
   }),
 });
@@ -466,4 +546,8 @@ export const {
   useDeleteContractMutation,
   useGetAllCargoQuery,
   useGetCargoDetailsQuery,
+  useUpdateCargoMutation,
+  useUpdateMilestoneMutation,
+  useGetCargoDocQuery,
+  useCreateCargoDocMutation,
 } = api;

@@ -97,6 +97,8 @@ const Main = ({ id }: { id: string }) => {
       ]
     : [{ name: "No Document", link: "#" }];
 
+
+
   return (
     <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
       <div className='flex items-center justify-end w-full'>
@@ -151,10 +153,9 @@ const Main = ({ id }: { id: string }) => {
 
         {/* Documents and Release Triggers Section */}
         <div className='col-span-6 space-y-4'>
-          <Documents documents={documents} />
+          <Documents id={data.id} />
           <ReleaseTrigger
-            status={releaseTriggers.status}
-            triggers={releaseTriggers.triggers}
+            contract_uid={cargo.contract}
           />
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { File, Trash, Plus, Edit } from "lucide-react";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store"; // adjust the path as needed
 import { Button } from "@/components/ui/button";
@@ -11,78 +11,108 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-// Assume these mutation hooks are defined in your RTK Query API slice:
-// import {
-//   useDeleteDocumentMutation,
-//   useAddDocumentMutation,
-// } from "@/redux/appData";
+import {
+  useGetCargoDocQuery,
+  useCreateCargoDocMutation,
+  // useDeleteCargoDocMutation,
+} from "@/redux/appData";
 
 interface DocumentType {
   id?: string;
-  name: string;
-  link: string;
+  file: string;
 }
 
-interface DocumentProps {
-  documents: DocumentType[];
+interface DocumentsProps {
+  id: string; // cargo id
 }
 
-const Documents: React.FC<DocumentProps> = ({
-  documents: initialDocuments,
-}) => {
+export default function Documents({ id }: DocumentsProps) {
   // Get the logged-in user from Redux
   const user = useSelector((state: RootState) => state.user);
   const isAgent = user.role.toUpperCase() === "AGENT";
 
-  // Manage local copy of documents (if you want to update the UI immediately on delete/add)
-  const [docs, setDocs] = useState<DocumentType[]>(initialDocuments);
+  // Query to fetch documents for the cargo using the id prop
+  const {
+    data: docsData,
+    isLoading,
+    error,
+    refetch,
+  } = useGetCargoDocQuery({ id });
+
+  console.log("docsData", docsData && docsData);
+
+  // Local state for toggling edit mode
   const [editMode, setEditMode] = useState(false);
-  // docToDelete holds the document the agent wants to delete.
+  // State for document to delete (to be confirmed)
   const [docToDelete, setDocToDelete] = useState<DocumentType | null>(null);
+  // State for controlling the "Add Document" modal
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  // State for the selected file to upload
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  // Hooks for delete and add operations
-  // const [deleteDocument, { isLoading: isDeleting, error: deleteError }] =
-  //   useDeleteDocumentMutation();
-  // const [addDocument, { isLoading: isAdding, error: addError }] =
-  //   useAddDocumentMutation();
+  // Mutation hooks for add and delete operations
+  const [createCargoDoc, { isLoading: isAdding, error: addError }] =
+    useCreateCargoDocMutation();
+  // const [deleteCargoDoc, { isLoading: isDeleting, error: deleteError }] =
+  //   useDeleteCargoDocMutation();
 
-  // For file input (adding a document)
+  // File input ref for the add document modal
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // When the user selects a file in the add document modal
+  const handleAddDocument = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      setSelectedFile(event.target.files[0]);
+    }
+  };
+
+  // Upload document and refresh the list
+  const handleUploadDocument = async () => {
+    if (!selectedFile) return;
+    try {
+      // Here we assume your API expects JSON; adjust if you need FormData.
+      // For example, you might send the file name as a dummy.
+      await createCargoDoc({
+        id,
+        credentials: { file: selectedFile },
+      }).unwrap();
+      setIsAddModalOpen(false);
+      setSelectedFile(null);
+      refetch();
+    } catch (error) {
+      console.error("Add document failed", error);
+    }
+  };
 
   // Confirm deletion of a document
   const handleDeleteConfirm = async () => {
     if (!docToDelete) return;
     try {
-      console.log("Deleting document", docToDelete);
-      // Call your delete endpoint; assumes you send the document id.
-      // await deleteDocument({ id: docToDelete.id }).unwrap();
-      // Remove the document from local state.
-      setDocs((prev) => prev.filter((doc) => doc.id !== docToDelete.id));
+      // await deleteCargoDoc({ id: docToDelete.id, cargoId: id }).unwrap();
       setDocToDelete(null);
+      refetch();
     } catch (error) {
       console.error("Delete failed", error);
     }
   };
 
-  // Handle file input change to add a new document
-  const handleAddDocument = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const formData = new FormData();
-      formData.append("file", file);
-      try {
-        console.log(formData);
-        // Call your add endpoint; adjust as needed.
-        // const newDoc = await addDocument(formData).unwrap();
-        // Assume newDoc has id, name, and link.
-        // setDocs((prev) => [...prev, newDoc]);
-      } catch (error) {
-        console.error("Add document failed", error);
-      }
+  // Utility: Get a short display name (first 4 letters + extension)
+  const getShortName = (fileName: string): string => {
+    const parts = fileName.split(".");
+    if (parts.length > 1) {
+      const ext = parts.pop();
+      const base = parts.join(".");
+      return base.substring(0, 4) + (ext ? "." + ext : "");
     }
+    return fileName.substring(0, 4);
   };
+
+  // If still loading or error in fetching documents, display appropriate message.
+  if (isLoading) return <div>Loading documents...</div>;
+  if (error) return <div>Error loading documents.</div>;
+
+  // Assume docsData.data contains an array of DocumentType objects.
+  const docs: DocumentType[] = docsData || [];
 
   return (
     <div className='p-4 rounded-[16px] border'>
@@ -90,23 +120,14 @@ const Documents: React.FC<DocumentProps> = ({
         <h2 className='font-medium text-gray-800'>Documents</h2>
         {isAgent && (
           <div className='flex space-x-2'>
-            {/* Toggle edit mode to show/hide delete icons */}
+            {/* Toggle edit mode */}
             <Button variant='outline' onClick={() => setEditMode(!editMode)}>
               <Edit className='w-4 h-4' />
             </Button>
-            {/* Trigger file input to add a new document */}
-            <Button
-              variant='outline'
-              onClick={() => fileInputRef.current?.click()}
-            >
+            {/* Open add document modal */}
+            <Button variant='outline' onClick={() => setIsAddModalOpen(true)}>
               <Plus className='w-4 h-4' />
             </Button>
-            <input
-              type='file'
-              ref={fileInputRef}
-              className='hidden'
-              onChange={handleAddDocument}
-            />
           </div>
         )}
       </div>
@@ -117,7 +138,7 @@ const Documents: React.FC<DocumentProps> = ({
             className='relative flex items-center mt-2 border rounded-[16px] p-2 gap-2'
           >
             <File className='w-5 h-5' />
-            <span>{doc.name}</span>
+            <span>{getShortName(doc.file)}</span>
             {isAgent && editMode && (
               <button
                 onClick={() => setDocToDelete(doc)}
@@ -129,12 +150,7 @@ const Documents: React.FC<DocumentProps> = ({
           </div>
         ))}
       </div>
-      {/* {deleteError && (
-        <p className='text-red-500 mt-2'>Error: {deleteError.message}</p>
-      )}
-      {addError && (
-        <p className='text-red-500 mt-2'>Error: {addError.message}</p>
-      )} */}
+
       {/* Delete Confirmation Dialog */}
       <Dialog
         open={!!docToDelete}
@@ -159,8 +175,34 @@ const Documents: React.FC<DocumentProps> = ({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Add Document Modal */}
+      <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Document</DialogTitle>
+            <DialogDescription>Select a file to upload.</DialogDescription>
+          </DialogHeader>
+          {/* File input for adding document */}
+          <input
+            type='file'
+            ref={fileInputRef}
+            onChange={handleAddDocument}
+            className='mb-4'
+          />
+          <DialogFooter>
+            <Button
+              onClick={handleUploadDocument}
+              disabled={isAdding || !selectedFile}
+            >
+              {isAdding ? "Uploading..." : "Upload"}
+            </Button>
+            <Button variant='outline' onClick={() => setIsAddModalOpen(false)}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
-};
-
-export default Documents;
+}

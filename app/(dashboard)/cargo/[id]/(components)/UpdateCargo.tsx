@@ -42,9 +42,8 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 
-// Import the update mutation hook (adjust the path as needed)
-// import { useUpdateCargoMutation } from "@/redux/appData";
 import { z } from "zod";
+import { useUpdateCargoMutation } from "@/redux/appData";
 
 export default function UpdateCargo({
   open,
@@ -59,10 +58,8 @@ export default function UpdateCargo({
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
 
   // Initialize the update cargo mutation hook.
-  // const [updateCargo, { isLoading: isUpdating, error: updateError }] =
-  //   useUpdateCargoMutation();
-
-  const isUpdating = false;
+  const [updateCargo, { isLoading: isUpdating, error: updateError }] =
+    useUpdateCargoMutation();
 
   // Initialize the form. The defaultValues are empty; we'll reset them when data exists.
   const form = useForm<z.infer<typeof cargoSchema>>({
@@ -70,6 +67,7 @@ export default function UpdateCargo({
     defaultValues: {
       arrivalDate: undefined,
       volume: "",
+      route: "",
       total: 0,
       weight: "",
       service: "",
@@ -89,6 +87,7 @@ export default function UpdateCargo({
         weight: data.weight || "",
         service: data.services || "",
         cargo_status: data.cargo_status || "",
+        route: data.route || "",
       });
     }
   }, [data, form]);
@@ -100,12 +99,31 @@ export default function UpdateCargo({
     }
   };
 
+  const formatArrivalDate = (date: string | Date) => {
+    return format(new Date(date), "yyyy-MM-dd");
+  };
+
   const onSubmit = async (values: z.infer<typeof cargoSchema>) => {
     setGlobalError("");
     try {
+      const credentials = {
+        id: data.id,
+        agent: data.agent, // non-editable, comes from cargo details
+        client: data.client, // non-editable, comes from cargo details
+        estimated_arrival_time: values.arrivalDate
+          ? formatArrivalDate(values.arrivalDate)
+          : null,
+        total_items: values.total,
+        weight: values.weight,
+        volume: values.volume,
+        route: values.route, // non-editable, comes from cargo details
+        services: values.service,
+        cargo_status: values.cargo_status,
+      };
+
       // Call the update endpoint with the cargo id and updated form values.
-      // const response = await updateCargo({ id: data.id, ...values }).unwrap();
-      // console.log("Update response:", response);
+      const response = await updateCargo({ id: data.id, credentials }).unwrap();
+      console.log("Update response:", response);
       setOpen(false);
     } catch (error) {
       console.error("Update cargo failed:", error);
@@ -124,7 +142,7 @@ export default function UpdateCargo({
         </SheetHeader>
         <div>
           {globalError && <ErrorMessage error={globalError} />}
-          {/* {updateError && <ErrorMessage error={(updateError as any).message} />} */}
+          {updateError && <ErrorMessage error={(updateError as any).message} />}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
               <div className='flex md:flex-row flex-col items-center w-full gap-3'>
@@ -235,6 +253,27 @@ export default function UpdateCargo({
                   )}
                 />
               </div>
+              <FormField
+                control={form.control}
+                name='route'
+                render={({ field }) => (
+                  <FormItem className='w-full'>
+                    <FormLabel className='font-semibold text-base'>
+                      Route
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        className='w-full'
+                        type='text'
+                        placeholder='New York to London'
+                        autoComplete='off'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <div className='flex md:flex-row flex-col items-center w-full gap-3'>
                 <FormField
                   control={form.control}
