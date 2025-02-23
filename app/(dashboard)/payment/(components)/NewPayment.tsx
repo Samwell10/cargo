@@ -117,7 +117,7 @@ export default function NewPayment({
       {/* <SheetTrigger>
       {" "}
       </SheetTrigger> */}
-      <SheetContent className="w-1/2 rounded-[16px] overflow-y-auto">
+      <SheetContent className="w-1/2 rounded-[16px] overflow-y-auto p-3 h-[87vh]">
         <SheetHeader>
           <SheetTitle>New Payment</SheetTitle>
           <SheetDescription>

@@ -15,6 +15,17 @@ import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef, useState } from "react";
+import MilestoneCell from "../MilestoneCell";
+import { useDeleteContractMutation, useUploadSignedDocMutation } from "@/redux/appData";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
@@ -86,6 +97,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
     accessorKey: "milestone",
     header: "Milestone",
+    cell: ({ row }) => <MilestoneCell contractUid={row.original.uid} />,
   },
 
   // {
@@ -117,39 +129,144 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   //     return <span>{formattedDate}</span>;
   //   },
   // },
-
   {
     id: "actions",
     cell: ({ row }) => {
       const contract = row.original;
+      const [openUpload, setOpenUpload] = useState(false);
+      const [openDelete, setOpenDelete] = useState(false);
+      const [selectedFile, setSelectedFile] = useState(null);
+
+      // Mutation hooks for upload and delete
+      const [uploadSignedDoc, { isLoading: isUploading, error: uploadError }] =
+        useUploadSignedDocMutation();
+      const [deleteContract, { isLoading: isDeleting, error: deleteError }] =
+        useDeleteContractMutation();
+
+      const handleDownload = () => {
+        const strippedUrl = contract.document.replace(
+          /^\/?image\/upload\//,
+          ""
+        );
+        window.open(strippedUrl, "_blank");
+      };
+
+      const handleFileChange = (event) => {
+        setSelectedFile(event.target.files[0]);
+      };
+
+      const handleUpload = async () => {
+        if (!selectedFile) return;
+        try {
+          
+
+          const response = await uploadSignedDoc({
+            uid: contract.uid,
+            document: selectedFile,
+          }).unwrap();
+          console.log("Upload response:", response);
+          setOpenUpload(false); // Close the modal on successful upload.
+        } catch (error) {
+          console.error("Upload failed:", error);
+        }
+      };
+
+      const handleDelete = async () => {
+        try {
+          const response = await deleteContract({ uid: contract.uid }).unwrap();
+          console.log("Delete response:", response);
+          setOpenDelete(false); // Close the delete modal on success.
+        } catch (error) {
+          console.error("Delete failed:", error);
+        }
+      };
 
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant='ghost' className='h-8 w-8 p-0'>
-              <span className='sr-only'>Open menu</span>
-              <MoreHorizontalIcon />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='end'>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant='ghost' className='h-8 w-8 p-0'>
+                <span className='sr-only'>Open menu</span>
+                <MoreHorizontalIcon />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end'>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleDownload}>
+                Download Contract
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setOpenUpload(true)}>
+                Upload Signed Contract
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setOpenDelete(true)}>
+                Delete Contract
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link href={`/communication/rooms/${contract.uid}`}>
+                  Message Client
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link href={`contract/contract-creation/${contract.uid}`}>
+                  Edit Contract
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Link href={`/communication/rooms/${contract.uid}`}>
-                Message Client
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link href={`contract/contract-creation/${contract.uid}`}>
-                Edit contract
-              </Link>
-            </DropdownMenuItem>
-            {contract.status === "DRAFT" && (
-              <DropdownMenuItem>Delete Contract</DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          {/* Upload Dialog */}
+          <Dialog open={openUpload} onOpenChange={setOpenUpload}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Upload Signed Contract</DialogTitle>
+                <DialogDescription>
+                  Please select a file and click upload. The document will be
+                  uploaded before closing.
+                </DialogDescription>
+              </DialogHeader>
+              <input type='file' onChange={handleFileChange} />
+              {uploadError && (
+                <p className='text-red-500 mt-2'>{uploadError.message}</p>
+              )}
+              <DialogFooter>
+                <Button
+                  onClick={handleUpload}
+                  disabled={!selectedFile || isUploading}
+                >
+                  {isUploading ? "Uploading..." : "Upload"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Delete Confirmation Dialog */}
+          <Dialog open={openDelete} onOpenChange={setOpenDelete}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Confirm Deletion</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to delete this contract?
+                </DialogDescription>
+              </DialogHeader>
+              {deleteError && (
+                <p className='text-red-500 mt-2'>{deleteError.message}</p>
+              )}
+              <DialogFooter>
+                <Button
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className='mr-2'
+                >
+                  {isDeleting ? "Deleting..." : "Yes"}
+                </Button>
+                <Button variant='outline' onClick={() => setOpenDelete(false)}>
+                  No
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
       );
     },
   },

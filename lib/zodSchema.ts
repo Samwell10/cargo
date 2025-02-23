@@ -178,3 +178,23 @@ export const paymentSchema = z.object({
             { message: "Please upload a file." }
         ),
 });
+
+export const cargoSchema = z.object({
+    volume: z
+        .string({ required_error: "volume is required" })
+        .min(1, "volume is required"),
+    service: z.string().optional(),
+    cargo_status: z.string().optional(),
+    weight: z
+        .string({ required_error: "weight is required" })
+        .min(1, "weight is required"),
+    total: z.coerce
+        .number()
+        .min(0, "Amount must be greater than 0"),
+    arrivalDate: z.date({
+        required_error: "An estimated arrival date is required.",
+    }),
+    
+
+
+});

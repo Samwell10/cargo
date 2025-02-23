@@ -55,7 +55,7 @@ export const api = createApi({
 
   baseQuery,
 
-  tagTypes: ["User", "Country", "ChatRooms"],
+  tagTypes: ["User", "Country", "ChatRooms", "Contracts"],
 
   endpoints: (builder) => ({
     register: builder.mutation({
@@ -284,6 +284,7 @@ export const api = createApi({
     }),
     getAllContracts: builder.query({
       query: () => "/contract/",
+      providesTags: ["Contracts"],
 
       headers: { "Content-Type": "application/json" },
     }),
@@ -295,6 +296,26 @@ export const api = createApi({
         method: "PATCH",
 
         body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+    deleteContract: builder.mutation({
+      query: ({ uid }) => ({
+        url: `/contract/${uid}/`,
+
+        method: "DELETE",
+
+        // body: credentials,
 
         headers: { "Content-Type": "application/json" },
       }),
@@ -347,6 +368,27 @@ export const api = createApi({
         }
       },
     }),
+    uploadSignedDoc: builder.mutation({
+      query: ({ uid, document }) => {
+        const formData = new FormData();
+        formData.append("document", document);
+        return {
+          url: `/contract/${uid}/upload-signed-document/`,
+          method: "POST",
+          body: formData,
+        };
+      },
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Contracts"],
+    }),
 
     createMilestone: builder.mutation({
       query: ({ credentials, contract_uid }) => ({
@@ -367,11 +409,21 @@ export const api = createApi({
       },
     }),
     getMilestones: builder.query({
-      query: (contract_uid) => `/contract/${contract_uid}/milestones/`,
+      query: ({ contract_uid }) => `/contract/${contract_uid}/milestones/`,
+      // query: (contract_uid) => `/contract/7AYBOM/milestones/`,
+
       headers: { "Content-Type": "application/json" },
     }),
     getContractDetails: builder.query({
       query: (uid) => `/contract/${uid}/detail/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getAllCargo: builder.query({
+      query: (uid) => `/cargo/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getCargoDetails: builder.query({
+      query: (id) => `/cargo/${id}/`,
       headers: { "Content-Type": "application/json" },
     }),
   }),
@@ -410,4 +462,8 @@ export const {
   useCreateMilestoneMutation,
   useGetMilestonesQuery,
   useGetContractDetailsQuery,
+  useUploadSignedDocMutation,
+  useDeleteContractMutation,
+  useGetAllCargoQuery,
+  useGetCargoDetailsQuery,
 } = api;

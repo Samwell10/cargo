@@ -8,6 +8,7 @@ import {
   PlusCircle,
   Settings,
   SidebarIcon,
+  Truck,
 } from "lucide-react";
 
 import {
@@ -79,6 +80,11 @@ export function DashboardSidebar() {
       title: "Payment",
       url: "/payment",
       icon: CreditCard,
+    },
+    {
+      title: "Cargo",
+      url: "/cargo",
+      icon: Truck,
     },
     {
       title: "Contract",

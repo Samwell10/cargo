@@ -13,23 +13,41 @@ import { useRouter } from "next/navigation";
 import LoaderDialog from "@/components/local/LoaderDialog";
 
 export default function Contract() {
-  const userId = useSelector((state: RootState) => state.user.id);
+  const user = useSelector((state: RootState) => state.user);
+
   const router = useRouter();
-  const [createContract, { isLoading }] = useCreateContractMutation();
+  const [createContract, { isLoading, error }] = useCreateContractMutation();
+  console.log("error", error);
   const { data, isLoading: isLoadingContracts } =
     useGetAllContractsQuery(undefined);
-    console.log("f", data && data)
-  const contracts = data ? data.data : [];
+
+  // Filter contracts based on user role
+
+  const contracts = data ? data : [];
+
+  const filteredContracts = contracts.filter((contract: any) => {
+    if (user?.role === "CLIENT") {
+      // Return contracts where the client's id matches the logged-in user
+      return contract.client_data && contract.client === user?.id;
+    } else if (user?.role === "AGENT") {
+      // Return contracts where the status is SIGNED_BY_CLIENT
+      return (
+        contract.freight_agent === user.id &&
+        (contract.status !== "DRAFT" || contract.status !== "PENDING")
+      );
+    }
+    return false;
+  });
 
   const handleCreateContract = async () => {
     try {
       const credentials = {
-        client: userId,
+        client: user.id,
 
         status: "DRAFT",
       };
       const response = await createContract(credentials).unwrap();
-console.log(response)
+      console.log(response);
       if (response?.data?.uid) {
         router.push(`/contract/contract-creation/${response.data.uid}`);
       }
@@ -47,14 +65,20 @@ console.log(response)
           <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
             Contract
           </h2>
-          <Button size='sm' onClick={handleCreateContract} disabled={isLoading}>
-            <Plus className='mr-2' />
-            New Contract
-            {/* {isLoading ? "Creating..." : "New Contract"} */}
-          </Button>
+          {user.role === "CLIENT" && (
+            <Button
+              size='sm'
+              onClick={handleCreateContract}
+              disabled={isLoading}
+            >
+              <Plus className='mr-2' />
+              New Contract
+              {/* {isLoading ? "Creating..." : "New Contract"} */}
+            </Button>
+          )}
         </div>
 
-        <div className='border rounded-[16px] p-3 flex items-center justify-between'>
+        {/* <div className='border rounded-[16px] p-3 flex items-center justify-between'>
           <div className='flex flex-col gap-2'>
             <p>
               <span className='font-semibold'>cargopaid</span> simplifies,
@@ -65,11 +89,12 @@ console.log(response)
             </p>
           </div>
           <p className='underline font-semibold font-satoshi'>Dismiss</p>
-        </div>
+        </div> */}
         {isLoadingContracts ? (
           <Loader2 className='animate-spin' />
         ) : (
-          <ContractReport data={contracts} />
+          // <>j</>
+          <ContractReport data={filteredContracts} />
         )}
       </div>
     </>

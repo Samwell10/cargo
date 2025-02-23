@@ -15,13 +15,30 @@ import { DataTable } from "@/components/local/table/data-table";
 import { smartContractColumns } from "@/components/local/table/smartContractColumns";
 import { ISmartContract } from "@/lib/types";
 import { useGetAllContractsQuery } from "@/redux/appData";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 
 export default function Dashboard() {
   const { data, isLoading: isLoadingContracts } =
     useGetAllContractsQuery(undefined);
-  console.log("f", data && data);
-  const contracts = data ? data.data : [];
+  const user = useSelector((state: RootState) => state.user);
 
+  console.log("f", data && data);
+  const contracts = data ? data : [];
+
+  const filteredContracts = contracts.filter((contract: any) => {
+    if (user.role === "CLIENT") {
+      // Return contracts where the client's id matches the logged-in user
+      return contract.client_data && contract.client === user.id;
+    } else if (user.role === "AGENT") {
+      // Return contracts where the status is SIGNED_BY_CLIENT
+     return (
+       contract.freight_agent === user.id &&
+       (contract.status !== "DRAFT" || contract.status !== "PENDING")
+     );
+    }
+    return false;
+  });
   return (
     <>
       <div className='grid grid-cols-12 gap-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
@@ -149,9 +166,9 @@ export default function Dashboard() {
 
         <div className='col-span-12'>
           <DataTable
-            title={"Smart Contract"}
+            title={"Active Contract"}
             columns={smartContractColumns}
-            data={contracts}
+            data={filteredContracts}
           />
         </div>
         <div className='grid grid-cols-2 col-span-12 gap-3'>

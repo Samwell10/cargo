@@ -17,6 +17,7 @@ import {
   useUpdateContractMutation,
 } from "@/redux/appData";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface FormData {
   templateSection: {
@@ -37,6 +38,7 @@ interface FormData {
 const Main = ({ uid }: { uid: string }) => {
   console.log("contract id", uid);
   const [step, setStep] = useState(0);
+  const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     templateSection: { contract_template: undefined },
     customTerms: { terms: [""], custom_terms: [""] },
@@ -203,7 +205,7 @@ const Main = ({ uid }: { uid: string }) => {
         const credentials = {
           uid,
           ...values,
-          ...(step === forms.length - 1 ? { status: "ACTIVE" } : {}), // Set status "ACTIVE" on last step
+          ...(step === forms.length - 1 ? { status: "PENDING" } : {}), // Set status "ACTIVE" on last step
         };
         console.log(credentials, uid);
 
@@ -241,6 +243,7 @@ const Main = ({ uid }: { uid: string }) => {
             const res = await updateContract({ credentials, uid }).unwrap();
             console.log("Contract successfully updated:", res);
             toast.success("Contract successfully submitted!");
+            router.push("/contract");
           } catch (error) {
             console.error("Update failed", error);
             toast.error("Failed to update contract. Please try again.");

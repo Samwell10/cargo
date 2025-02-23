@@ -54,7 +54,7 @@ export default function ContractReport({ data }: { data: any[] }) {
             <DataTable
               title={"Active Contract"}
               columns={smartContractColumns}
-              data={data }
+              data={data}
             />{" "}
           </div>
         </TabsContent>
