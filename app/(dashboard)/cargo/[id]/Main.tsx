@@ -9,9 +9,13 @@ import { useGetCargoDetailsQuery } from "@/redux/appData";
 import Link from "next/link";
 import UpdateCargo from "./(components)/UpdateCargo";
 import { Button } from "@/components/ui/button";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 
 const Main = ({ id }: { id: string }) => {
   const [open, setOpen] = React.useState(false);
+
+  const user = useSelector((state: RootState) => state.user);
 
   // Fetch cargo details by id.
   const { data, isLoading } = useGetCargoDetailsQuery(id);
@@ -41,72 +45,18 @@ const Main = ({ id }: { id: string }) => {
   const contractNumber = cargo.contract || "N/A";
   const cargoStatus = cargo.cargo_status || "Status Unknown";
 
-  // Use the status_timeline if available, else fallback to sample milestones.
-  const milestones =
-    cargo.status_timeline && cargo.status_timeline.length > 0
-      ? cargo.status_timeline
-      : [
-          {
-            date: "23 Nov",
-            time: "9:00 AM",
-            title: "Contract Signed",
-            completed: true,
-          },
-          {
-            date: "23 Nov",
-            time: "9:00 AM",
-            title: "Goods Shipped",
-            completed: true,
-          },
-          {
-            date: "24 Nov",
-            time: "9:00 AM",
-            title: "Shipped",
-            location: "3605 Parker Rd.",
-            completed: true,
-          },
-          {
-            date: "Today",
-            time: "9:00 AM",
-            title: "On Transit",
-            location: "775 Rolling Green Rd.",
-            completed: false,
-          },
-        ];
-
   // Release triggers can be adjusted as needed; here we use cargo_status.
-  const releaseTriggers = {
-    status: cargoStatus,
-    triggers: [
-      { title: "Goods Delivered", status: "Not Met", time: "1 hour ago" },
-      {
-        title: "Quality Inspection Passed",
-        status: "Not Met",
-        time: "2 min ago",
-      },
-    ],
-  };
-
-  // Documents: if a document exists on the cargo, display it.
-  const documents = cargo.document
-    ? [
-        {
-          name: cargo.document.split("/").pop(),
-          link: cargo.document,
-        },
-      ]
-    : [{ name: "No Document", link: "#" }];
-
-
 
   return (
     <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
-      <div className='flex items-center justify-end w-full'>
-        <Button onClick={() => setOpen(!open)} size={"sm"}>
-          <Plus className='mr-2' />
-          Update Cargo
-        </Button>
-      </div>
+      {user && user.role === "AGENT" && (
+        <div className='flex items-center justify-end w-full'>
+          <Button onClick={() => setOpen(!open)} size={"sm"}>
+            <Plus className='mr-2' />
+            Update Cargo
+          </Button>
+        </div>
+      )}
 
       {/* Header Section */}
       <div className='col-span-12 flex items-center gap-3'>
@@ -154,9 +104,7 @@ const Main = ({ id }: { id: string }) => {
         {/* Documents and Release Triggers Section */}
         <div className='col-span-6 space-y-4'>
           <Documents id={data.id} />
-          <ReleaseTrigger
-            contract_uid={cargo.contract}
-          />
+          <ReleaseTrigger contract_uid={cargo.contract} />
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import {
   Plane,
   Sailboat,
   TrendingDown,
+  TrendingUp,
   TruckIcon,
 } from "lucide-react";
 import React from "react";
@@ -14,13 +15,21 @@ import PaymentProcessing from "./(components)/PaymentProcessing";
 import { DataTable } from "@/components/local/table/data-table";
 import { smartContractColumns } from "@/components/local/table/smartContractColumns";
 import { ISmartContract } from "@/lib/types";
-import { useGetAllContractsQuery } from "@/redux/appData";
+import { useGetAllContractsQuery, useGetDashStatsQuery } from "@/redux/appData";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 
 export default function Dashboard() {
   const { data, isLoading: isLoadingContracts } =
     useGetAllContractsQuery(undefined);
+  const {
+    data: stats,
+    isLoading: isLoadingStats,
+    isError: isErrorStats,
+  } = useGetDashStatsQuery(undefined);
+console.log("stats", stats);
+
+
   const user = useSelector((state: RootState) => state.user);
 
   console.log("f", data && data);
@@ -32,74 +41,107 @@ export default function Dashboard() {
       return contract.client_data && contract.client === user.id;
     } else if (user.role === "AGENT") {
       // Return contracts where the status is SIGNED_BY_CLIENT
-     return (
-       contract.freight_agent === user.id &&
-       (contract.status !== "DRAFT" || contract.status !== "PENDING")
-     );
+      return (
+        contract.freight_agent === user.id &&
+        (contract.status !== "DRAFT" || contract.status !== "PENDING")
+      );
     }
     return false;
   });
+
+   if (isLoadingStats) return <div>Loading statistics...</div>;
+   if (isErrorStats || !stats) return <div>Error loading statistics.</div>;
+
+   // Destructure the stats from the response.
+   const {
+     air_freight,
+     sea_freight,
+     road_freight,
+     active_contracts,
+     completed_contracts,
+   } = stats.data;
   return (
     <>
       <div className='grid grid-cols-12 gap-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
         {/* left div */}
-        <div className='col-span-12 lg:col-span-6 flex flex-col gap-3'>
-          <div className='grid grid-cols-3 gap-3'>
-            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
-              <span className='flex items-center gap-2'>
-                <span className='border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]'>
-                  <Plane className='w-4 h-4 text-black dark:text-white' />
-                </span>
-                <p className='text-sm'>Air Freight</p>
-              </span>
-              <span className='text-2xl font-satoshi'>320</span>
-            </div>
+        <div className="col-span-12 lg:col-span-6 flex flex-col gap-3">
+      {/* Freight Cards */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <span className="flex items-center gap-2">
+            <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
+              <Plane className="w-4 h-4 text-black dark:text-white" />
+            </span>
+            <p className="text-sm">Air Freight</p>
+          </span>
+          <span className="text-2xl font-satoshi">{air_freight}</span>
+        </div>
 
-            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
-              <span className='flex items-center gap-2'>
-                <span className='border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]'>
-                  <Sailboat className='w-4 h-4 text-black dark:text-white' />
-                </span>
-                <p className='text-sm'>Sea Freight</p>
-              </span>
-              <span className='text-2xl font-satoshi'>320</span>
-            </div>
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <span className="flex items-center gap-2">
+            <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
+              <Sailboat className="w-4 h-4 text-black dark:text-white" />
+            </span>
+            <p className="text-sm">Sea Freight</p>
+          </span>
+          <span className="text-2xl font-satoshi">{sea_freight}</span>
+        </div>
 
-            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
-              <span className='flex items-center gap-2'>
-                <span className='border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]'>
-                  <TruckIcon className='w-4 h-4 text-black dark:text-white' />
-                </span>
-                <p className='text-sm'>Road Freight</p>
-              </span>
-              <span className='text-2xl font-satoshi'>320</span>
-            </div>
-          </div>
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <span className="flex items-center gap-2">
+            <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
+              <TruckIcon className="w-4 h-4 text-black dark:text-white" />
+            </span>
+            <p className="text-sm">Road Freight</p>
+          </span>
+          <span className="text-2xl font-satoshi">{road_freight}</span>
+        </div>
+      </div>
 
-          <div className='grid grid-cols-2 gap-3'>
-            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
-              <p className='text-sm'>Active Contract</p>
+      {/* Contract Stats */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <p className="text-sm">Active Contract</p>
+          <span className="flex items-center gap-2">
+            <span className="text-2xl font-satoshi">{active_contracts.count}</span>
+            <span
+              className={`p-1 h-5 border flex items-center rounded-[30px] gap-2 ${
+                active_contracts.is_increase
+                  ? "bg-green-500/20 dark:bg-green-500/10 text-green-500 border-green-500"
+                  : "bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500"
+              }`}
+            >
+              {active_contracts.is_increase ? (
+                <TrendingUp className="w-4 h-4" />
+              ) : (
+                <TrendingDown className="w-4 h-4" />
+              )}
+              <p className="text-xs">{active_contracts.percentage}</p>
+            </span>
+          </span>
+        </div>
 
-              <span className='flex items-center gap-2'>
-                <span className='text-2xl font-satoshi'>32</span>
-                <span className='p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2'>
-                  <TrendingDown className='w-4 h-4' />
-                  <p className='text-xs'>12%</p>
-                </span>
-              </span>
-            </div>
-
-            <div className='space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
-              <p className='text-sm'>Active Contract</p>
-
-              <span className='flex items-center gap-2'>
-                <span className='text-2xl font-satoshi'>32</span>
-                <span className='p-1 h-5 border flex items-center bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500 rounded-[30px] gap-2'>
-                  <TrendingDown className='w-4 h-4' />
-                  <p className='text-xs'>12%</p>
-                </span>
-              </span>
-            </div>
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+          <p className="text-sm">Completed Contracts</p>
+          <span className="flex items-center gap-2">
+            <span className="text-2xl font-satoshi">{completed_contracts.count}</span>
+            <span
+              className={`p-1 h-5 border flex items-center rounded-[30px] gap-2 ${
+                completed_contracts.is_increase
+                  ? "bg-green-500/20 dark:bg-green-500/10 text-green-500 border-green-500"
+                  : "bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500"
+              }`}
+            >
+              {completed_contracts.is_increase ? (
+                <TrendingUp className="w-4 h-4" />
+              ) : (
+                <TrendingDown className="w-4 h-4" />
+              )}
+              <p className="text-xs">{completed_contracts.percentage}</p>
+            </span>
+          </span>
+        </div>
+      
 
             {/* <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
               <p className="text-sm">Active Contract</p>

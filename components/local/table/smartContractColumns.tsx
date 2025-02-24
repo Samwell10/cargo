@@ -17,7 +17,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import MilestoneCell from "../MilestoneCell";
-import { useDeleteContractMutation, useUploadSignedDocMutation } from "@/redux/appData";
+import {
+  useDeleteContractMutation,
+  useUploadSignedDocMutation,
+} from "@/redux/appData";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +29,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { RootState } from "@/redux/store";
+
+import { useSelector } from "react-redux";
 
 export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
@@ -136,6 +142,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       const [openUpload, setOpenUpload] = useState(false);
       const [openDelete, setOpenDelete] = useState(false);
       const [selectedFile, setSelectedFile] = useState(null);
+      const user = useSelector((state: RootState) => state.user);
 
       // Mutation hooks for upload and delete
       const [uploadSignedDoc, { isLoading: isUploading, error: uploadError }] =
@@ -158,8 +165,6 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       const handleUpload = async () => {
         if (!selectedFile) return;
         try {
-          
-
           const response = await uploadSignedDoc({
             uid: contract.uid,
             document: selectedFile,
@@ -199,19 +204,26 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
               <DropdownMenuItem onClick={() => setOpenUpload(true)}>
                 Upload Signed Contract
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setOpenDelete(true)}>
-                Delete Contract
-              </DropdownMenuItem>
+
               <DropdownMenuItem>
                 <Link href={`/communication/rooms/${contract.uid}`}>
                   Message Client
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link href={`contract/contract-creation/${contract.uid}`}>
-                  Edit Contract
-                </Link>
-              </DropdownMenuItem>
+              {user &&
+                user.role === "CLIENT" &&
+                contract.status === "DRAFT" && (
+                  <>
+                    <DropdownMenuItem>
+                      <Link href={`contract/contract-creation/${contract.uid}`}>
+                        Edit Contract
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setOpenDelete(true)}>
+                      Delete Contract
+                    </DropdownMenuItem>
+                  </>
+                )}
             </DropdownMenuContent>
           </DropdownMenu>
 

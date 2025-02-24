@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Chat</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        #chat-box {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ccc;
+            overflow-y: scroll;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        #message-input {
+            width: 80%;
+            padding: 5px;
+        }
+
+        #send-button {
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Chat Room: <span id="room-name">ID0808128</span></h2>
+    <div id="chat-box"></div>
+    <input type="text" id="message-input" placeholder="Type a message..." />
+    <button id="send-button">Send</button>
+
+    <script>
+        $(document).ready(function () {
+            var roomName = $("#room-name").text();
+            var token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzQwMzkwNTQ2LCJpYXQiOjE3NDAzODY5NDYsImp0aSI6IjgwZjg3YzYzYTEwZjRkOTk4Zjg3YzNhMmUzNjEwNzc5IiwidXNlcl9pZCI6Mn0.5nC9MdZYOVtmANsqXxnVl0e2CQZGvsqhrgcc1gUocfY"; // Get JWT from local storage
+            var username = localStorage.getItem("username") || "samuel-akinyemi-0365"; // Use stored username or fallback
+
+            if (!token) {
+                alert("⚠️ You need to be logged in to join the chat.");
+                return;
+            }
+
+            var socket = new WebSocket(`wss://cargopaid.onrender.com/ws/chat/${roomName}/?token=${token}`);
+
+            socket.onopen = function () {
+                console.log("🔵 WebSocket connected!");
+            };
+
+            socket.onmessage = function (event) {
+                var data = JSON.parse(event.data);
+                var newMessage = `<p><strong>${data.sender}:</strong> ${data.message}</p>`;
+                $("#chat-box").append(newMessage);
+                $("#chat-box").scrollTop($("#chat-box")[0].scrollHeight); // Auto-scroll
+            };
+
+            socket.onclose = function () {
+                console.log("❌ WebSocket disconnected.");
+            };
+
+            $("#send-button").click(function () {
+                var message = $("#message-input").val();
+                if (message.trim() !== "") {
+                    socket.send(JSON.stringify({ message: message, sender: username }));
+                    $("#message-input").val(""); // Clear input field
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

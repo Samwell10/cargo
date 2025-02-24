@@ -76,11 +76,7 @@ export function DashboardSidebar() {
       url: "/",
       icon: Home,
     },
-    {
-      title: "Payment",
-      url: "/payment",
-      icon: CreditCard,
-    },
+
     {
       title: "Cargo",
       url: "/cargo",
@@ -95,6 +91,11 @@ export function DashboardSidebar() {
       title: "Communication",
       url: `/communication/rooms/${latestChat}`,
       icon: MessageCircleMore,
+    },
+    {
+      title: "Payment",
+      url: "/payment",
+      icon: CreditCard,
     },
   ];
   return (

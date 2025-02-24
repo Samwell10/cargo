@@ -39,11 +39,11 @@ export default function SignUpPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const verificationStatus = searchParams?.get("status");
-   const [isPasswordVisible, setPasswordVisible] = useState(false);
+  const [isPasswordVisible, setPasswordVisible] = useState(false);
 
-   const togglePasswordVisibility = () => {
-     setPasswordVisible((prev) => !prev);
-   };
+  const togglePasswordVisibility = () => {
+    setPasswordVisible((prev) => !prev);
+  };
 
   const [
     register,
@@ -149,7 +149,7 @@ export default function SignUpPage() {
         >
           <div className='w-full border p-6 rounded-[16px]'>
             <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi mb-5'>
-              namat technology
+              cargopaid
             </h1>
             <h1 className='text-xl lg:text-[30px] xl:text-[40px] font-medium mb-4 font-satoshi'>
               Sign Up

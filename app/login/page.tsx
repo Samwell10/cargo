@@ -116,7 +116,7 @@ export default function SignInPage() {
               />
             </div> */}
             <h1 className='text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi mb-5'>
-              namat technology
+              cargopaid
             </h1>
             <h1 className='text-xl lg:text-[40px] font-medium mb-4 font-satoshi'>
               Sign In

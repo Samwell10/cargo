@@ -34,6 +34,7 @@ interface Message {
   content: string;
   message: string;
   timestamp: string;
+  profile_image: string;
   fileUrl?: string;
   fileType?: string;
 }
@@ -71,6 +72,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     skip: !roomName,
   });
 
+  console.log("jjj", chatMessages);
+
   const connectWebSocket = (room: string) => {
     if (socket) {
       socket.close(); // Close existing WebSocket before reconnecting
@@ -84,8 +87,13 @@ const MessagesPage = ({ room }: { room: string | null }) => {
 
     ws.onopen = () => console.log("✅ WebSocket connected.");
     ws.onmessage = (event) => {
+      try {
       const data = JSON.parse(event.data);
+      console.log(event.data, "data");
       setMessages((prevMessages) => [...prevMessages, data]);
+      } catch (error) {
+        console.error("❌ Failed to parse WebSocket message:", error);
+      }
     };
     ws.onerror = (error) => console.error("❌ WebSocket error:", error);
     ws.onclose = () => console.log("❌ WebSocket disconnected.");
@@ -144,11 +152,10 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       setMessages(
         chatMessages.data.map((msg: Message) => ({
           id: msg.id,
-          sender: msg.sender.username,
+          sender: `${msg.sender.first_name} ${msg.sender.last_name}`,
           message: msg.content,
           timestamp: msg.timestamp,
-          fileUrl: msg.fileUrl || null,
-          fileType: msg.fileType || null,
+          profile_image: msg.sender.profile_image,
         }))
       );
     }
@@ -161,9 +168,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     };
   }, []);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+ 
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -342,7 +347,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                   key={msg.id || index}
                   name={msg.sender}
                   avatar={
-                    
+                    msg.profile_image ||
                     "http://res.cloudinary.com/dw1fqhlai/image/upload/v1734540380/user.png"
                   }
                   message={msg.message}

@@ -77,12 +77,12 @@ export default function Header({
   return (
     <div className='flex items-center justify-between p-3 w-full bg-secondary   sticky top-0 dark:bg-black z-50'>
       {/* Search Bar */}
-      <h1 className='hidden lg:block text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
-        namat technology
+      <h1 className='hidden md:block text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
+        cargopaid
       </h1>
       <Menu
         onClick={() => setOpenSidebar(!openSidebar)}
-        className='w-6 h-6 cursor-pointer lg:hidden'
+        className='w-6 h-6 cursor-pointer md:hidden'
       />
       <div className='relative flex items-center lg:w-1/3 w-1/2'>
         <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />

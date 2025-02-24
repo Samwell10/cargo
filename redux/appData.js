@@ -506,6 +506,15 @@ export const api = createApi({
       },
       invalidatesTags: ["Cargo"],
     }),
+
+    getDashStats: builder.query({
+      query: () => `/cargo_admin/dashboard/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getNotification: builder.query({
+      query: () => `/cargo_admin/notifications/`,
+      headers: { "Content-Type": "application/json" },
+    }),
   }),
 });
 
@@ -550,4 +559,6 @@ export const {
   useUpdateMilestoneMutation,
   useGetCargoDocQuery,
   useCreateCargoDocMutation,
+  useGetDashStatsQuery,
+  useGetNotificationQuery,
 } = api;

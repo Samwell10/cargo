@@ -46,8 +46,13 @@ const Milestone: React.FC<MilestoneProps> = ({ cargoStatus }) => {
     },
   ];
 
+  const filteredSteps =
+    cargoStatus === "CANCELLED"
+      ? steps
+      : steps.filter((s) => s.key !== "CANCELLED");
+
   // Determine which steps are complete.
-  const milestoneSteps = steps.map((step, index) => {
+  const milestoneSteps = filteredSteps.map((step, index) => {
     let completed = false;
     if (cargoStatus === "CANCELLED") {
       // When cancelled, only the Cancelled step is complete.
@@ -100,7 +105,9 @@ const Milestone: React.FC<MilestoneProps> = ({ cargoStatus }) => {
             </div>
             {/* Title Column */}
             <div className='w-2/3'>
-              <div className='text-gray-800 font-medium -mt-7'>{milestone.title}</div>
+              <div className='text-gray-800 font-medium -mt-7'>
+                {milestone.title}
+              </div>
             </div>
           </div>
         ))}
