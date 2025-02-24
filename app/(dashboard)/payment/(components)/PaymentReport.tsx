@@ -1,7 +1,7 @@
 "use client";
 
 import { DataTable } from "@/components/local/table/data-table";
-import { paymentColumns } from "@/components/local/table/cargoColumns";
+// import { paymentColumns } from "@/components/local/table/cargoColumns";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";

@@ -124,7 +124,7 @@ const Main = ({ id }: { id: string }) => {
           <span className='rounded-full p-2 w-8 h-8 bg-secondary text-center flex items-center justify-center'>
             {headerBusinessName
               .split(" ")
-              .map((word) => word[0])
+              .map((word: any) => word[0])
               .join("")
               .slice(0, 2)}
           </span>
