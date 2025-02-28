@@ -2,7 +2,7 @@
 import { NextResponse, NextRequest } from "next/server";
 
 const authPages = ["/login", "/signup"];
-const protectedPaths = [/^\/(\/.*)?$/, /^\/contract(\/.*)?$/, /^\/communication(\/.*)?$/,/^\/payment(\/.*)?$/, /^\/onboarding(\/.*)?$/];
+const protectedPaths = [/^\/(\/.*)?$/, /^\/contract(\/.*)?$/, /^\/communication(\/.*)?$/, /^\/payment(\/.*)?$/, /^\/onboarding(\/.*)?$/];
 const kycRedirectPath = "/onboarding/kyc";
 
 export async function middleware(request: NextRequest) {
@@ -36,12 +36,12 @@ export async function middleware(request: NextRequest) {
 
     // If token exists and accessing an auth page, redirect to KYC or home
     if (isTokenValid(token) && isAuthPage) {
-        const destination = user?.kyc_status === "Not Submittd" || user?.kyc_status === "Not Veriied" ? kycRedirectPath : "/";
+        const destination = user?.kyc_status === "PENDING" ? kycRedirectPath : "/";
         return NextResponse.redirect(new URL(destination, request.url));
     }
 
     // Redirect to KYC if the user is logged in but not verified
-    if (isTokenValid(token) && user?.kyc_status === "Not Submtted" || user?.kyc_status === "Not Verfied" && request.nextUrl.pathname !== kycRedirectPath) {
+    if (isTokenValid(token) && user?.kyc_status === "PENDING" && request.nextUrl.pathname !== kycRedirectPath) {
         return NextResponse.redirect(new URL(kycRedirectPath, request.url));
     }
 

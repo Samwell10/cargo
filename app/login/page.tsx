@@ -69,8 +69,8 @@ export default function SignInPage() {
   React.useEffect(() => {
     if (isSuccessLogin) {
       toast.success(`Login Successful`);
-      // console.log(dataLogin);
-      if (dataLogin?.data?.user?.kyc_status === "Not Submitted") {
+      console.log(dataLogin);
+      if (dataLogin?.data?.user?.kyc_status === "PENDING") {
         router.push("/onboarding/kyc");
       } else {
         router.push("/");
