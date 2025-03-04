@@ -1,4 +1,6 @@
-import { z } from "zod";
+import { Input } from "@/components/ui/input";
+import { ComponentIcon } from "lucide-react";
+import { number, string, z } from "zod";
 
 export const signUpSchema = z.object({
     first_name: z
@@ -179,6 +181,33 @@ export const paymentSchema = z.object({
         ),
 });
 
+
+export const ticketSchema = z.object({
+    ticketName: z.string().min(1, "Ticket name is required"),
+    priority: z.enum(["LOW", "MEDIUM", "HIGH"], {
+        required_error: "Priority level is required",
+    }),
+    ticketType: z.string().min(1, "Ticket type is required"),
+    size: z.string().min(1, "Size is required"),
+    price: z.coerce.number().min(0, "Price must be greater than 0"),
+    portLoading: z.string().min(1, "Port of loading is required"),
+    portDestination: z.string().min(1, "Port of destination is required"),
+    dateLoading: z.date({ required_error: "Date of loading is required" }),
+    dateArrival: z.date({ required_error: "Date of arrival is required" }),
+    agent: z.string().min(1, "Agent selection is required"),
+    document: z
+        .object({
+            name: z.string(),
+            type: z.string(),
+            size: z.number().max(5 * 1024 * 1024), // 5MB max size
+        })
+        .nullable()
+        .refine(
+            (file) => file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name),
+            { message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed." }
+        ),
+});
+
 export const cargoSchema = z.object({
     volume: z
         .string({ required_error: "volume is required" })
@@ -197,7 +226,10 @@ export const cargoSchema = z.object({
     arrivalDate: z.date({
         required_error: "An estimated arrival date is required.",
     }),
-    
+
 
 
 });
+
+
+

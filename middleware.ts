@@ -36,12 +36,12 @@ export async function middleware(request: NextRequest) {
 
     // If token exists and accessing an auth page, redirect to KYC or home
     if (isTokenValid(token) && isAuthPage) {
-        const destination = user?.kyc_status === "PENDING" ? kycRedirectPath : "/";
+        const destination = user?.kyc_status === "PENDINGj" ? kycRedirectPath : "/";
         return NextResponse.redirect(new URL(destination, request.url));
     }
 
     // Redirect to KYC if the user is logged in but not verified
-    if (isTokenValid(token) && user?.kyc_status === "PENDING" && request.nextUrl.pathname !== kycRedirectPath) {
+    if (isTokenValid(token) && user?.kyc_status === "PENDINGj" && request.nextUrl.pathname !== kycRedirectPath) {
         return NextResponse.redirect(new URL(kycRedirectPath, request.url));
     }
 

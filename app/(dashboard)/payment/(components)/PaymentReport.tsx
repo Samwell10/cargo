@@ -1,7 +1,7 @@
 "use client";
 
 import { DataTable } from "@/components/local/table/data-table";
-// import { paymentColumns } from "@/components/local/table/cargoColumns";
+import { paymentColumns } from "@/components/local/table/paymentColumns";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,6 +9,26 @@ import { IPayment } from "@/lib/types";
 import { ListFilter, Upload } from "lucide-react";
 import Image from "next/image";
 import React from "react";
+
+
+const data: IPayment[] = [
+  {
+    id: "ID0808129",
+    client: "Jane Cooper",
+    statusTracking: "In Progress",
+    milestone: "Contract Signed",
+    documentStatus: "Uploaded",
+    releaseTrigger: "Goods Delivered",
+  },
+  {
+    id: "ID0808128",
+    client: "Eleanor Pena",
+    statusTracking: "Completed",
+    milestone: "Goods Shipped",
+    documentStatus: "Pending",
+    releaseTrigger: "Quality Inspection Passed",
+  },
+];
 
 const history = [
   {
@@ -44,14 +64,14 @@ const history = [
 export default function PaymentReport() {
   return (
     <div className=''>
-      <Tabs defaultValue='history' className=''>
+      <Tabs defaultValue='active' className=''>
         <TabsList className='bg-transparent '>
-          {/* <TabsTrigger
+          <TabsTrigger
             className="data-[state=active]:shadow-none"
             value="active"
           >
             Active Payment
-          </TabsTrigger> */}
+          </TabsTrigger>
           <TabsTrigger
             className='data-[state=active]:shadow-none'
             value='history'
@@ -60,7 +80,7 @@ export default function PaymentReport() {
           </TabsTrigger>
         </TabsList>
         <Separator />
-        {/* <TabsContent value="active">
+        <TabsContent value="active">
           <div className=" col-span-12">
             <DataTable
               title={"Active Payment"}
@@ -69,7 +89,7 @@ export default function PaymentReport() {
             />{" "}
           </div>
         </TabsContent>
-         */}
+        
         <TabsContent value='history'>
           <div className='border rounded-[16px] p-2 flex flex-col gap-3'>
             <div className='flex items-center justify-between'>

@@ -297,6 +297,7 @@ import { useSelector } from "react-redux";
 import { useCreateChatRoomMutation } from "@/redux/appData";
 import { RootState } from "@/redux/store";
 import Image from "next/image";
+import { base_url } from "@/lib/constants";
 
 interface Message {
   id?: string;
@@ -377,7 +378,7 @@ export function SkipperAi({
   const connectWebSocket = (room: string) => {
     const token = getCookie("access_token");
     const ws = new WebSocket(
-      `wss://cargopaid.onrender.com/ws/skipper/chat/${room}/?token=${token}`
+      `${base_url}/ws/skipper/chat/${room}/?token=${token}`
     );
 
     ws.onopen = () => console.log("🔵 WebSocket connected!");

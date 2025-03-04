@@ -25,6 +25,7 @@ import {
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { getCookie } from "@/lib/session";
+import { base_url } from "@/lib/constants";
 
 interface Message {
   id: string;
@@ -80,7 +81,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     }
 
     const token = getCookie("access_token");
-    const wsUrl = `wss://cargopaid.onrender.com/ws/chat/${room}/?token=${token}`;
+    const wsUrl = `${base_url}/ws/chat/${room}/?token=${token}`;
     console.log("🔗 Connecting WebSocket:", wsUrl);
 
     const ws = new WebSocket(wsUrl);
@@ -88,9 +89,9 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     ws.onopen = () => console.log("✅ WebSocket connected.");
     ws.onmessage = (event) => {
       try {
-      const data = JSON.parse(event.data);
-      console.log(event.data, "data");
-      setMessages((prevMessages) => [...prevMessages, data]);
+        const data = JSON.parse(event.data);
+        console.log(event.data, "data");
+        setMessages((prevMessages) => [...prevMessages, data]);
       } catch (error) {
         console.error("❌ Failed to parse WebSocket message:", error);
       }
@@ -167,8 +168,6 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       if (socket) socket.close();
     };
   }, []);
-
- 
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {

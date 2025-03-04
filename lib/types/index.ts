@@ -17,6 +17,29 @@ export interface IPayment {
     releaseTrigger: string;
 
 }
+export interface ITicket {
+    ticketID: string;
+    subject: string;
+    type: string;
+    status: "New" | "In Progress" | "Completed";
+    priority: "LOW" | "MEDIUM" | "HIGH";
+    assignee: string[];
+    creationTime: string;
+    lastUpdate: string;
+    company: string;
+    preferredContactInfo: string;
+    languagePreference: string;
+    document: string;
+    description: string;
+    ticketActivity: {
+        time: string;
+        activity: string;
+    }[];
+    upcomingTasks: {
+        task: string;
+        dueDate: string;
+    }[];
+}
 
 
 export interface ChildFormRef {
@@ -34,5 +57,5 @@ export interface Template {
 }
 
 export interface ContractTemplatesProps {
-    templates: Template[]; 
+    templates: Template[];
 }
