@@ -10,7 +10,7 @@ export default function TicketUpcomingTasks({ ticket }: { ticket: ITicket }) {
         <h2 className='text-lg font-semibold'>
           Upcoming Task{" "}
           <span className='text-blue-500 text-sm'>
-            {ticket.upcomingTasks.length}
+            {ticket?.upcomingTasks?.length}
           </span>
         </h2>
         <Button variant='outline' size='sm' className='flex items-center gap-2'>
@@ -20,7 +20,7 @@ export default function TicketUpcomingTasks({ ticket }: { ticket: ITicket }) {
 
       {/* Task List */}
       <div className='space-y-4'>
-        {ticket.upcomingTasks.map((task, index) => (
+        {ticket?.upcomingTasks?.map((task, index) => (
           <div key={index} className='flex items-start gap-4 relative'>
             {/* Checkbox Placeholder */}
             <div className='w-5 h-5 border rounded-full border-gray-500 dark:border-gray-600 flex-shrink-0' />

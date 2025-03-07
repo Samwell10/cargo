@@ -1,12 +1,13 @@
 import { CheckCircle } from "lucide-react";
 import { ITicket } from "@/lib/types";
+import { format } from "date-fns";
 
 export default function TicketActivity({ ticket }: { ticket: ITicket }) {
   return (
     <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-lg shadow-md border dark:border-gray-700'>
       <h2 className='text-lg font-semibold mb-4'>Ticket Activity</h2>
       <div className='relative space-y-6'>
-        {ticket.ticketActivity.map((activity, index) => (
+        {ticket?.ticketActivity?.map((activity, index) => (
           <div key={index} className='flex items-start relative'>
             {/* Vertical line connector */}
             {index !== ticket.ticketActivity.length - 1 && (
@@ -21,11 +22,13 @@ export default function TicketActivity({ ticket }: { ticket: ITicket }) {
             {/* Activity details */}
             <div className='flex-1 flex justify-between items-center ml-4'>
               <p className='text-sm text-gray-600 dark:text-gray-300'>
-                <span className='font-semibold text-white'>User</span>{" "}
+                <span className='font-semibold'></span>{" "}
                 {activity.activity}
               </p>
               <span className='text-xs text-gray-500 dark:text-gray-400'>
-                {activity.time}
+                {activity?.time
+                  ? format(new Date(activity.time), "dd MMM yyyy, HH:mm")
+                  : "N/A"}
               </span>
             </div>
           </div>

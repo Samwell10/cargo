@@ -117,33 +117,46 @@ export default function NewPayment({
       {/* <SheetTrigger>
       {" "}
       </SheetTrigger> */}
-      <SheetContent className="w-1/2 rounded-[16px] overflow-y-auto p-3 h-[87vh]">
-        <SheetHeader>
+      <SheetContent className='w-1/2 rounded-[16px] overflow-hidden h-full flex flex-col'>
+        <div className='sticky top-0 flex items-center justify-between bg-white dark:bg-[#111] text-black dark:text-white p-3 border-b border-gray-300 dark:border-gray-700'>
+          {/* Left Section: Ticket ID & Expand/Collapse */}
           <SheetTitle>New Payment</SheetTitle>
-          <SheetDescription>
-            Make changes to your profile here. Click save when you&apos;re done.
-          </SheetDescription>
-        </SheetHeader>
-        <div className="">
+          {/* <div className='flex items-center gap-2'>
+            <span className='text-lg font-semibold'>Create New Payment</span>
+          </div> */}
+
+          {/* Right Section: Fullscreen & Close */}
+          <div className='flex items-center gap-2'>
+            
+            <button
+              onClick={() => setOpen(!open)}
+              className='p-1 rounded-full bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700'
+            >
+              <X size={16} className='text-black dark:text-white' />
+            </button>
+          </div>
+        </div>
+        
+        <div className='flex-1 overflow-y-auto p-3'>
           {globalError && <ErrorMessage error={globalError} />}
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="flex md:flex-row flex-col items-center w-full gap-3">
+            <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+              <div className='flex md:flex-row flex-col items-center w-full gap-3'>
                 <FormField
                   control={form.control}
-                  name="name"
+                  name='name'
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="font-semibold text-base">
+                    <FormItem className='w-full'>
+                      <FormLabel className='font-semibold text-base'>
                         Receipient Name
                       </FormLabel>
                       <FormControl>
                         <Input
-                          className="  w-full "
-                          type="text"
-                          placeholder="Name"
-                          autoComplete="off"
+                          className='  w-full '
+                          type='text'
+                          placeholder='Name'
+                          autoComplete='off'
                           {...field}
                         />
                       </FormControl>
@@ -153,18 +166,18 @@ export default function NewPayment({
                 />{" "}
                 <FormField
                   control={form.control}
-                  name="email"
+                  name='email'
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="font-semibold text-base">
+                    <FormItem className='w-full'>
+                      <FormLabel className='font-semibold text-base'>
                         Receipient Email
                       </FormLabel>
                       <FormControl>
                         <Input
-                          className="w-full"
-                          type="email"
-                          placeholder="email@gmail.com"
-                          autoComplete="off"
+                          className='w-full'
+                          type='email'
+                          placeholder='email@gmail.com'
+                          autoComplete='off'
                           {...field}
                         />
                       </FormControl>
@@ -176,15 +189,15 @@ export default function NewPayment({
 
               <FormField
                 control={form.control}
-                name="address"
+                name='address'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Receipient Address</FormLabel>
                     <FormControl>
                       <Textarea
-                        className=""
-                        placeholder="Address"
-                        autoComplete="off"
+                        className=''
+                        placeholder='Address'
+                        autoComplete='off'
                         {...field}
                       />
                     </FormControl>
@@ -193,21 +206,21 @@ export default function NewPayment({
                 )}
               />
 
-              <div className="flex md:flex-row flex-col items-center w-full gap-3">
+              <div className='flex md:flex-row flex-col items-center w-full gap-3'>
                 <FormField
                   control={form.control}
-                  name="amount"
+                  name='amount'
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="font-semibold text-base">
+                    <FormItem className='w-full'>
+                      <FormLabel className='font-semibold text-base'>
                         Amount
                       </FormLabel>
                       <FormControl>
                         <Input
-                          className="w-full "
-                          type="number"
-                          placeholder="Amount"
-                          autoComplete="off"
+                          className='w-full '
+                          type='number'
+                          placeholder='Amount'
+                          autoComplete='off'
                           {...field}
                         />
                       </FormControl>
@@ -217,24 +230,24 @@ export default function NewPayment({
                 />{" "}
                 <FormField
                   control={form.control}
-                  name="currency"
+                  name='currency'
                   render={({ field }) => (
-                    <FormItem className="w-full">
-                      <FormLabel className="font-semibold text-base">
+                    <FormItem className='w-full'>
+                      <FormLabel className='font-semibold text-base'>
                         Currency
                       </FormLabel>{" "}
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
-                        defaultValue=""
+                        defaultValue=''
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="USD" />
+                          <SelectValue placeholder='USD' />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
-                            <SelectItem value="admin">Business</SelectItem>
-                            <SelectItem value="user">Agent</SelectItem>
+                            <SelectItem value='admin'>Business</SelectItem>
+                            <SelectItem value='user'>Agent</SelectItem>
                           </SelectGroup>
                         </SelectContent>
                       </Select>
@@ -245,24 +258,24 @@ export default function NewPayment({
               </div>
               <FormField
                 control={form.control}
-                name="purpose"
+                name='purpose'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="font-semibold text-base">
+                    <FormLabel className='font-semibold text-base'>
                       Payment Purpose
                     </FormLabel>{" "}
                     <Select
                       onValueChange={field.onChange}
                       value={field.value}
-                      defaultValue=""
+                      defaultValue=''
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="purpose" />
+                        <SelectValue placeholder='purpose' />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          <SelectItem value="admin">Business</SelectItem>
-                          <SelectItem value="user">Agent</SelectItem>
+                          <SelectItem value='admin'>Business</SelectItem>
+                          <SelectItem value='user'>Agent</SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
@@ -272,57 +285,57 @@ export default function NewPayment({
               />
               <FormField
                 control={form.control}
-                name="document"
+                name='document'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="font-semibold text-base">
+                    <FormLabel className='font-semibold text-base'>
                       Upload Document
                     </FormLabel>
-                    <div className="flex">
-                      <div className="flex-1">
+                    <div className='flex'>
+                      <div className='flex-1'>
                         {uploadedFile ? (
-                          <div className="border rounded-[16px] p-4 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="border flex items-center justify-center p-2 bg-secondary rounded-[12px]">
+                          <div className='border rounded-[16px] p-4 flex items-center justify-between'>
+                            <div className='flex items-center gap-2'>
+                              <span className='border flex items-center justify-center p-2 bg-secondary rounded-[12px]'>
                                 <File
                                   size={18}
-                                  className="text-gray-600 w-6 h-6"
+                                  className='text-gray-600 w-6 h-6'
                                 />
                               </span>
-                              <span className="text-gray-700 flex flex-col">
+                              <span className='text-gray-700 flex flex-col'>
                                 <p>{uploadedFile.name}</p>
                                 <p>{uploadedFile.type}</p>
                               </span>
                             </div>
                             <span
-                              className="border rounded-full h-10 w-10 flex items-center justify-center hover:bg-gray-200 cursor-pointer"
+                              className='border rounded-full h-10 w-10 flex items-center justify-center hover:bg-gray-200 cursor-pointer'
                               onClick={() => {
                                 setUploadedFile(null);
                                 field.onChange(null); // Clear the file in the form state
                               }}
                             >
-                              <X className="text-[#474747] w-6 h-6" />
+                              <X className='text-[#474747] w-6 h-6' />
                             </span>
                           </div>
                         ) : (
                           <label
-                            htmlFor="fileUpload"
-                            className="border-dashed border-2 rounded-[16px] p-4 text-center cursor-pointer flex items-center gap-2 justify-center"
+                            htmlFor='fileUpload'
+                            className='border-dashed border-2 rounded-[16px] p-4 text-center cursor-pointer flex items-center gap-2 justify-center'
                           >
                             {/* <span>Upload Document</span> */}
-                            <div className="border flex items-center justify-center p-2 bg-secondary rounded-[12px]">
+                            <div className='border flex items-center justify-center p-2 bg-secondary rounded-[12px]'>
                               <Upload size={24} />
                             </div>
-                            <div className="flex flex-col gap-2">
+                            <div className='flex flex-col gap-2'>
                               <span>Drag file here or choose file</span>
-                              <span className="grid grid-cols-3 items-center gap-3">
-                                <span className="border rounded-[20px] p-1">
+                              <span className='grid grid-cols-3 items-center gap-3'>
+                                <span className='border rounded-[20px] p-1'>
                                   .pdf
                                 </span>
-                                <span className="border rounded-[20px] p-1">
+                                <span className='border rounded-[20px] p-1'>
                                   .png
                                 </span>
-                                <span className="border rounded-[20px] p-1">
+                                <span className='border rounded-[20px] p-1'>
                                   .jpg
                                 </span>
                               </span>
@@ -330,10 +343,10 @@ export default function NewPayment({
                           </label>
                         )}
                         <input
-                          id="fileUpload"
-                          type="file"
-                          accept=".jpg,.jpeg,.png,.pdf"
-                          className="hidden"
+                          id='fileUpload'
+                          type='file'
+                          accept='.jpg,.jpeg,.png,.pdf'
+                          className='hidden'
                           onChange={(e) => {
                             handleFileUpload(e);
                             const file = e.target.files?.[0] || null;
@@ -348,57 +361,61 @@ export default function NewPayment({
                 )}
               />
 
-              <div className="mt-4">
-                <label className="inline-flex items-center">
+              {/* <div className='mt-4'>
+                <label className='inline-flex items-center'>
                   <input
-                    type="checkbox"
-                    className=" cursor-pointer rounded shadow-sm"
+                    type='checkbox'
+                    className=' cursor-pointer rounded shadow-sm'
                     checked={termsAccepted}
                     onChange={(e) => setTermsAccepted(e.target.checked)}
                   />
-                  <span className="ml-2 text-base text-gray-700">
+                  <span className='ml-2 text-base text-gray-700'>
                     I agree to the{" "}
                     <Link
-                      href="/terms-and-conditions"
-                      className="font-semibold underline underline-offset-1"
+                      href='/terms-and-conditions'
+                      className='font-semibold underline underline-offset-1'
                     >
                       Terms and Conditions
                     </Link>
                   </span>
                 </label>
-              </div>
-
-              <SheetFooter className="">
-                <SheetClose asChild>
-                  <Button
-                    className="w-1/2"
-                    size={"sm"}
-                    variant={"secondary"}
-                    type="submit"
-                  >
-                    Cancel
-                  </Button>
-                </SheetClose>
-                {isLoadingRegister ? (
-                  <Button
-                    disabled
-                    size={"sm"}
-                    className="flex items-center justify-center gap-1 w-1/2"
-                    type="submit"
-                  >
-                    {" "}
-                    <span>Please wait</span>
-                    <Loader2 className="animate-spin" />
-                  </Button>
-                ) : (
-                  <Button className="w-1/2" size={"sm"} type="submit">
-                    Upload
-                  </Button>
-                )}
-              </SheetFooter>
+              </div> */}
             </form>
           </Form>
         </div>
+        <SheetFooter className='p-3 border-t'>
+          <SheetClose asChild>
+            <Button
+              className='w-1/2'
+              size={"sm"}
+              variant={"secondary"}
+              type='submit'
+            >
+              Cancel
+            </Button>
+          </SheetClose>
+          {isLoadingRegister ? (
+            <Button
+              disabled
+              size={"sm"}
+              className='flex items-center justify-center gap-1 w-1/2'
+              type='submit'
+            >
+              {" "}
+              <span>Please wait</span>
+              <Loader2 className='animate-spin' />
+            </Button>
+          ) : (
+            <Button
+              onClick={form.handleSubmit(onSubmit)}
+              className='w-1/2'
+              size={"sm"}
+              type='submit'
+            >
+              Upload
+            </Button>
+          )}
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

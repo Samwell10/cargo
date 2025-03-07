@@ -5,107 +5,157 @@ import { ticketColumns } from "@/components/local/table/ticketColumns";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ITicket } from "@/lib/types";
+import { useGetTicketQuery } from "@/redux/appData";
 import { Loader2 } from "lucide-react";
 import React from "react";
 
 const dummyTickets: ITicket[] = [
   {
-    ticketID: "TKT123456",
-    subject: "Payment Delay",
-    type: "Payment Issues",
+    ticket_uid: "TKT123456",
+    name: "Payment Delay",
+    ticket_type: "PAYMENT_ISSUES",
     status: "New",
-    priority: "HIGH",
+    priority_level: "HIGH",
     assignee: ["JC", "WS"],
-    creationTime: "2024-11-24 09:30 AM",
-    lastUpdate: "2024-11-24 10:00 AM",
+    created_at: "2024-11-24T09:30:00Z",
+    lastUpdate: "2024-11-24T10:00:00Z",
     company: "ABC Corp",
     preferredContactInfo: "Email",
     languagePreference: "English",
-    document: "invoice-123.pdf",
+    documents: undefined, // Assuming no file upload, else replace with `new File([""], "invoice-123.pdf")`
     description:
       "Payment delay issue due to processing errors. The user needs immediate resolution.",
+    size: "",
+    price: 0,
+    port_of_loading: "",
+    port_of_destination: "",
+    date_of_loading: new Date(),
+    date_of_arrival: new Date(),
+    agents: "",
     ticketActivity: [
-      { time: "9:00 AM", activity: "User created the issue" },
-      { time: "11:00 AM", activity: "User changed priority to High" },
-      { time: "1 day ago", activity: "User marked the payment as safe" },
+      { time: "2024-11-24T09:00:00Z", activity: "User created the issue" },
+      {
+        time: "2024-11-24T11:00:00Z",
+        activity: "User changed priority to High",
+      },
+      {
+        time: "2024-11-23T09:30:00Z",
+        activity: "User marked the payment as safe",
+      },
     ],
     upcomingTasks: [
-      { task: "Schedule a payment", dueDate: "26 Nov 2024" },
-      { task: "Confirm payment completion", dueDate: "28 Nov 2024" },
+      { task: "Schedule a payment", dueDate: "2024-11-26T00:00:00Z" },
+      { task: "Confirm payment completion", dueDate: "2024-11-28T00:00:00Z" },
     ],
   },
   {
-    ticketID: "TKT123455",
-    subject: "Upload Issues",
-    type: "Document Verification",
+    ticket_uid: "TKT123455",
+    name: "Upload Issues",
+    ticket_type: "DOCUMENT_VERIFICATION",
     status: "In Progress",
-    priority: "LOW",
+    priority_level: "LOW",
     assignee: ["HF", "KR", "DS"],
-    creationTime: "2024-11-24 09:30 AM",
-    lastUpdate: "2024-11-24 10:15 AM",
+    created_at: "2024-11-24T09:30:00Z",
+    lastUpdate: "2024-11-24T10:15:00Z",
     company: "XYZ Ltd",
     preferredContactInfo: "Phone",
     languagePreference: "French",
-    document: "verification-doc.pdf",
+    documents: undefined,
     description:
       "Issues encountered while uploading required verification documents.",
+    size: "",
+    price: 0,
+    port_of_loading: "",
+    port_of_destination: "",
+    date_of_loading: new Date(),
+    date_of_arrival: new Date(),
+    agents: "",
     ticketActivity: [
-      { time: "10:00 AM", activity: "User uploaded new documents" },
-      { time: "11:30 AM", activity: "Admin verified document status" },
-      { time: "2 hours ago", activity: "Pending further review" },
+      { time: "2024-11-24T10:00:00Z", activity: "User uploaded new documents" },
+      {
+        time: "2024-11-24T11:30:00Z",
+        activity: "Admin verified document status",
+      },
+      { time: "2024-11-24T12:00:00Z", activity: "Pending further review" },
     ],
-    upcomingTasks: [{ task: "Verify document", dueDate: "27 Nov 2024" }],
+    upcomingTasks: [
+      { task: "Verify document", dueDate: "2024-11-27T00:00:00Z" },
+    ],
   },
   {
-    ticketID: "TKT123454",
-    subject: "Terms Modification",
-    type: "Smart Contract",
+    ticket_uid: "TKT123454",
+    name: "Terms Modification",
+    ticket_type: "SMART_CONTRACT",
     status: "Completed",
-    priority: "MEDIUM",
+    priority_level: "MEDIUM",
     assignee: ["JC"],
-    creationTime: "2024-11-24 09:30 AM",
-    lastUpdate: "2024-11-25 08:00 AM",
+    created_at: "2024-11-24T09:30:00Z",
+    lastUpdate: "2024-11-25T08:00:00Z",
     company: "SmartChain Solutions",
     preferredContactInfo: "Email",
     languagePreference: "Spanish",
-    document: "contract-modification.pdf",
+    documents: undefined,
     description:
       "Requested modifications to smart contract clauses before deployment.",
+    size: "",
+    price: 0,
+    port_of_loading: "",
+    port_of_destination: "",
+    date_of_loading: new Date(),
+    date_of_arrival: new Date(),
+    agents: "",
     ticketActivity: [
-      { time: "1 day ago", activity: "User requested modification" },
-      { time: "5 hours ago", activity: "Contract modified and approved" },
-      { time: "2 hours ago", activity: "Finalized and deployed" },
+      { time: "2024-11-23T09:00:00Z", activity: "User requested modification" },
+      {
+        time: "2024-11-24T03:00:00Z",
+        activity: "Contract modified and approved",
+      },
+      { time: "2024-11-24T06:00:00Z", activity: "Finalized and deployed" },
     ],
     upcomingTasks: [
-      { task: "Review contract updates", dueDate: "29 Nov 2024" },
+      { task: "Review contract updates", dueDate: "2024-11-29T00:00:00Z" },
     ],
   },
   {
-    ticketID: "TKT123453",
-    subject: "Technical Help",
-    type: "General Support",
+    ticket_uid: "TKT123453",
+    name: "Technical Help",
+    ticket_type: "GENERAL_SUPPORT",
     status: "Completed",
-    priority: "MEDIUM",
+    priority_level: "MEDIUM",
     assignee: ["KF"],
-    creationTime: "2024-11-24 09:30 AM",
-    lastUpdate: "2024-11-25 07:45 AM",
+    created_at: "2024-11-24T09:30:00Z",
+    lastUpdate: "2024-11-25T07:45:00Z",
     company: "Tech Support Hub",
     preferredContactInfo: "Live Chat",
     languagePreference: "English",
-    document: "support-log.pdf",
+    documents: undefined,
     description:
       "User requested assistance with setting up API integration for their platform.",
+    size: "",
+    price: 0,
+    port_of_loading: "",
+    port_of_destination: "",
+    date_of_loading: new Date(),
+    date_of_arrival: new Date(),
+    agents: "",
     ticketActivity: [
-      { time: "3 days ago", activity: "User contacted support" },
-      { time: "2 days ago", activity: "API setup guide sent" },
-      { time: "1 day ago", activity: "User confirmed issue resolution" },
+      { time: "2024-11-22T09:30:00Z", activity: "User contacted support" },
+      { time: "2024-11-23T09:30:00Z", activity: "API setup guide sent" },
+      {
+        time: "2024-11-24T09:30:00Z",
+        activity: "User confirmed issue resolution",
+      },
     ],
-    upcomingTasks: [{ task: "Check integration logs", dueDate: "30 Nov 2024" }],
+    upcomingTasks: [
+      { task: "Check integration logs", dueDate: "2024-11-30T00:00:00Z" },
+    ],
   },
 ];
 
+
 export default function TicketReport() {
-  const isLoading = false;
+  const { isLoading, data } = useGetTicketQuery(undefined);
+  console.log("tickets", data && data);
   return (
     <div className=''>
       <Tabs defaultValue='ticket' className=''>
@@ -142,7 +192,7 @@ export default function TicketReport() {
               <DataTable
                 title={"Ticket"}
                 columns={ticketColumns}
-                data={dummyTickets}
+                data={data}
               />
             )}
           </div>

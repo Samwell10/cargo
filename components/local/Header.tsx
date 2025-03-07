@@ -155,6 +155,7 @@ function UserProfileComponent() {
   const { setTheme } = useTheme();
   const [logout, { isLoading }] = useLogoutMutation();
   const refreshToken = getCookie("refresh_token");
+  const [openSettings, setOpenSettings] = useState(false);
   const handleLogout = async () => {
     const credentials = {
       refresh_token: refreshToken,
@@ -168,8 +169,7 @@ function UserProfileComponent() {
       <DropdownMenuTrigger>
         <div className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
           <div className='w-[25px] h-[25px]'>
-            {user &&
-            user?.profile_image ? (
+            {user && user?.profile_image ? (
               <Image
                 src={`${user.profile_image}`}
                 width={25}
@@ -195,11 +195,11 @@ function UserProfileComponent() {
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
+          {/* <DropdownMenuItem>
             <User2 /> Profile
-            {/* <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut> */}
-          </DropdownMenuItem>
-          <DropdownMenuItem>
+            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+          </DropdownMenuItem> */}
+          <DropdownMenuItem onClick={() => setOpenSettings(true)}>
             <Settings /> Settings
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -237,6 +237,7 @@ function UserProfileComponent() {
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
+      <SettingsDrawer open={openSettings} setOpen={setOpenSettings} />
     </DropdownMenu>
   );
 }
@@ -298,6 +299,7 @@ import { useCreateChatRoomMutation } from "@/redux/appData";
 import { RootState } from "@/redux/store";
 import Image from "next/image";
 import { base_url } from "@/lib/constants";
+import { SettingsDrawer } from "./Settings";
 
 interface Message {
   id?: string;
@@ -378,7 +380,7 @@ export function SkipperAi({
   const connectWebSocket = (room: string) => {
     const token = getCookie("access_token");
     const ws = new WebSocket(
-      `${base_url}/ws/skipper/chat/${room}/?token=${token}`
+      `${base_url}ws/skipper/chat/${room}/?token=${token}`
     );
 
     ws.onopen = () => console.log("🔵 WebSocket connected!");

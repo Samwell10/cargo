@@ -7,6 +7,7 @@ import {
   MessageCircleMore,
   PlusCircle,
   Settings,
+  Ticket,
   Truck,
 } from "lucide-react";
 
@@ -39,6 +40,8 @@ export function DashboardSidebar() {
   } = useGetChatRoomsQuery(undefined);
 
   const chatsData = allRooms?.data || [];
+
+  // console.log(allRooms && allRooms);
 
   const latestChat =
     chatsData
@@ -89,7 +92,7 @@ export function DashboardSidebar() {
 
         <Separator className='my-1 w-[90%] mx-auto' />
 
-        <SidebarGroup>
+        {/* <SidebarGroup>
           <SidebarGroupLabel className='flex justify-between items-center'>
             Apps <ChevronRight />
           </SidebarGroupLabel>
@@ -105,18 +108,15 @@ export function DashboardSidebar() {
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
-        </SidebarGroup>
-        <Separator className='my-1 w-[90%] mx-auto' />
+        </SidebarGroup> */}
+        {/* <Separator className='my-1 w-[90%] mx-auto' /> */}
 
         <SidebarGroup>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <a
-                href='/tickets'
-                className='flex items-center justify-between w-full'
-              >
+          <SidebarMenuItem className='list-none mb-2'>
+            <SidebarMenuButton asChild isActive={pathname === "/tickets"}>
+              <a href='/tickets' className='flex items-center gap-2 w-full'>
+                <Ticket className='' />
                 <span>TICKETS</span>
-                {/* <ChevronRight /> */}
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

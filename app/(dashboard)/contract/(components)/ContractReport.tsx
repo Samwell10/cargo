@@ -61,9 +61,9 @@ export default function ContractReport({ data }: { data: any[] }) {
         <TabsContent value='template'>
           <div className='flex flex-col gap-3'>
             <StandardTemplates />
-            <CustomTemplates />
+            {/* <CustomTemplates />
             <ClauseLibrary />
-            <TermsManagement />
+            <TermsManagement /> */}
           </div>
         </TabsContent>
       </Tabs>

@@ -4,12 +4,13 @@ const templates = [
   {
     title: "Letter of Intent (LOI)",
     description: "Outline preliminary agreements before formal contracts",
+    pdfUrl: "/test.pdf",
   },
   {
     title: "Corporate Purchase Agreement (CPA)",
     description: "Govern the terms of the sale of goods or services",
+    pdfUrl: "/test.pdf",
   },
-  
 ];
 
 const ClauseLibrary = () => {

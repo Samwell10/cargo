@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 import ErrorMessage from "@/components/local/errorMessage";
 import LoaderDialog from "@/components/local/LoaderDialog";
@@ -39,6 +38,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ITicket } from "@/lib/types";
 import { ticketSchema } from "@/lib/zodSchema";
+import { useCreateTicketMutation } from "@/redux/appData";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import {
@@ -53,9 +53,11 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
+import { formatArrivalDate } from "../../cargo/[id]/(components)/UpdateCargo";
 
 export default function NewTicket({
   open,
@@ -70,45 +72,46 @@ export default function NewTicket({
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
   const [screen, setScreen] = useState(false);
-  const isLoadingRegister = false;
-
-  //   login,
-  //   {
-  //     isLoading: isLoadingLogin,
-  //     isSuccess: isSuccessLogin,
-  //     isError: isErrorLogin,
-  //     error: errorLogin,
-  //   },
-  // ] = useLoginMutation();
+  const [
+    createTicket,
+    {
+      isLoading: isLoadingCreate,
+      isSuccess: isSuccessCreate,
+      isError: isErrorCreate,
+      error: errorCreate,
+    },
+  ] = useCreateTicketMutation();
 
   const form = useForm<z.infer<typeof ticketSchema>>({
     resolver: zodResolver(ticketSchema),
     defaultValues: ticket
       ? {
-          ticketName: ticket.subject,
-          priority: ticket.priority,
-          ticketType: ticket.ticketType,
+          name: ticket.name,
+          priority_level: ticket.priority_level,
+          ticket_type: ticket.ticket_type,
+          description: ticket.description,
           size: ticket.size,
           price: ticket.price,
-          portLoading: ticket.portLoading,
-          portDestination: ticket.portDestination,
-          dateLoading: new Date(ticket.creationTime),
-          dateArrival: new Date(ticket.lastUpdate),
-          agent: ticket.agent,
-          document: ticket.document || undefined,
+          port_of_loading: ticket.port_of_loading,
+          port_of_destination: ticket.port_of_destination,
+          date_of_loading: ticket.date_of_loading,
+          date_of_arrival: ticket.date_of_arrival,
+          agents: ticket.agents,
+          documents: ticket.documents || undefined,
         }
       : {
-          ticketName: "",
-          priority: undefined,
-          ticketType: "",
+          name: "",
+          priority_level: undefined,
+          ticket_type: undefined,
+          description: "",
           size: "",
           price: 0,
-          portLoading: "",
-          portDestination: "",
-          dateLoading: new Date(),
-          dateArrival: new Date(),
-          agent: "",
-          document: undefined,
+          port_of_loading: "",
+          port_of_destination: "",
+          date_of_loading: new Date(),
+          date_of_arrival: new Date(),
+          agents: "",
+          documents: undefined,
         },
   });
 
@@ -122,45 +125,66 @@ export default function NewTicket({
   const onSubmit = async (values: z.infer<typeof ticketSchema>) => {
     setGlobalError("");
     try {
-
-      console.log(values);
-
-      // await login(credentials);
+      const credentials = {
+        name: values.name,
+        priority_level: values.priority_level,
+        ticket_type: values.ticket_type,
+        description: values.description,
+        documents: uploadedFile,
+        ...(values.ticket_type === "GROUPAGE" && {
+          groupage: {
+            size: values.size,
+            price: values.price,
+            port_of_loading: values.port_of_loading,
+            port_of_destination: values.port_of_destination,
+            date_of_loading: values.date_of_loading
+              ? formatArrivalDate(values.date_of_loading)
+              : null,
+            date_of_arrival: values.date_of_arrival
+              ? formatArrivalDate(values.date_of_arrival)
+              : null,
+            agents: [values.agents],
+          },
+        }),
+      };
+      console.log(credentials);
+      await createTicket(credentials);
     } catch (error) {
       // toast.error("An unexpected error occurred.");
       setGlobalError("An unexpected error occurred.");
       console.error("An error occurred:", error);
-    } 
+    }
   };
 
-  // React.useEffect(() => {
-  //   if (isSuccessLogin) {
-  //     toast.success(`Login Successful`, {
-  //       position: "top-center",
-  //     });
-  //   } else if (isErrorLogin) {
-  //     if ("data" in errorLogin && typeof errorLogin.data === "object") {
-  //       const errorMessage = (errorLogin.data as { message?: string })?.message;
-  //       setGlobalError(errorMessage || "Login failed.");
-  //       toast.error(errorMessage || "Login failed.", {
-  //         position: "top-center",
-  //       });
-  //     } else {
-  //       setGlobalError("An unexpected error occurred.");
-  //       toast.error("An unexpected error occurred.", {
-  //         position: "top-center",
-  //       });
-  //     }
-  //   }
-  // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
+  React.useEffect(() => {
+    if (isSuccessCreate) {
+      setOpen(false);
+      toast.success(`Create Successful`);
+    } else if (isErrorCreate) {
+      if ("data" in errorCreate && typeof errorCreate.data === "object") {
+        const errorMessage = (errorCreate.data as { message?: string })
+          ?.message;
+        setGlobalError(errorMessage || "Create failed.");
+        toast.error(errorMessage || "Create failed.", {
+          position: "top-center",
+        });
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.", {
+          position: "top-center",
+        });
+      }
+    }
+  }, [isSuccessCreate, isErrorCreate, errorCreate]);
 
+  const ticket_type = form.watch("ticket_type");
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       {/* <LoaderDialog title={"Loading Groupage"} isLoading={loading} /> */}
       <SheetContent
         className={`${
           screen ? "w-3/4" : "w-1/2"
-        } rounded-[16px] overflow-hidden h-[87vh] flex flex-col`}
+        } rounded-[16px] overflow-hidden h-full flex flex-col`}
       >
         {/* Fixed Header */}
         <div className='sticky top-0 flex items-center justify-between bg-white dark:bg-[#111] text-black dark:text-white p-3 border-b border-gray-300 dark:border-gray-700'>
@@ -199,7 +223,7 @@ export default function NewTicket({
             <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
               <FormField
                 control={form.control}
-                name='ticketName'
+                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Ticket Name</FormLabel>
@@ -213,7 +237,7 @@ export default function NewTicket({
               <div className='grid grid-cols-2 gap-4'>
                 <FormField
                   control={form.control}
-                  name='priority'
+                  name='priority_level'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Priority Level</FormLabel>
@@ -238,7 +262,7 @@ export default function NewTicket({
                 />
                 <FormField
                   control={form.control}
-                  name='ticketType'
+                  name='ticket_type'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Ticket Type</FormLabel>
@@ -251,18 +275,19 @@ export default function NewTicket({
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
-                            <SelectItem value='Payment Issues'>
+                            <SelectItem value='PAYMENT_ISSUES'>
                               Payment Issues
                             </SelectItem>
-                            <SelectItem value='Document Verification'>
+                            <SelectItem value='DOCUMENT_VERIFICATION'>
                               Document Verification
                             </SelectItem>
-                            <SelectItem value='Smart Contract'>
+                            <SelectItem value='SMART_CONTRACT'>
                               Smart Contract
                             </SelectItem>
-                            <SelectItem value='General Support'>
+                            <SelectItem value='GENERAL_SUPPORT'>
                               General Support
                             </SelectItem>
+                            <SelectItem value='GROUPAGE'>Groupage</SelectItem>
                           </SelectGroup>
                         </SelectContent>
                       </Select>
@@ -271,147 +296,193 @@ export default function NewTicket({
                   )}
                 />
               </div>
-              <div className='grid grid-cols-2 gap-4'>
-                <FormField
-                  control={form.control}
-                  name='size'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Size</FormLabel>
-                      <FormControl>
-                        <Input type='text' placeholder='11ft' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
-                <FormField
-                  control={form.control}
-                  name='price'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Price</FormLabel>
-                      <FormControl>
-                        <Input type='number' placeholder='$350' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className='grid grid-cols-2 gap-4'>
-                <FormField
-                  control={form.control}
-                  name='portLoading'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Port of Loading</FormLabel>
-                      <FormControl>
-                        <Input type='text' placeholder='New York' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              {ticket_type === "GROUPAGE" && (
+                <>
+                  <div className='grid grid-cols-2 gap-4'>
+                    <FormField
+                      control={form.control}
+                      name='size'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Size</FormLabel>
+                          <FormControl>
+                            <Input type='text' placeholder='11ft' {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name='portDestination'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Port of Destination</FormLabel>
-                      <FormControl>
-                        <Input type='text' placeholder='Hong kong' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className='grid grid-cols-2 gap-4'>
-                <FormField
-                  control={form.control}
-                  name='dateLoading'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-col w-full'>
-                      <FormLabel className=''>Date of Loading</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl className='bg-transparent hover:bg-transparent'>
-                            <Button
-                              variant='outline'
-                              className='text-left font-normal rounded-[12px]'
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP")
-                              ) : (
-                                <span>Pick a date</span>
-                              )}
-                              <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
-                            </Button>
+                    <FormField
+                      control={form.control}
+                      name='price'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Price</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='$350'
+                              {...field}
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className='w-auto p-0' align='start'>
-                          <Calendar
-                            mode='single'
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date()}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='dateArrival'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-col w-full'>
-                      <FormLabel className=''>Date of Arrival</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl className='bg-transparent hover:bg-transparent'>
-                            <Button
-                              variant='outline'
-                              className='text-left font-normal rounded-[12px]'
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP")
-                              ) : (
-                                <span>Pick a date</span>
-                              )}
-                              <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
-                            </Button>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className='grid grid-cols-2 gap-4'>
+                    <FormField
+                      control={form.control}
+                      name='port_of_loading'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Port of Loading</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='text'
+                              placeholder='New York'
+                              {...field}
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className='w-auto p-0' align='start'>
-                          <Calendar
-                            mode='single'
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date()}
-                            initialFocus
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name='port_of_destination'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Port of Destination</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='text'
+                              placeholder='Hong kong'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className='grid grid-cols-2 gap-4'>
+                    <FormField
+                      control={form.control}
+                      name='date_of_loading'
+                      render={({ field }) => (
+                        <FormItem className='flex flex-col w-full'>
+                          <FormLabel className=''>Date of Loading</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl className='bg-transparent hover:bg-transparent'>
+                                <Button
+                                  variant='outline'
+                                  className='text-left font-normal rounded-[12px]'
+                                >
+                                  {field.value ? (
+                                    format(field.value, "PPP")
+                                  ) : (
+                                    <span>Pick a date</span>
+                                  )}
+                                  <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className='w-auto p-0'
+                              align='start'
+                            >
+                              <Calendar
+                                mode='single'
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date()}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='date_of_arrival'
+                      render={({ field }) => (
+                        <FormItem className='flex flex-col w-full'>
+                          <FormLabel className=''>Date of Arrival</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl className='bg-transparent hover:bg-transparent'>
+                                <Button
+                                  variant='outline'
+                                  className='text-left font-normal rounded-[12px]'
+                                >
+                                  {field.value ? (
+                                    format(field.value, "PPP")
+                                  ) : (
+                                    <span>Pick a date</span>
+                                  )}
+                                  <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className='w-auto p-0'
+                              align='start'
+                            >
+                              <Calendar
+                                mode='single'
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date()}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name='agents'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Add Agent</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='text'
+                            placeholder='John Doe'
+                            {...field}
                           />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
 
               <FormField
                 control={form.control}
-                name='agent'
+                name='description'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Add Agent</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Input type='text' placeholder='John Doe' {...field} />
+                      <Textarea
+                        className=''
+                        placeholder='description'
+                        autoComplete='off'
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -419,7 +490,7 @@ export default function NewTicket({
               />
               <FormField
                 control={form.control}
-                name='document'
+                name='documents'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className='font-semibold text-base'>
@@ -505,7 +576,7 @@ export default function NewTicket({
               Cancel
             </Button>
           </SheetClose>
-          {isLoadingRegister ? (
+          {isLoadingCreate ? (
             <Button
               disabled
               size='sm'

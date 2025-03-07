@@ -18,19 +18,26 @@ export interface IPayment {
 
 }
 export interface ITicket {
-    ticketID: string;
-    subject: string;
-    type: string;
+    ticket_uid: string;
+    name: string;  // Updated from `subject`
+    ticket_type: "GENERAL_SUPPORT" | "PAYMENT_ISSUES" | "SMART_CONTRACT" | "DOCUMENT_VERIFICATION" | "GROUPAGE";
     status: "New" | "In Progress" | "Completed";
-    priority: "LOW" | "MEDIUM" | "HIGH";
+    priority_level: "LOW" | "MEDIUM" | "HIGH"; // Updated from `priority`
     assignee: string[];
-    creationTime: string;
+    created_at: string;
     lastUpdate: string;
     company: string;
     preferredContactInfo: string;
     languagePreference: string;
-    document: string;
+    documents: File | undefined; // Updated from `document`
     description: string;
+    size: string;
+    price: number;
+    port_of_loading: string;
+    port_of_destination: string;
+    date_of_loading: Date;
+    date_of_arrival: Date;
+    agents: string;
     ticketActivity: {
         time: string;
         activity: string;
@@ -40,6 +47,8 @@ export interface ITicket {
         dueDate: string;
     }[];
 }
+
+
 
 
 export interface ChildFormRef {
@@ -54,6 +63,7 @@ export interface ChildFormRef {
 export interface Template {
     title: string;
     description: string;
+    pdfUrl: string;
 }
 
 export interface ContractTemplatesProps {

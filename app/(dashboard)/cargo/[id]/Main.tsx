@@ -48,7 +48,7 @@ const Main = ({ id }: { id: string }) => {
   // Release triggers can be adjusted as needed; here we use cargo_status.
 
   return (
-    <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+    <div className='min-h-screen col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
       {user && user.role === "AGENT" && (
         <div className='flex items-center justify-end w-full'>
           <Button onClick={() => setOpen(!open)} size={"sm"}>

@@ -456,7 +456,7 @@ export default function ViewTicket({
 }) {
   const [screen, setScreen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(
-    tickets.findIndex((t) => t.ticketID === ticket.ticketID)
+    tickets.findIndex((t) => t.ticket_uid === ticket.ticket_uid)
   );
 
   const handleNext = () => {
@@ -484,7 +484,7 @@ export default function ViewTicket({
         <div className='sticky top-0 flex items-center justify-between  p-3 border-b border-gray-700'>
           <div className='flex items-center gap-2'>
             <span className='text-lg font-semibold'>
-              #{currentTicket.ticketID}
+              #{currentTicket.ticket_uid}
             </span>
             <button
               onClick={handlePrev}
@@ -569,12 +569,12 @@ export default function ViewTicket({
               <TicketSummary ticket={currentTicket} />
               <TicketTimestamps
                 lastUpdate={currentTicket.lastUpdate}
-                creationTime={currentTicket.creationTime}
+                created_at={currentTicket.created_at}
               />
               <TicketOwnerDetails
                 name={currentTicket.company}
                 company={currentTicket.company}
-                document={currentTicket.document}
+                document={currentTicket.documents}
                 languagePreference={currentTicket.languagePreference}
                 preferredContactInfo={currentTicket.preferredContactInfo}
               />

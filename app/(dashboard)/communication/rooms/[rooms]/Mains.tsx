@@ -9,7 +9,7 @@ const MessagesPage = dynamic(() => import("../../(components)/MessagesPage"), {
 const Mains = ({ rooms }: { rooms: string }) => {
 
   return (
-    <div className='w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+    <div className='min-h-screen w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
       <MessagesPage room={rooms} />
     </div>
   );

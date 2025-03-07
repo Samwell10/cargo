@@ -11,14 +11,14 @@ export function TicketOwnerDetails({
   company: string;
   languagePreference: string;
   preferredContactInfo: string;
-  document: string;
+  document: File | undefined;
 }) {
   return (
     <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-lg shadow-md border dark:border-gray-700'>
       <div className='flex items-center gap-4 mb-4'>
         {/* User Avatar */}
         <div className='w-10 h-10 flex items-center justify-center bg-gray-400 dark:bg-gray-700 text-white rounded-full text-sm font-semibold'>
-          {name.charAt(0).toUpperCase()}
+          {name?.charAt(0).toUpperCase()}
         </div>
         <h2 className='text-lg font-semibold'>{name}</h2>
         <div className='flex gap-2 ml-auto'>
@@ -55,7 +55,7 @@ export function TicketOwnerDetails({
           <div className='flex items-center gap-2 bg-gray-200 dark:bg-gray-800 px-3 py-1 rounded-lg w-fit'>
             <FileText className='w-4 h-4 text-gray-600 dark:text-gray-300' />
             <span className='text-black dark:text-white text-sm'>
-              {document}
+              {document?.name}
             </span>
           </div>
         </div>

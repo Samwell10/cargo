@@ -9,7 +9,7 @@ import NewPayment from "./(components)/NewPayment";
 export default function Payment() {
   const [open, setOpen] = React.useState(false);
   return (
-    <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+    <div className='min-h-screen col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
       <div className='flex items-center justify-between'>
         <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
           Payment
@@ -20,8 +20,8 @@ export default function Payment() {
         </Button>
       </div>
 
-      <div className='grid grid-cols-3 gap-3'>
-        <div className='space-y-2 flex flex-col  p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
+      <div className=' grid grid-cols-3 gap-3'>
+        <div className=' space-y-2 flex flex-col  p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white'>
           <span className='flex items-center gap-2'>
             <span className='border flex items-center justify-center w-8 h-8 bg-secondary rounded-[12px]'>
               <Files className='w-4 h-4' />

@@ -63,6 +63,7 @@ export const api = createApi({
     "Cargo",
     "Milestones",
     "Documents",
+    "Tickets"
   ],
 
   endpoints: (builder) => ({
@@ -515,6 +516,53 @@ export const api = createApi({
       query: () => `/cargo_admin/notifications/`,
       headers: { "Content-Type": "application/json" },
     }),
+    getTicket: builder.query({
+      query: () => `/ticket/`,
+      providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    createTicket: builder.mutation({
+      query: (credentials) => {
+        const formData = new FormData();
+
+        // Append text fields
+        formData.append("name", credentials.name);
+        formData.append("priority_level", credentials.priority_level);
+        formData.append("ticket_type", credentials.ticket_type);
+        formData.append("description", credentials.description);
+
+        // Append the file (documents)
+        if (credentials.documents) {
+          formData.append("documents", credentials.documents);
+        }
+
+        // Handle conditional `groupage_data`
+        if (
+          credentials.ticket_type === "GROUPAGE" &&
+          credentials.groupage
+        ) {
+          formData.append(
+            "groupage",
+            JSON.stringify(credentials.groupage)
+          );
+        }
+
+        return {
+          url: `/ticket/`,
+          method: "POST",
+          body: formData,
+        };
+      },
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Ticket creation failed:", err);
+        }
+      },
+      invalidatesTags: ["Tickets"],
+    }),
   }),
 });
 
@@ -561,4 +609,6 @@ export const {
   useCreateCargoDocMutation,
   useGetDashStatsQuery,
   useGetNotificationQuery,
+  useCreateTicketMutation,
+  useGetTicketQuery,
 } = api;

@@ -64,9 +64,40 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     if (socket) {
       socket.onmessage = (event) => {
         const newMessage = JSON.parse(event.data);
+        console.log(newMessage);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: newMessage.id,
+            sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
+            message: newMessage.message, // Ensure correct key mapping
+            timestamp: newMessage.timestamp,
+            profile_image: newMessage.sender.profile_image,
+          },
+        ]);
         refetch(); // Fetch new chat list when a new message arrives
       };
     }
+
+    //     setMessages((prev) => {
+    //       const messageExists = prev.some((msg) => msg.id === newMessage.id);
+    //       if (messageExists) return prev; // Prevent duplicate messages
+
+    //       return [
+    //         ...prev,
+    //         {
+    //           id: newMessage.id,
+    //           sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
+    //           message: newMessage.message, // Ensure correct key mapping
+    //           timestamp: newMessage.timestamp,
+    //           profile_image: newMessage.sender.profile_image,
+    //         },
+    //       ];
+    //     });
+
+    //     refetch(); // Fetch new chat list when a new message arrives
+    //   };
+    // }
   }, [socket, refetch]);
 
   const { data: chatMessages } = useGetChatMessagesQuery(roomName, {
@@ -81,21 +112,21 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     }
 
     const token = getCookie("access_token");
-    const wsUrl = `${base_url}/ws/chat/${room}/?token=${token}`;
+    const wsUrl = `${base_url}ws/chat/${room}/?token=${token}`;
     console.log("🔗 Connecting WebSocket:", wsUrl);
 
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => console.log("✅ WebSocket connected.");
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        console.log(event.data, "data");
-        setMessages((prevMessages) => [...prevMessages, data]);
-      } catch (error) {
-        console.error("❌ Failed to parse WebSocket message:", error);
-      }
-    };
+    // ws.onmessage = (event) => {
+    //   try {
+    //     const data = JSON.parse(event.data);
+    //     console.log(event.data, "data");
+    //     setMessages((prevMessages) => [...prevMessages, data]);
+    //   } catch (error) {
+    //     console.error("❌ Failed to parse WebSocket message:", error);
+    //   }
+    // };
     ws.onerror = (error) => console.error("❌ WebSocket error:", error);
     ws.onclose = () => console.log("❌ WebSocket disconnected.");
 
@@ -162,6 +193,31 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     }
   }, [chatMessages]);
 
+  // useEffect(() => {
+  //   if (chatMessages?.data) {
+  //     setMessages((prevMessages) => {
+  //       const newMessages = chatMessages.data.map((msg: Message) => ({
+  //         id: msg.id,
+  //         sender: `${msg.sender.first_name} ${msg.sender.last_name}`,
+  //         message: msg.content,
+  //         timestamp: msg.timestamp,
+  //         profile_image: msg.sender.profile_image,
+  //       }));
+
+  //       // Merge unique messages only
+  //       const mergedMessages = [...prevMessages, ...newMessages].reduce(
+  //         (acc, msg) => {
+  //           if (!acc.some((m) => m.id === msg.id)) acc.push(msg);
+  //           return acc;
+  //         },
+  //         []
+  //       );
+
+  //       return mergedMessages;
+  //     });
+  //   }
+  // }, [chatMessages]);
+
   useEffect(() => {
     return () => {
       console.log("Cleaning up WebSocket connection...");
@@ -217,17 +273,17 @@ const MessagesPage = ({ room }: { room: string | null }) => {
         </div>
         {/* Chat List */}
         <div className='overflow-y-auto h-full'>
-          {chats.map((chat: any) => (
+          {chats?.map((chat: any, index) => (
             <div
-              key={chat.id}
+              key={index}
               className={`p-3 rounded-lg cursor-pointer mb-2 flex items-center justify-between ${
-                activeChat === chat.name
+                activeChat === chat?.name
                   ? "bg-[#4759ff] text-white"
                   : "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white"
               }`}
               onClick={() => {
-                setActiveChat(chat.name);
-                setRoomName(chat.name);
+                setActiveChat(chat?.name);
+                setRoomName(chat?.name);
               }}
             >
               {/* Profile Picture */}
@@ -235,10 +291,10 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                 <div className='w-10 h-10 rounded-full overflow-hidden'>
                   <Image
                     src={
-                      chat.profile_image ||
+                      chat?.profile_image ||
                       "http://res.cloudinary.com/dw1fqhlai/image/upload/v1734540380/user.png"
                     }
-                    alt={`${chat.last_message?.sender}'s profile`}
+                    alt={`${chat?.last_message?.sender?.first_name}'s profile`}
                     width={40}
                     height={40}
                     className='w-full h-full object-cover'
@@ -248,10 +304,11 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                 {/* Chat Details */}
                 <div className='flex flex-col'>
                   <p className='text-sm font-semibold truncate w-[80%]'>
-                    {chat.last_message?.sender}
+                    {chat?.last_message?.sender?.first_name}{" "}
+                    {chat?.last_message?.sender?.last_name}
                   </p>
                   <p className='text-xs truncate text-gray-500 dark:text-gray-400'>
-                    {chat.last_message?.message}
+                    {chat?.last_message?.message}
                   </p>
                 </div>
               </div>
@@ -269,6 +326,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
             </div>
           ))}
         </div>
+
         {/* 
         <div
           className={`p-3 rounded-lg cursor-pointer ${
@@ -343,12 +401,9 @@ const MessagesPage = ({ room }: { room: string | null }) => {
 
               acc.push(
                 <ChatMessage
-                  key={msg.id || index}
+                  key={index}
                   name={msg.sender}
-                  avatar={
-                    msg.profile_image ||
-                    "http://res.cloudinary.com/dw1fqhlai/image/upload/v1734540380/user.png"
-                  }
+                  avatar={msg.profile_image}
                   message={msg.message}
                   timestamp={new Date(msg.timestamp).toLocaleTimeString([], {
                     hour: "2-digit",

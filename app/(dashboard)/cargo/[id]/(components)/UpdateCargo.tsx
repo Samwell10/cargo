@@ -45,6 +45,11 @@ import { cn } from "@/lib/utils";
 import { z } from "zod";
 import { useUpdateCargoMutation } from "@/redux/appData";
 
+ export const formatArrivalDate = (date: string | Date) => {
+    return format(new Date(date), "yyyy-MM-dd");
+  };
+  
+
 export default function UpdateCargo({
   open,
   setOpen,
@@ -99,9 +104,7 @@ export default function UpdateCargo({
     }
   };
 
-  const formatArrivalDate = (date: string | Date) => {
-    return format(new Date(date), "yyyy-MM-dd");
-  };
+ 
 
   const onSubmit = async (values: z.infer<typeof cargoSchema>) => {
     setGlobalError("");
