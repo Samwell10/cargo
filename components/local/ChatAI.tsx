@@ -318,7 +318,7 @@ export default function ChatAI({
         )}
       </div>
 
-      <div className=' p-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center'>
+      <div className=' p-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1b1b1b] flex items-center'>
         <Input
           type='text'
           className='flex-1 p-2 border rounded-lg dark:bg-gray-800 dark:text-white text-sm'

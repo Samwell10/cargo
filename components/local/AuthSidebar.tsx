@@ -25,7 +25,7 @@ export default function AuthSidebar() {
 
   const isActive = (stepPath: string) => pathname.includes(stepPath);
   return (
-    <div className='dark:bg-gray-900 dark:text-gray-100 p-3 flex flex-col h-full'>
+    <div className='dark:bg-[#161616] dark:text-gray-100 p-3 flex flex-col h-full'>
       {/* Logo */}
       <div className='mb-4'>
         <h1 className='text-[28px] font-bold dark:text-gray-100 text-[#161616] font-satoshi'>
@@ -38,7 +38,7 @@ export default function AuthSidebar() {
         <div className='flex items-start space-x-3'>
           <div className='flex flex-col items-center'>
             <div
-              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
+              className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-[#1f1f1f] ${
                 isActive("onboarding/kyc")
                   ? "text-primary border-primary dark:border-primary"
                   : "text-[#161616]/50 dark:border-gray-700"
@@ -187,7 +187,7 @@ export default function AuthSidebar() {
       {/* Footer */}
       <div className='mt-auto space-y-4'>
         <div
-          className='flex items-center space-x-4 cursor-pointer hover:bg-gray-300'
+          className='flex items-center space-x-4 cursor-pointer hover:bg-gray-800 rounded-[16px] p-2' 
           onClick={handleLogout}
         >
           <div className='w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500'>
@@ -199,7 +199,7 @@ export default function AuthSidebar() {
           </div>
           <p className='text-sm text-gray-500 dark:text-gray-400'>Logout</p>
         </div>
-        <div className='flex items-center space-x-4'>
+        {/* <div className='flex items-center space-x-4'>
           <div className='w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500'>
             <svg
               xmlns='http://www.w3.org/2000/svg'
@@ -211,8 +211,8 @@ export default function AuthSidebar() {
             </svg>
           </div>
           <p className='text-sm text-gray-500 dark:text-gray-400'>Help</p>
-        </div>
-        <div className='flex items-center space-x-4'>
+        </div> */}
+        {/* <div className='flex items-center space-x-4'>
           <div className='w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500'>
             <svg
               xmlns='http://www.w3.org/2000/svg'
@@ -224,7 +224,7 @@ export default function AuthSidebar() {
             </svg>
           </div>
           <p className='text-sm text-gray-500 dark:text-gray-400'>Settings</p>
-        </div>
+        </div> */}
       </div>
     </div>
   );

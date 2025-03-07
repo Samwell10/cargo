@@ -144,7 +144,7 @@ export default function RecentActivity() {
   }));
 
   return (
-    <div className='p-4 rounded-[16px] border bg-white dark:bg-gray-800 dark:border-gray-700'>
+    <div className='p-4 rounded-[16px] border bg-white dark:bg-[#1f1f1f] dark:border-gray-700'>
       {/* Header */}
       <div className='flex justify-between items-center mb-4'>
         <div className='flex items-center gap-2'>
@@ -178,7 +178,7 @@ export default function RecentActivity() {
           return (
             <li key={activity.id} className='flex items-start gap-4'>
               {/* Icon */}
-              <div className='flex-shrink-0 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg'>
+              <div className='flex-shrink-0 p-2 bg-gray-100 dark:bg-[#242424] rounded-lg'>
                 <IconComponent className='h-6 w-6 text-gray-500 dark:text-gray-300' />
               </div>
               {/* Details */}

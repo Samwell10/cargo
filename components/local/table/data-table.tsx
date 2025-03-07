@@ -63,8 +63,8 @@ export function DataTable<TData, TValue>({
   });
 
   return (
-    <div className="w-full border rounded-[16px] p-2">
-      <div className="flex items-center py-2 justify-between">
+    <div className='w-full border rounded-[16px] p-2 dark:bg-[#1f1f1f]'>
+      <div className='flex items-center py-2 justify-between'>
         {/* <Input
           placeholder="Filter emails..."
           value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
@@ -73,7 +73,7 @@ export function DataTable<TData, TValue>({
           }
           className="max-w-sm"
         /> */}
-        <h2 className="font-satoshi font-semibold">{title}</h2>
+        <h2 className='font-satoshi font-semibold'>{title}</h2>
         {/* <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
@@ -100,26 +100,27 @@ export function DataTable<TData, TValue>({
               })}
           </DropdownMenuContent>
         </DropdownMenu> */}
-        <div className="flex items-center gap-2">
-          <Button variant={"secondary"} size="sm">
-            <ListFilter className="" /> Filter
+        <div className='flex items-center gap-2'>
+          <Button variant={"secondary"} size='sm'>
+            <ListFilter className='' /> Filter
           </Button>
-          {title === "Smart Contract" || title === "Active Contract" && (
-            <div className="flex items-center rounded-[24px] p-1 border h-8 dark:bg-gray-800 dark:border-gray-700">
-              {options.map((option) => (
-                <Button
-                  size={"sm"}
-                  key={option}
-                  onClick={() => setSelectedOption(option)}
-                  className={`px-3 py-2 rounded-[16px] transition-all h-7 hover:bg-gray-100 dark:hover:bg-gray-600 bg-transparent shadow-none text-gray-600 dark:text-gray-300 ${
-                    selectedOption === option ? "border-gray-400 border" : ""
-                  }`}
-                >
-                  {option}
-                </Button>
-              ))}
-            </div>
-          )}
+          {title === "Smart Contract" ||
+            (title === "Active Contract" && (
+              <div className='flex items-center rounded-[24px] p-1 border h-8 dark:bg-gray-800 dark:border-gray-700'>
+                {options.map((option) => (
+                  <Button
+                    size={"sm"}
+                    key={option}
+                    onClick={() => setSelectedOption(option)}
+                    className={`px-3 py-2 rounded-[16px] transition-all h-7 hover:bg-gray-100 dark:hover:bg-gray-600 bg-transparent shadow-none text-gray-600 dark:text-gray-300 ${
+                      selectedOption === option ? "border-gray-400 border" : ""
+                    }`}
+                  >
+                    {option}
+                  </Button>
+                ))}
+              </div>
+            ))}
 
           {/* {title === "Active Payment" && (
             <Button size={"sm"}>
@@ -128,16 +129,16 @@ export function DataTable<TData, TValue>({
           )} */}
         </div>
       </div>
-      <div className="rounded-md border bg-white dark:bg-gray-800 dark:border-gray-700">
+      <div className='rounded-md border  dark:border-gray-700'>
         <Table>
           {/* Table Header */}
-          <TableHeader>
+          <TableHeader className='bg-white dark:bg-[#242424]'>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className="text-gray-700 dark:text-gray-300"
+                    className='text-gray-700 dark:text-gray-300'
                   >
                     {header.isPlaceholder
                       ? null
@@ -158,12 +159,12 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
-                  className="hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                  className='hover:bg-gray-100 dark:hover:bg-gray-700 transition'
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className="text-gray-900 dark:text-gray-200"
+                      className='text-gray-900 dark:text-gray-200'
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
@@ -177,7 +178,7 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center text-gray-500 dark:text-gray-400"
+                  className='h-24 text-center text-gray-500 dark:text-gray-400'
                 >
                   No results.
                 </TableCell>
@@ -187,18 +188,18 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      <div className="flex items-center justify-end space-x-2 py-4">
+      <div className='flex items-center justify-end space-x-2 py-4'>
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
           Previous
         </Button>
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >

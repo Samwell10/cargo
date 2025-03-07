@@ -62,12 +62,12 @@ console.log("stats", stats);
    } = stats.data;
   return (
     <>
-      <div className='grid grid-cols-12 gap-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+      <div className='grid grid-cols-12 gap-3 w-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px] p-2'>
         {/* left div */}
         <div className="col-span-12 lg:col-span-6 flex flex-col gap-3">
       {/* Freight Cards */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
           <span className="flex items-center gap-2">
             <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
               <Plane className="w-4 h-4 text-black dark:text-white" />
@@ -77,7 +77,7 @@ console.log("stats", stats);
           <span className="text-2xl font-satoshi">{air_freight}</span>
         </div>
 
-        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
           <span className="flex items-center gap-2">
             <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
               <Sailboat className="w-4 h-4 text-black dark:text-white" />
@@ -87,7 +87,7 @@ console.log("stats", stats);
           <span className="text-2xl font-satoshi">{sea_freight}</span>
         </div>
 
-        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
           <span className="flex items-center gap-2">
             <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
               <TruckIcon className="w-4 h-4 text-black dark:text-white" />
@@ -100,7 +100,7 @@ console.log("stats", stats);
 
       {/* Contract Stats */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
           <p className="text-sm">Active Contract</p>
           <span className="flex items-center gap-2">
             <span className="text-2xl font-satoshi">{active_contracts.count}</span>
@@ -121,7 +121,7 @@ console.log("stats", stats);
           </span>
         </div>
 
-        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+        <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
           <p className="text-sm">Completed Contracts</p>
           <span className="flex items-center gap-2">
             <span className="text-2xl font-satoshi">{completed_contracts.count}</span>
@@ -143,7 +143,7 @@ console.log("stats", stats);
         </div>
       
 
-            {/* <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+            {/* <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
               <p className="text-sm">Active Contract</p>
 
               <span className="flex items-center gap-2">
@@ -155,7 +155,7 @@ console.log("stats", stats);
               </span>
             </div>
 
-            <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+            <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
               <p className="text-sm">Active Contract</p>
 
               <span className="flex items-center gap-2">
@@ -175,7 +175,7 @@ console.log("stats", stats);
 
         {/* right div */}
         <div className='col-span-12 lg:col-span-6 flex flex-col gap-3'>
-          {/* <div className="border rounded-[16px] p-2 space-y-6 bg-white dark:bg-gray-800 text-black dark:text-white">
+          {/* <div className="border rounded-[16px] p-2 space-y-6 bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
             <div className="flex justify-between items-center">
               <h2 className="font-satoshi font-semibold">Tickets</h2>
               <Button size="sm" variant={"secondary"}>
@@ -183,17 +183,17 @@ console.log("stats", stats);
               </Button>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
                 <p className="text-sm">New</p>
 
                 <span className="text-2xl font-satoshi">32</span>
               </div>
-              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
                 <p className="text-sm">In Progress</p>
 
                 <span className="text-2xl font-satoshi">32</span>
               </div>
-              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-gray-800 text-black dark:text-white">
+              <div className="space-y-2 flex flex-col p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white">
                 <p className="text-sm">Complete</p>
 
                 <span className="text-2xl font-satoshi">32</span>
@@ -213,7 +213,7 @@ console.log("stats", stats);
             data={filteredContracts}
           />
         </div>
-        <div className='grid grid-cols-2 col-span-12 gap-3'>
+        <div className='grid grid-cols-1 md:grid-cols-2 col-span-12 gap-3'>
           <div className=''>
             <RecentActivity />
           </div>

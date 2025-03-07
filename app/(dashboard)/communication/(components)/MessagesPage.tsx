@@ -64,18 +64,18 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     if (socket) {
       socket.onmessage = (event) => {
         const newMessage = JSON.parse(event.data);
-        console.log(newMessage);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: newMessage.id,
-            sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
-            message: newMessage.message, // Ensure correct key mapping
-            timestamp: newMessage.timestamp,
-            profile_image: newMessage.sender.profile_image,
-          },
-        ]);
-        refetch(); // Fetch new chat list when a new message arrives
+        // console.log(newMessage);
+        // setMessages((prev) => [
+        //   ...prev,
+        //   {
+        //     id: newMessage.id,
+        //     sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
+        //     message: newMessage.message, // Ensure correct key mapping
+        //     timestamp: newMessage.timestamp,
+        //     profile_image: newMessage.sender.profile_image,
+        //   },
+        // ]);
+        // refetch(); // Fetch new chat list when a new message arrives
       };
     }
 
@@ -247,9 +247,9 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   });
 
   return (
-    <div className='flex h-[90vh] bg-gray-100 dark:bg-gray-900 rounded-[16px]'>
+    <div className='flex h-[90vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
-      <div className='w-1/4 border-r bg-white dark:bg-gray-800 p-4 flex flex-col '>
+      <div className='w-1/4 border-r  p-4 flex flex-col '>
         <div className='flex justify-between items-center mb-4'>
           <h2 className='text-lg font-bold text-gray-900 dark:text-white'>
             Messages
@@ -342,7 +342,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       </div>
 
       {/* Chat Section */}
-      <div className='w-2/4 border-r bg-white dark:bg-gray-800 p-6 flex flex-col h-full'>
+      <div className='w-2/4 border-r p-6 flex flex-col h-full'>
         <div className='flex justify-between items-center mb-4'>
           <h2 className='text-lg font-bold text-gray-900 dark:text-white'>
             {activeChat}
@@ -441,7 +441,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       </div>
 
       {/* Right Sidebar */}
-      <div className='w-1/4 bg-white dark:bg-gray-800 p-4 h-full'>
+      <div className='w-1/4  p-4 h-full'>
         <div className='flex flex-col items-center space-y-5 mt-5'>
           <div className='w-20 h-20 bg-[#4759ff] text-white flex items-center justify-center rounded-full font-semibold'>
             <Image

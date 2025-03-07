@@ -111,6 +111,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Separator } from "../ui/separator";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 
 export function SettingsDrawer({
   open,
@@ -123,6 +125,7 @@ export function SettingsDrawer({
 
   const [activeTab, setActiveTab] = React.useState(isMobile ? "" : "account");
   const [showSidebar, setShowSidebar] = React.useState(true);
+
 
   const sidebarItems = [
     { key: "account", label: "Account", icon: <User2 className='h-4 w-4' /> },
@@ -152,11 +155,11 @@ export function SettingsDrawer({
           <X className='h-4 w-4' />
           <span className='sr-only'>Close</span>
         </div>
-        <div className='flex h-full w-full'>
+        <div className='flex h-full w-full '>
           {/* Sidebar (Hidden on Mobile When in Content View) */}
           <div
             className={`
-              w-full md:w-1/4 min-w-[240px] border-r bg-gray-100 dark:bg-gray-900 p-4 space-y-2 transition-all ${
+              w-full md:w-1/4 min-w-[240px] border-r bg-gray-100 dark:bg-[#161616] p-4 space-y-2 transition-all ${
                 showSidebar ? "block" : "hidden md:block"
               }
             `}
@@ -165,8 +168,8 @@ export function SettingsDrawer({
               Settings
             </h2>
             <div className=''>
-            <Separator
-            className='my-5' />{" "}</div>
+              <Separator className='my-5' />{" "}
+            </div>
             <div className='space-y-3'>
               {sidebarItems.map((item) => (
                 <div
@@ -174,7 +177,7 @@ export function SettingsDrawer({
                   className={`text-sm cursor-pointer w-full justify-start flex items-center gap-2 
       ${
         activeTab === item.key
-          ? "text-primary font-semibold"
+          ? "text-primary font-semibold border rounded-[16px] p-2"
           : "text-black dark:text-white"
       }
     `}
@@ -192,7 +195,7 @@ export function SettingsDrawer({
 
           {/* Content Area */}
           <div
-            className={`overflow-y-auto h-auto flex-1 p-4 bg-white dark:bg-black ${
+            className={`overflow-y-auto h-auto flex-1 p-4 bg-white dark:bg-[#1b1b1b] ${
               showSidebar ? "hidden" : "block"
             } md:block`}
           >
@@ -211,7 +214,9 @@ export function SettingsDrawer({
             </Button>
             <div className={`${showSidebar ? "hidden" : "block"} md:block`}>
               {/* Dynamic Content Placeholder */}
-              {activeTab === "account" && <ProfileSettings />}
+              {activeTab === "account" && (
+                <ProfileSettings  />
+              )}
               {activeTab === "password" && <ChangePassword />}
               {activeTab === "appearance" && (
                 <SettingsPlaceholder title='Appearance Customization' />
@@ -231,7 +236,7 @@ export function SettingsDrawer({
 function SettingsPlaceholder({ title }: { title: string }) {
   return (
     <div>
-      <h2 className='text-xl font-semibold text-gray-800 dark:text-gray-200'>
+      <h2 className='text-xl font-semibold text-[#1f1f1f] dark:text-gray-200'>
         {title}
       </h2>
       <p className='text-sm text-gray-600 dark:text-gray-400'>
@@ -279,7 +284,10 @@ function ChangePassword() {
   return (
     <div className='w-[90%] mx-auto h-full '>
       <h2 className='text-[18px] font-semibold text-gray-600 dark:text-gray-400 '>
-        Settings / <span className='font-semibold text-gray-900 dark:text-gray-200'>Change Password</span>
+        Settings /{" "}
+        <span className='font-semibold text-gray-900 dark:text-gray-200'>
+          Change Password
+        </span>
       </h2>
       <Separator className='my-5' />
       <h2 className='text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4'>
@@ -412,6 +420,13 @@ function ChangePassword() {
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
+  name: z
+    .string({ required_error: "Business name is required" })
+    .min(1, "Business Name is required"),
+
+  address: z
+    .string({ required_error: "Address is required" })
+    .min(1, "Address is required"),
   phoneNumber: z.string().optional(),
   profileImage: z
     .any()
@@ -434,16 +449,30 @@ function ProfileSettings() {
   const [preview, setPreview] = React.useState<string | null>(null);
   const [showPhoneInput, setShowPhoneInput] = React.useState(false);
   const [uploadedFile, setUploadedFile] = React.useState<File | null>(null);
+  const user = useSelector((state: RootState) => state.user);
 
   const form = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
-      phoneNumber: "",
-      profileImage: null,
+      firstName: user.first_name || "",
+      lastName: user.last_name || "",
+      phoneNumber: user.phone_number || "",
+      profileImage: user.profile_image || null,
+      address: user.business.address || "",
+      name: user.business.name || "",
     },
   });
+
+  React.useEffect(() => {
+    form.reset({
+      firstName: user.first_name || "",
+      lastName: user.last_name || "",
+      phoneNumber: user.phone_number || "",
+      profileImage: user.profile_image || null,
+      address: user.business.address || "",
+      name: user.business.name || "",
+    });
+  }, [user, form]);
 
   const onSubmit = (values: any) => {
     console.log("Saved Data:", values);
@@ -469,7 +498,7 @@ function ProfileSettings() {
       </h2>
       <Separator className='my-5' />
 
-      <h2 className='text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4'>
+      <h2 className='text-xl font-semibold text-[#1f1f1f] dark:text-gray-200 mb-4'>
         Profile Settings
       </h2>
 
@@ -538,11 +567,11 @@ function ProfileSettings() {
           </p>
 
           {/* Email (Display Only) */}
-          <div className='border p-3 rounded-md flex items-center justify-between bg-gray-100 dark:bg-gray-800'>
+          <div className='border p-3 rounded-md flex items-center justify-between bg-gray-100 dark:bg-[#1f1f1f]'>
             <div>
               <p className='text-sm text-gray-600 dark:text-gray-300'>Email</p>
               <p className='font-medium text-gray-900 dark:text-gray-200'>
-                info@namat-technology.com
+              {user.email}
               </p>
             </div>
             <div className='flex items-center space-x-2 text-green-600'>
@@ -551,40 +580,68 @@ function ProfileSettings() {
             </div>
           </div>
 
-          {/* Phone Number (Toggles on "Add" Click) */}
-          <div className='border p-3 rounded-md flex flex-col bg-gray-100 dark:bg-gray-800'>
-            <p className='text-sm text-gray-600 dark:text-gray-300'>
-              Phone Number (optional)
-            </p>
-            {showPhoneInput ? (
+          <FormField
+            control={form.control}
+            name='phoneNumber'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone</FormLabel>
+
+                <FormControl>
+                  <Input placeholder='Enter phone number' {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {user.role === "CLIENT" && (
+            <div className='flex md:flex-row flex-col items-center w-full gap-3'>
               <FormField
                 control={form.control}
-                name='phoneNumber'
+                name='name'
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='w-full'>
+                    <FormLabel className='font-semibold text-base'>
+                      Business Name
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder='Enter phone number' {...field} />
+                      <Input
+                        className='w-full '
+                        type='text'
+                        placeholder='business name'
+                        autoComplete='off'
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            ) : (
-              <p className='text-gray-500'>No phone number</p>
-            )}
 
-            <div className='flex justify-end mt-2'>
-              {!showPhoneInput ? (
-                <Button variant='link' onClick={() => setShowPhoneInput(true)}>
-                  Add
-                </Button>
-              ) : (
-                <Button variant='link' onClick={() => setShowPhoneInput(false)}>
-                  Remove
-                </Button>
-              )}
+              <FormField
+                control={form.control}
+                name='address'
+                render={({ field }) => (
+                  <FormItem className='w-full'>
+                    <FormLabel className='font-semibold text-base'>
+                      Business Address
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        className='w-full '
+                        type='text'
+                        placeholder='address'
+                        autoComplete='off'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          </div>
+          )}
 
           {/* Save Changes Button */}
           <Button type='submit' className='w-full'>

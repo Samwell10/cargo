@@ -20,7 +20,7 @@ export default function PaymentProcessing() {
   ];
 
   return (
-    <div className="p-4 bg-white dark:bg-gray-800 rounded-[16px] space-y-4 border dark:border-gray-700">
+    <div className="p-4 bg-white dark:bg-[#1F1F1F] rounded-[16px] space-y-4 border dark:border-gray-700">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h2 className="font-satoshi font-semibold text-black dark:text-white">
@@ -36,7 +36,7 @@ export default function PaymentProcessing() {
         {payments.map((payment, index) => (
           <li
             key={index}
-            className="flex justify-between items-center border-t pt-2 border-gray-200 dark:border-gray-700"
+            className="flex justify-between items-center border-t pt-2 border-gray-200 dark:border-gray-700 dark:bg-[#242424]"
           >
             <div>
               <h3 className="text-sm font-medium text-black dark:text-white">

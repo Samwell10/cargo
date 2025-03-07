@@ -67,8 +67,8 @@ export default function PaymentReport() {
       <Tabs defaultValue='active' className=''>
         <TabsList className='bg-transparent '>
           <TabsTrigger
-            className="data-[state=active]:shadow-none"
-            value="active"
+            className='data-[state=active]:shadow-none'
+            value='active'
           >
             Active Payment
           </TabsTrigger>
@@ -80,8 +80,8 @@ export default function PaymentReport() {
           </TabsTrigger>
         </TabsList>
         <Separator />
-        <TabsContent value="active">
-          <div className=" col-span-12">
+        <TabsContent value='active'>
+          <div className=' col-span-12'>
             <DataTable
               title={"Active Payment"}
               columns={paymentColumns}
@@ -89,9 +89,9 @@ export default function PaymentReport() {
             />{" "}
           </div>
         </TabsContent>
-        
+
         <TabsContent value='history'>
-          <div className='border rounded-[16px] p-2 flex flex-col gap-3'>
+          <div className='border rounded-[16px] p-2 flex flex-col gap-3 dark:bg-[#1F1F1F]'>
             <div className='flex items-center justify-between'>
               <h2 className='font-satoshi font-semibold'>Payment History</h2>
 
@@ -116,12 +116,12 @@ export default function PaymentReport() {
                 return (
                   <div
                     key={index}
-                    className='border p-2 rounded-[16px] flex justify-between items-center'
+                    className='border p-2 rounded-[16px] flex justify-between items-center dark:bg-[#242424]'
                   >
                     {/* Company Info */}
                     <div className='flex flex-col gap-2'>
                       <p className='font-semibold'>{item.company}</p>
-                      <p className='text-sm text-[#191919]'>
+                      <p className='text-sm text-[#191919] dark:text-gray-300'>
                         {item.date} {item.time}
                       </p>
                     </div>

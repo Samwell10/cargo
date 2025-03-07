@@ -63,7 +63,7 @@ export const api = createApi({
     "Cargo",
     "Milestones",
     "Documents",
-    "Tickets"
+    "Tickets",
   ],
 
   endpoints: (builder) => ({
@@ -208,15 +208,27 @@ export const api = createApi({
       invalidatesTags: ["User"],
     }),
     submitKyc: builder.mutation({
-      query: (credentials) => ({
-        url: "/user/kyc/submit/",
+      query: (credentials) => {
+        const formData = new FormData();
 
-        method: "POST",
+        // Append text fields
+        formData.append("back_document", credentials.back_document);
+        formData.append("front_document", credentials.front_document);
+        formData.append("country", credentials.country);
+        formData.append("document_type", credentials.document_type);
+        formData.append("face_capture", credentials.face_capture);
+        formData.append("user", credentials.user);
 
-        body: credentials,
+        return {
+          url: "/user/kyc/submit/",
 
-        headers: { "Content-Type": "application/json" },
-      }),
+          method: "POST",
+
+          body: formData,
+
+          // headers: { "Content-Type": "application/json" },
+        };
+      },
 
       onQueryStarted: async (arg, { queryFulfilled }) => {
         try {
@@ -226,6 +238,7 @@ export const api = createApi({
           console.error("Register failed:", err);
         }
       },
+      invalidatesTags: ["User"],
     }),
     createChatRoom: builder.mutation({
       query: (credentials) => ({
@@ -537,14 +550,8 @@ export const api = createApi({
         }
 
         // Handle conditional `groupage_data`
-        if (
-          credentials.ticket_type === "GROUPAGE" &&
-          credentials.groupage
-        ) {
-          formData.append(
-            "groupage",
-            JSON.stringify(credentials.groupage)
-          );
+        if (credentials.ticket_type === "GROUPAGE" && credentials.groupage) {
+          formData.append("groupage", JSON.stringify(credentials.groupage));
         }
 
         return {
@@ -590,9 +597,7 @@ export const {
   useGetAllContractsQuery,
   useUpdateContractMutation,
   useGetChatRoomsQuery,
-
   useCreateChatRoomMutation,
-
   useGetChatMessagesQuery,
   useLazyGetUserByEmailQuery,
   useUserDetailsByEmailMutation,

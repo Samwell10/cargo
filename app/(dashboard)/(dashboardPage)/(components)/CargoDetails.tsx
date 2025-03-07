@@ -90,7 +90,7 @@ export default function CargoDetails() {
   };
 
   return (
-    <div className='border p-2 bg-white dark:bg-gray-800 rounded-[16px] space-y-4'>
+    <div className='border p-2 bg-white dark:bg-[#1f1f1f] rounded-[16px] space-y-4'>
       {/* Header */}
       <div className='flex justify-between items-center'>
         <h2 className='text-sm font-medium text-gray-600 dark:text-gray-300'>
@@ -110,7 +110,7 @@ export default function CargoDetails() {
               if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
             }}
             disabled={currentIndex === 0}
-            className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition disabled:opacity-50'
+            className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-[#1F1F1F] dark:hover:bg-gray-600 transition disabled:opacity-50'
             aria-label='Previous'
           >
             <ChevronLeft className='text-gray-500 dark:text-gray-300' />
@@ -121,7 +121,7 @@ export default function CargoDetails() {
                 setCurrentIndex(currentIndex + 1);
             }}
             disabled={currentIndex === filteredCargos.length - 1}
-            className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition disabled:opacity-50'
+            className='p-2 w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-[#1F1F1F] dark:hover:bg-gray-600 transition disabled:opacity-50'
             aria-label='Next'
           >
             <ChevronRight className='text-gray-500 dark:text-gray-300' />

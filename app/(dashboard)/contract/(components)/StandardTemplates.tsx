@@ -4,7 +4,7 @@ const templates = [
   {
     title: "Letter of Intent (LOI)",
     description: "Outline preliminary agreements before formal contracts",
-    pdfUrl: "/tester.pdf", // Example PDF URL
+    pdfUrl: "/test.pdf", // Example PDF URL
   },
   {
     title: "Corporate Purchase Agreement (CPA)",
@@ -15,7 +15,7 @@ const templates = [
 
 const StandardTemplates = () => {
   return (
-    <div className='p-3 border rounded-[16px] bg-white dark:bg-gray-800 dark:border-gray-700'>
+    <div className='p-3 border rounded-[16px] bg-white dark:bg-[#1f1f1f] dark:border-gray-700'>
       <div className='flex gap-2 items-center mb-6'>
         <h2 className='text-lg font-semibold text-gray-900 dark:text-white'>
           Standard Templates

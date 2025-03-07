@@ -27,6 +27,8 @@ import { base64ToFile, fileToBase64 } from "@/lib/utils";
 import { useGetCountriesQuery, useSubmitKycMutation } from "@/redux/appData";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 
 export default function Kyc() {
   const [globalError, setGlobalError] = useState<string>("");
@@ -46,6 +48,8 @@ export default function Kyc() {
   } = useGetCountriesQuery(undefined);
   // console.log(data && data);
   const router = useRouter();
+
+  const user = useSelector((state: RootState) => state.user);
 
   const form = useForm<z.infer<typeof kycSchema>>({
     resolver: zodResolver(kycSchema),
@@ -210,6 +214,7 @@ export default function Kyc() {
           const credentials = {
             ...savedData,
             face_capture: faceCapture || faceFile,
+            user: user.id,
             ...(savedData.document_type === "PASSPORT"
               ? { front_document: uploadedFile || documentFile }
               : {

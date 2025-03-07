@@ -72,7 +72,7 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar>
-      <SidebarContent>
+      <SidebarContent className='bg-[#fafafa] dark:bg-[#161616]'>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -137,7 +137,7 @@ export function DashboardSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className='bg-[#fafafa] dark:bg-[#161616]'>
         <div className='space-y-4'>
           <div
             onClick={() => setOpen(!open)}

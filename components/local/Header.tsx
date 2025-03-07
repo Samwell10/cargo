@@ -75,7 +75,7 @@ export default function Header({
   };
 
   return (
-    <div className='flex items-center justify-between p-3 w-full bg-secondary   sticky top-0 dark:bg-black z-50'>
+    <div className='flex items-center justify-between p-3 w-full bg-secondary   sticky top-0 dark:bg-[#161616] z-50'>
       {/* Search Bar */}
       <h1 className='hidden md:block text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
         cargopaid
@@ -168,13 +168,13 @@ function UserProfileComponent() {
     <DropdownMenu>
       <DropdownMenuTrigger>
         <div className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <div className='w-[25px] h-[25px]'>
+          <div className='w-[25px] h-[25px] border rounded-full border-gray-200'>
             {user && user?.profile_image ? (
               <Image
                 src={`${user.profile_image}`}
-                width={25}
-                height={25}
-                className='rounded-full'
+                width={23}
+                height={23}
+                className='rounded-full '
                 alt=''
               />
             ) : (
@@ -403,7 +403,7 @@ export function SkipperAi({
 
   return (
     <Sheet open={open} onOpenChange={() => {}} modal={false}>
-      <SheetContent className='p-0 rounded-t-[16px] border shadow-md' pushPage>
+      <SheetContent className='p-0 rounded-t-[16px] border shadow-md dark:bg-[#1b1b1b]' pushPage>
         <SheetHeader className='py-1'>
           <div className='flex items-center justify-between w-full px-2'>
             <span className='cursor-pointer opacity-70'>

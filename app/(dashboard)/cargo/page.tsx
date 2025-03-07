@@ -33,7 +33,7 @@ function Cargo() {
   console.log("filteredCargos", filteredCargos);
 
   return (
-    <div className='min-h-screen col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-gray-800 text-black dark:text-white rounded-[16px] p-2'>
+    <div className='min-h-screen col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-[#1b1b1b] text-black dark:text-white rounded-[16px] p-2'>
       {isLoading ? (
         <Loader2 className='animate-spin' />
       ) : (

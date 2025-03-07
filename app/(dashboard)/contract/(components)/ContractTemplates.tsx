@@ -19,7 +19,7 @@ const ContractTemplates = ({ templates }: ContractTemplatesProps) => {
         <Dialog key={index}>
           <DialogTrigger asChild>
             <div
-              className='border rounded-lg p-4 flex items-start gap-2 hover:shadow-lg transition bg-white dark:bg-gray-800 dark:border-gray-700 cursor-pointer'
+              className='border rounded-lg p-4 flex items-start gap-2 hover:shadow-lg transition bg-white dark:bg-[#242424] dark:border-gray-700 cursor-pointer'
               onClick={() => setSelectedPdf(template.pdfUrl)}
             >
               <div className='p-3 bg-gray-100 rounded-full dark:bg-gray-700'>
