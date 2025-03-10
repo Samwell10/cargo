@@ -285,14 +285,17 @@ export const api = createApi({
     }),
 
     createContract: builder.mutation({
-      query: (credentials) => ({
+      query: (credentials = {}) => ({
         url: "/contract/",
 
         method: "POST",
 
-        body: credentials,
+        body: {},
 
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
       }),
 
       onQueryStarted: async (arg, { queryFulfilled }) => {

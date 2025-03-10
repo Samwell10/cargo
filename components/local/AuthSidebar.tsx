@@ -114,7 +114,7 @@ export default function AuthSidebar() {
         </div>
 
         {/* Step 3 */}
-        <div className='flex items-start space-x-4'>
+        {/* <div className='flex items-start space-x-4'>
           <div className='flex flex-col items-center'>
             <div
               className={`w-12 h-12 flex items-center justify-center rounded-[12px] border bg-[#F1F1F1] dark:bg-gray-800 ${
@@ -147,7 +147,7 @@ export default function AuthSidebar() {
               Safe and secure payments
             </p>
           </div>
-        </div>
+        </div> */}
 
         {/* Step 4 */}
         <div className='flex items-start space-x-4'>

@@ -42,9 +42,8 @@ export default function Contract() {
   const handleCreateContract = async () => {
     try {
       const credentials = {
-        client: user.id,
-
-        status: "DRAFT",
+        user: user.id,
+        // status: "DRAFT",
       };
       const response = await createContract(credentials).unwrap();
       console.log(response);
@@ -65,17 +64,13 @@ export default function Contract() {
           <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
             Contract
           </h2>
-          {user.role === "CLIENT" && (
-            <Button
-              size='sm'
-              onClick={handleCreateContract}
-              disabled={isLoading}
-            >
-              <Plus className='mr-2' />
-              New Contract
-              {/* {isLoading ? "Creating..." : "New Contract"} */}
-            </Button>
-          )}
+          {/* {user.role === "CLIENT" && ( */}
+          <Button size='sm' onClick={handleCreateContract} disabled={isLoading}>
+            <Plus className='mr-2' />
+            New Contract
+            {/* {isLoading ? "Creating..." : "New Contract"} */}
+          </Button>
+          {/* )} */}
         </div>
 
         {/* <div className='border rounded-[16px] p-3 flex items-center justify-between'>

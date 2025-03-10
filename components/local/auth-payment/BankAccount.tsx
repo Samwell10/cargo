@@ -25,6 +25,7 @@ import {
 import { userPaymentSchema } from "@/lib/zodSchema";
 import { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
+import Link from "next/link";
 
 export default function BankAccount() {
   const [globalError, setGlobalError] = useState<string>("");
@@ -84,32 +85,32 @@ export default function BankAccount() {
   // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
 
   return (
-    <div className=" w-full">
-      <div className="">
+    <div className=' w-full'>
+      <div className=''>
         {globalError && <ErrorMessage error={globalError} />}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
             <FormField
               control={form.control}
-              name="bankName"
+              name='bankName'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold text-base">
+                  <FormLabel className='font-semibold text-base'>
                     Bank Name{" "}
                   </FormLabel>{" "}
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
-                    defaultValue=""
+                    defaultValue=''
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select bank" />
+                      <SelectValue placeholder='Select bank' />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="admin">Business</SelectItem>
-                        <SelectItem value="user">Agent</SelectItem>
+                        <SelectItem value='admin'>Business</SelectItem>
+                        <SelectItem value='user'>Agent</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -117,7 +118,7 @@ export default function BankAccount() {
                 </FormItem>
               )}
             />
-            <FormField
+            {/* <FormField
               control={form.control}
               name="bankBranch"
               render={({ field }) => (
@@ -143,21 +144,21 @@ export default function BankAccount() {
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            /> */}
             <FormField
               control={form.control}
-              name="accountNumber"
+              name='accountNumber'
               render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel className="font-semibold text-base">
+                <FormItem className='w-full'>
+                  <FormLabel className='font-semibold text-base'>
                     Account Number{" "}
                   </FormLabel>
                   <FormControl>
                     <Input
-                      className="  w-full "
-                      type="text"
-                      placeholder="0948736783"
-                      autoComplete="off"
+                      className='  w-full '
+                      type='text'
+                      placeholder='0948736783'
+                      autoComplete='off'
                       {...field}
                     />
                   </FormControl>
@@ -165,7 +166,7 @@ export default function BankAccount() {
                 </FormItem>
               )}
             />{" "}
-            <FormField
+            {/* <FormField
               control={form.control}
               name="accountNumber"
               render={({ field }) => (
@@ -185,22 +186,27 @@ export default function BankAccount() {
                   <FormMessage />
                 </FormItem>
               )}
-            />{" "}
-            <div className="w-full mt-5">
+            /> */}
+            <div className='w-full mt-5'>
               {isLoadingRegister ? (
                 <Button
                   disabled
-                  className="flex items-center justify-center gap-1 w-full"
-                  type="submit"
+                  className='flex items-center justify-center gap-1 w-full'
+                  type='submit'
                 >
                   {" "}
                   <span>Please wait</span>
-                  <Loader2 className="animate-spin" />
+                  <Loader2 className='animate-spin' />
                 </Button>
               ) : (
-                <Button className="w-full" type="submit">
-                  Continue
-                </Button>
+                <div className='flex w-full gap-5'>
+                  <Button variant={"outline"} className='w-1/2' type='submit'>
+                    <Link href='/'>Skip</Link>
+                  </Button>
+                  <Button className='w-1/2' type='submit'>
+                    Continue
+                  </Button>
+                </div>
               )}
             </div>
           </form>
