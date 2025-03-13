@@ -4,6 +4,7 @@ import { Files, Plus } from "lucide-react";
 import React from "react";
 import NewTicket from "./(components)/NewTicket";
 import TicketReport from "./(components)/TicketReport";
+// import Groupage from "./(components)/GroupageTest";
 
 export default function Payment() {
   const [open, setOpen] = React.useState(false);
@@ -60,5 +61,7 @@ export default function Payment() {
 
       <NewTicket open={open} setOpen={(open) => setOpen(open)} />
     </div>
+
+    // <Groupage />
   );
 }

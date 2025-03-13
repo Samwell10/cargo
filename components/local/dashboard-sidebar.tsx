@@ -54,7 +54,7 @@ export function DashboardSidebar() {
 
   const mainItems = [
     { title: "Dashboard", url: "/", icon: Home },
-    { title: "Cargo", url: "/cargo", icon: Truck },
+    // { title: "Cargo", url: "/cargo", icon: Truck },
     { title: "Contract", url: "/contract", icon: File },
     {
       title: "Communication",

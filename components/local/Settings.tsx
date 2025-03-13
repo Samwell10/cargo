@@ -24,6 +24,7 @@ import {
   Store,
   DollarSign,
   Plus,
+  Loader2,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -42,6 +43,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import {
+  useChangePasswordMutation,
+  useUpdateProfileMutation,
+} from "@/redux/appData";
+import { toast } from "sonner";
 
 export function SettingsDrawer({
   open,
@@ -164,20 +170,6 @@ export function SettingsDrawer({
   );
 }
 
-/** Placeholder Component */
-function SettingsPlaceholder({ title }: { title: string }) {
-  return (
-    <div>
-      <h2 className='text-xl font-semibold text-[#1f1f1f] dark:text-gray-200'>
-        {title}
-      </h2>
-      <p className='text-sm text-gray-600 dark:text-gray-400'>
-        Settings content goes here...
-      </p>
-    </div>
-  );
-}
-
 // Validation Schema
 const passwordSchema = z
   .object({
@@ -199,6 +191,9 @@ function ChangePassword() {
     confirm: false,
   });
 
+  const [changePassword, { isLoading, isSuccess, isError, error }] =
+    useChangePasswordMutation();
+
   const form = useForm({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
@@ -208,10 +203,36 @@ function ChangePassword() {
     },
   });
 
-  const onSubmit = (values: any) => {
-    console.log("Password Change Request:", values);
-    alert("Password changed successfully!");
+  const onSubmit = async (values: z.infer<typeof passwordSchema>) => {
+    try {
+      // console.log(values);
+      const credentials = {
+        old_password: values.currentPassword,
+        new_password: values.newPassword,
+      };
+
+      await changePassword(credentials);
+    } catch (error) {
+      const message =
+        (error as { data?: { message?: string } })?.data?.message ||
+        "An unexpected error occurred.";
+      toast.error(message);
+      console.error("An error occurred:", error);
+    }
   };
+
+  React.useEffect(() => {
+    if (isSuccess) {
+      toast.success(`Password change Successful`);
+    } else if (isError) {
+      if ("data" in error && typeof error.data === "object") {
+        const errorMessage = (error.data as { message?: string })?.message;
+        toast.error(errorMessage || " failed.");
+      } else {
+        toast.error("An unexpected error occurred.");
+      }
+    }
+  }, [isSuccess, isError, error]);
 
   return (
     <div className='w-[90%] mx-auto h-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white p-4 rounded-[16px]'>
@@ -339,43 +360,61 @@ function ChangePassword() {
             )}
           />
 
-          {/* Change Password Button */}
-          <Button type='submit' className='w-full'>
-            Change Password
-          </Button>
+          <div className='w-full mt-5'>
+            {isLoading ? (
+              <Button
+                disabled
+                className='flex items-center justify-center gap-1 w-full'
+                type='submit'
+              >
+                {" "}
+                <span>Please wait</span>
+                <Loader2 className='animate-spin' />
+              </Button>
+            ) : (
+              <Button className='w-full' type='submit'>
+                Change password
+              </Button>
+            )}
+          </div>
         </form>
       </Form>
     </div>
   );
 }
 
-const profileSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  name: z
-    .string({ required_error: "Business name is required" })
-    .min(1, "Business Name is required"),
-
-  address: z
-    .string({ required_error: "Address is required" })
-    .min(1, "Address is required"),
-  phoneNumber: z.string().optional(),
-  profileImage: z
-    .any()
-    .refine(
-      (file) => {
-        // Ensure file is valid
-        return file && typeof file === "object" && file.size !== undefined;
-      },
-      {
-        message: "Please upload a valid file",
-      }
-    )
-    .refine((file) => file && file.size <= 2 * 1024 * 1024, {
-      message: "File size must not exceed 2MB",
-    })
-    .optional(),
-});
+const profileSchema = z
+  .object({
+    firstName: z.string().min(1, "First name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    address: z.string().optional(), // Initially optional
+    name: z.string().optional(), // Initially optional
+    role: z.string().min(1, "role is required"),
+    phoneNumber: z.string().optional(),
+    // profileImage: z
+    //   .any()
+    //   .refine(
+    //     (file) => {
+    //       // Ensure file is valid
+    //       return file && typeof file === "object" && file.size !== undefined;
+    //     },
+    //     {
+    //       message: "Please upload a valid file",
+    //     }
+    //   )
+    //   .refine((file) => file && file.size <= 2 * 1024 * 1024, {
+    //     message: "File size must not exceed 2MB",
+    //   })
+    //   .optional(),
+  })
+  .refine((data) => data.role === "AGENT" || !!data.address?.trim(), {
+    message: "Address is required for clients",
+    path: ["address"], // Attach error to "address" field
+  })
+  .refine((data) => data.role === "AGENT" || !!data.name?.trim(), {
+    message: "Business name is required for clients",
+    path: ["name"], // Attach error to "name" field
+  });
 
 function ProfileSettings() {
   const [preview, setPreview] = React.useState<string | null>(null);
@@ -392,8 +431,12 @@ function ProfileSettings() {
       profileImage: user.profile_image || null,
       address: user.business.address || "",
       name: user.business.name || "",
+      role: user.role, // Add role here
     },
   });
+
+  const [updateProfile, { isSuccess, isLoading, isError, error }] =
+    useUpdateProfileMutation();
 
   React.useEffect(() => {
     form.reset({
@@ -403,13 +446,57 @@ function ProfileSettings() {
       profileImage: user.profile_image || null,
       address: user.business.address || "",
       name: user.business.name || "",
+      role: user.role,
     });
   }, [user, form]);
 
-  const onSubmit = (values: any) => {
-    console.log("Saved Data:", values);
-    alert("Changes saved successfully!");
+  const onSubmit = async (values: z.infer<typeof profileSchema>) => {
+    try {
+      // const formData = new FormData();
+      // formData.append("first_name", values.firstName);
+      // formData.append("last_name", values.lastName);
+      // formData.append("phone_number", values.phoneNumber || "");
+      // formData.append("role", user.role);
+
+      // if (user.role === "CLIENT") {
+      //   formData.append("business[name]", values.name || "");
+      //   formData.append("business[address]", values.address || "");
+      // }
+      // if (uploadedFile) {
+      //   formData.append("profileImage", uploadedFile); // Send file
+      // }
+
+      const credentials = {
+        first_name: values.firstName,
+        last_name: values.lastName,
+        phone_number: values.phoneNumber,
+        ...(values.role === "CLIENT" && {
+          business: { name: values.name, address: values.address },
+        }),
+      };
+
+      await updateProfile(credentials);
+    } catch (error) {
+      const message =
+        (error as { data?: { message?: string } })?.data?.message ||
+        "An unexpected error occurred.";
+      toast.error(message);
+      console.error("An error occurred:", error);
+    }
   };
+
+  React.useEffect(() => {
+    if (isSuccess) {
+      toast.success(`Profile update Successful`);
+    } else if (isError) {
+      if ("data" in error && typeof error.data === "object") {
+        const errorMessage = (error.data as { message?: string })?.message;
+        toast.error(errorMessage || " failed.");
+      } else {
+        toast.error("An unexpected error occurred.");
+      }
+    }
+  }, [isSuccess, isError, error]);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -434,36 +521,38 @@ function ProfileSettings() {
         Profile Settings
       </h2>*/}
 
-      {/* Profile Picture Upload */}
-      <div className='flex items-center space-x-4'>
-        {preview ? (
-          <img
-            src={preview}
-            alt='Profile Preview'
-            className='w-16 h-16 rounded-full object-cover'
-          />
-        ) : (
-          <div className='w-16 h-16 bg-pink-300 text-white flex items-center justify-center rounded-full'>
-            IC
-          </div>
-        )}
-
-        <Button asChild variant='outline' className='flex items-center gap-2'>
-          <label className='cursor-pointer'>
-            <Upload className='h-4 w-4' />
-            Upload photo
-            <input
-              type='file'
-              className='hidden'
-              accept='image/*'
-              onChange={handleImageUpload}
-            />
-          </label>
-        </Button>
-      </div>
-
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4 mt-6'>
+          <div className='flex items-center space-x-4'>
+            {preview ? (
+              <img
+                src={preview}
+                alt='Profile Preview'
+                className='w-16 h-16 rounded-full object-cover'
+              />
+            ) : (
+              <div className='w-16 h-16 bg-pink-300 text-white flex items-center justify-center rounded-full'>
+                IC
+              </div>
+            )}
+
+            <Button
+              asChild
+              variant='outline'
+              className='flex items-center gap-2'
+            >
+              <label className='cursor-pointer'>
+                <Upload className='h-4 w-4' />
+                Upload photo
+                <input
+                  type='file'
+                  className='hidden'
+                  accept='image/*'
+                  onChange={handleImageUpload}
+                />
+              </label>
+            </Button>
+          </div>
           {/* First Name & Last Name */}
           <div className='grid grid-cols-2 gap-4'>
             <FormField
@@ -575,10 +664,23 @@ function ProfileSettings() {
             </div>
           )}
 
-          {/* Save Changes Button */}
-          <Button type='submit' className='w-full'>
-            Save Changes
-          </Button>
+          <div className='w-full mt-5'>
+            {isLoading ? (
+              <Button
+                disabled
+                className='flex items-center justify-center gap-1 w-full'
+                type='submit'
+              >
+                {" "}
+                <span>Please wait</span>
+                <Loader2 className='animate-spin' />
+              </Button>
+            ) : (
+              <Button className='w-full' type='submit'>
+                update profile
+              </Button>
+            )}
+          </div>
         </form>
       </Form>
     </div>

@@ -42,7 +42,7 @@ export default function Contract() {
   const handleCreateContract = async () => {
     try {
       const credentials = {
-        user: user.id,
+        // user: user.id,
         // status: "DRAFT",
       };
       const response = await createContract(credentials).unwrap();

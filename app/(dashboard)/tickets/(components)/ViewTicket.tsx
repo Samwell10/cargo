@@ -477,8 +477,8 @@ export default function ViewTicket({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         className={`${
-          screen ? "w-2/3" : "w-1/3"
-        } rounded-[16px] overflow-hidden h-[87vh] flex flex-col`}
+          screen ? "md:w-2/3 w-full" : "lg:w-1/3 md:w-1/2 w-3/4"
+        } rounded-[16px] overflow-hidden h-full flex flex-col`}
       >
         {/* Header */}
         <div className='sticky top-0 flex items-center justify-between  p-3 border-b border-gray-700'>
@@ -562,10 +562,10 @@ export default function ViewTicket({
         <div className='flex-1 overflow-y-auto p-3 w-full'>
           <div
             className={`flex ${
-              screen ? "flex-row space-x-3" : "flex-col space-y-3"
+              screen ? "md:flex-row flex-col space-x-3" : "flex-col space-y-3"
             } items-start`}
           >
-            <div className={`space-y-3  ${screen ? "w-1/2" : "w-full"}`}>
+            <div className={`space-y-3  ${screen ? "md:w-1/2 w-full" : "w-full"}`}>
               <TicketSummary ticket={currentTicket} />
               <TicketTimestamps
                 lastUpdate={currentTicket.lastUpdate}
@@ -580,7 +580,7 @@ export default function ViewTicket({
               />
               <TicketDescription description={currentTicket.description} />
             </div>
-            <div className={`space-y-3 ${screen ? "w-1/2" : "w-full"}`}>
+            <div className={`space-y-3 ${screen ? "md:w-1/2 w-full" : "w-full"}`}>
               <TicketActivity ticket={currentTicket} />
               <TicketUpcomingTasks ticket={currentTicket} />
             </div>

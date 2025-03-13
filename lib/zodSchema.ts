@@ -195,14 +195,26 @@ export const ticketSchema = z
         description: z.string().min(1, "Description is required"),
 
         // Groupage-specific fields (initially optional)
-        size: z.string().optional(),
-        price: z.coerce.number().optional(),
+        // size: z.string().optional(),
+        // price: z.coerce.number().optional(),
         port_of_loading: z.string().optional(),
         port_of_destination: z.string().optional(),
         date_of_loading: z.date().optional(),
         date_of_arrival: z.date().optional(),
         // agents: z.array(z.string()).optional(),
-        agents: z.string().optional(),
+        // agents: z.string().optional(),
+        freight_type: z.enum(["AIR", "SEA", "ROAD"], {
+            required_error: "freight type is required",
+        }),
+        carrier: z.string().optional(),
+        width: z.string().optional(),
+        breadth: z.string().optional(),
+        height: z.string().optional(),
+        weight: z.string().optional(),
+
+
+
+
 
         // Document validation
         documents: z
@@ -219,20 +231,20 @@ export const ticketSchema = z
 
     })
     // Enforce required fields when `ticket_type === "GROUPAGE"`
+    // .refine(
+    //     (data) => data.ticket_type !== "GROUPAGE" || !!data.size?.trim(),
+    //     { message: "Size is required for GROUPAGE tickets", path: ["size"] }
+    // )
+    // .refine(
+    //     (data) => data.ticket_type !== "GROUPAGE" || data.price !== undefined,
+    //     { message: "Price is required for GROUPAGE tickets", path: ["price"] }
+    // )
     .refine(
-        (data) => data.ticket_type !== "GROUPAGE" || !!data.size?.trim(),
-        { message: "Size is required for GROUPAGE tickets", path: ["size"] }
-    )
-    .refine(
-        (data) => data.ticket_type !== "GROUPAGE" || data.price !== undefined,
-        { message: "Price is required for GROUPAGE tickets", path: ["price"] }
-    )
-    .refine(
-        (data) => data.ticket_type !== "GROUPAGE" || !!data.port_of_loading?.trim(),
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.port_of_loading,
         { message: "Port of loading is required for GROUPAGE tickets", path: ["port_of_loading"] }
     )
     .refine(
-        (data) => data.ticket_type !== "GROUPAGE" || !!data.port_of_destination?.trim(),
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.port_of_destination,
         { message: "Port of destination is required for GROUPAGE tickets", path: ["port_of_destination"] }
     )
     .refine(
@@ -244,9 +256,47 @@ export const ticketSchema = z
         { message: "Date of arrival is required for GROUPAGE tickets", path: ["date_of_arrival"] }
     )
     .refine(
-        (data) => data.ticket_type !== "GROUPAGE" || !!data.agents,
-        { message: "Agent selection is required for GROUPAGE tickets", path: ["agents"] }
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.carrier,
+        { message: "Carrier is required for GROUPAGE tickets", path: ["carrier"] }
+    )
+    .refine(
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.weight,
+        { message: "weight is required for GROUPAGE tickets", path: ["weight"] }
+    )
+    .refine(
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.width,
+        { message: "width is required for GROUPAGE tickets", path: ["width"] }
+    )
+    .refine(
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.breadth,
+        { message: "breadth is required for GROUPAGE tickets", path: ["breadth"] }
+    )
+    .refine(
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.height,
+        { message: "height is required for GROUPAGE tickets", path: ["height"] }
+    )
+    .refine(
+        (data) =>
+            data.ticket_type !== "GROUPAGE" ||
+            (data.width && data.breadth && data.height && (Number(data.width) * Number(data.breadth) * Number(data.height)) <= 32000),
+        { message: "Total volume must be 32,000 or less for GROUPAGE tickets", path: ["width"] }
+    )
+    .refine(
+        (data) => data.ticket_type !== "GROUPAGE" || !!data.freight_type,
+        { message: "freight_type is required for GROUPAGE tickets", path: ["freight_type"] }
+    )
+    .refine(
+        (data) => data.port_of_destination !== data.port_of_loading,
+        {
+            message: "Port of Destination cannot be the same as Port of Loading",
+            path: ["port_of_destination"], // You can also target `port_of_loading` if needed
+        }
     );
+
+// .refine(
+//     (data) => data.ticket_type !== "GROUPAGE" || !!data.agents,
+//     { message: "Agent selection is required for GROUPAGE tickets", path: ["agents"] }
+// );
 
 
 export const cargoSchema = z.object({

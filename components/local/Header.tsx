@@ -53,7 +53,11 @@ import {
 } from "@/components/ui/sheet";
 import ChatAI from "./ChatAI";
 import { Separator } from "../ui/separator";
-import { useLogoutMutation } from "@/redux/appData";
+import {
+  useGetSkipperMessagesQuery,
+  useGetSkipperRoomsQuery,
+  useLogoutMutation,
+} from "@/redux/appData";
 import { getCookie } from "@/lib/session";
 
 export default function Header({
@@ -300,15 +304,8 @@ import { RootState } from "@/redux/store";
 import Image from "next/image";
 import { base_url } from "@/lib/constants";
 import { SettingsDrawer } from "./Settings";
-
-interface Message {
-  id?: string;
-  sender: string;
-  message: string;
-  timestamp?: string;
-  fileUrl?: string;
-  fileType?: string;
-}
+import { format } from "date-fns";
+import { Message } from "@/app/(dashboard)/communication/(components)/MessagesPage";
 
 export function SkipperAi({
   open,
@@ -324,6 +321,15 @@ export function SkipperAi({
   const [isChatStarted, setIsChatStarted] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const username = useSelector((state: RootState) => state.user.username);
+
+  const {
+    data: skipperRooms,
+    isLoading,
+    refetch: refetchRooms,
+  } = useGetSkipperRoomsQuery(undefined);
+
+  const skipperChatsData = skipperRooms?.data || [];
+  console.log("ffff", skipperChatsData);
 
   const generateRoomName = () => {
     return `${username.replace(/[-\s]+/g, "").toLowerCase()}_${Date.now()}`;
@@ -352,6 +358,7 @@ export function SkipperAi({
 
     setInput("");
     setIsChatStarted(true);
+    refetchRooms();
   };
 
   // Cleanup WebSocket when component unmounts
@@ -368,14 +375,16 @@ export function SkipperAi({
       return;
     }
 
-    if (open) {
-      const newRoom = roomName || generateRoomName();
-      console.log("fff", newRoom);
+    if (open && !roomName) {
+      const newRoom = generateRoomName();
+      console.log("🆕 Creating new room:", newRoom);
       setRoomName(newRoom);
-      // setRoomName("simonehatfield5502_1740043765611");
       connectWebSocket(newRoom);
+    } else {
+      if (roomName && open) connectWebSocket(roomName);
+      console.log("🔄 Reusing existing room:", roomName);
     }
-  }, [open]);
+  }, [open, roomName]);
 
   const connectWebSocket = (room: string) => {
     const token = getCookie("access_token");
@@ -401,17 +410,79 @@ export function SkipperAi({
     setSocket(ws);
   };
 
+  const { data: skipperMessages, refetch } = useGetSkipperMessagesQuery(
+    roomName,
+    {
+      skip: !roomName,
+    }
+  );
+
+  console.log("skipper messages", skipperMessages);
+
+  const handleChatSelection = (room: string) => {
+    console.log("Load chat:", room);
+    setRoomName(room);
+    refetch();
+    // Load messages for selected chat...
+  };
+
+  useEffect(() => {
+    if (skipperMessages?.data.length > 0) {
+      setMessages(
+        skipperMessages?.data.map((msg: any) => ({
+          id: msg.id,
+          sender:
+            msg.sender.first_name && msg.sender.last_name
+              ? `${msg.sender.first_name} ${msg.sender.last_name}`
+              : msg.sender.username, // Fallback to username if name is missing
+          message: msg.content,
+          timestamp: msg.timestamp,
+          profile_image: msg.sender.profile_image || "/default-profile.png", // Fallback image
+          isAI: msg.sender.username === "skipper-ai", // Flag AI messages
+        }))
+      );
+      setIsChatStarted(true);
+    }
+  }, [skipperMessages]);
+
+  useEffect(() => {
+    if (!roomName) return; // Avoid fetching if no room is selected
+
+    console.log("Fetching messages for room:", roomName);
+    refetch(); // Ensure messages are always fresh when the room changes
+  }, [roomName, refetch]);
+
+  const createNewRoom = () => {
+    const newRoom = generateRoomName(); // Generate a unique room name
+    setRoomName(newRoom);
+    connectWebSocket(newRoom); // Establish WebSocket connection for the new room
+    setMessages([]); // Clear chat history for the new room
+    setIsChatStarted(false);
+
+    console.log("🆕 New room created:", newRoom);
+  };
+
   return (
     <Sheet open={open} onOpenChange={() => {}} modal={false}>
-      <SheetContent className='p-0 rounded-t-[16px] border shadow-md dark:bg-[#1b1b1b]' pushPage>
+      <SheetContent
+        className='p-0 rounded-t-[16px] border shadow-md dark:bg-[#1b1b1b]'
+        pushPage
+      >
         <SheetHeader className='py-1'>
           <div className='flex items-center justify-between w-full px-2'>
-            <span className='cursor-pointer opacity-70'>
+            {/* <span className='cursor-pointer opacity-70'>
               <Clock className='h-5 w-5' />
-            </span>
+            </span> */}
+            <ChatHistoryDropdown
+              chatHistory={skipperChatsData}
+              onSelectChat={handleChatSelection}
+            />
             <SheetTitle className='text-base'>Skipper</SheetTitle>
             <span className='flex items-center gap-3'>
-              <Edit className='h-5 w-5 cursor-pointer opacity-70' />
+              <Edit
+                onClick={createNewRoom}
+                className='h-5 w-5 cursor-pointer opacity-70'
+              />
               <X
                 className='h-5 w-5 cursor-pointer opacity-70'
                 onClick={() => setOpen(false)}
@@ -433,5 +504,72 @@ export function SkipperAi({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function ChatHistoryDropdown({
+  chatHistory,
+  onSelectChat,
+}: {
+  chatHistory: any;
+  onSelectChat: any;
+}) {
+  // Sort chat history, handling cases where first_message is null
+  // const sortedChats = [...chatHistory].sort((a, b) => {
+  //   const timeA = a.first_message?.timestamp
+  //     ? new Date(a.first_message.timestamp).getTime()
+  //     : 0;
+  //   const timeB = b.first_message?.timestamp
+  //     ? new Date(b.first_message.timestamp).getTime()
+  //     : 0;
+  //   return timeB - timeA;
+  // });
+
+  const sortedChats = [...chatHistory]
+    .filter((chat) => chat.first_message) // Remove chats without messages
+    .sort(
+      (a, b) =>
+        new Date(b.first_message.timestamp).getTime() -
+        new Date(a.first_message.timestamp).getTime()
+    );
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <span className='cursor-pointer opacity-70'>
+          <Clock className='h-5 w-5' />
+        </span>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent className='ml-[180px] w-[200px] dark:bg-[#1b1b1b] bg-white shadow-md rounded-lg '>
+        <DropdownMenuLabel className='text-base font-semibold px-2 py-1'>
+          Chat History
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className='max-h-[200px] overflow-y-auto'>
+          {sortedChats.length > 0 ? (
+            sortedChats.map((chat) => {
+              const chatName = chat.first_message?.message || "No message";
+              const timestamp = chat.first_message?.timestamp
+                ? format(new Date(chat.first_message.timestamp), "MMM d, HH:mm")
+                : "Unknown time";
+
+              return (
+                <DropdownMenuItem
+                  key={chat.id}
+                  className='cursor-pointer px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex justify-between'
+                  onClick={() => onSelectChat(chat.name)}
+                >
+                  <span>{chatName}</span>
+                  {/* <span className='text-xs text-gray-500'>{timestamp}</span> */}
+                </DropdownMenuItem>
+              );
+            })
+          ) : (
+            <p className='text-sm px-3 py-2 text-gray-500'>No chat history</p>
+          )}
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -20,6 +20,9 @@ import {
   useLazyGetUserByEmailQuery,
   useUserDetailsByEmailMutation,
 } from "@/redux/appData";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email format"),
@@ -49,6 +52,27 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
     } = form;
 
     // Handle email lookup
+    // const handleEmailLookup = async () => {
+    //   setUserDetails(null);
+    //   setNotFound(false);
+    //   const email = form.getValues("email");
+    //   if (!email) return;
+
+    //   const credentials = {
+    //     email: email,
+    //   };
+    //   const response = await userDetailsByEmail(credentials)
+    //     .unwrap()
+    //     .catch(() => null);
+    //   if (response) {
+    //     console.log(response);
+    //     setUserDetails(response?.data);
+    //   } else {
+    //     setNotFound(true);
+    //   }
+    // };
+    const user = useSelector((state: RootState) => state.user);
+
     const handleEmailLookup = async () => {
       setUserDetails(null);
       setNotFound(false);
@@ -63,7 +87,33 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
         .catch(() => null);
       if (response) {
         console.log(response);
-        setUserDetails(response?.data);
+        //  setUserDetails(response?.data);
+
+        // Determine role-based logic here
+        if (user.role === "CLIENT") {
+          // Check if fetched user is an agent
+          if (response.data.role === "AGENT") {
+            // Valid scenario for client
+            console.log("User is an agent, setting as freight_agent");
+            setUserDetails({ ...response.data, type: "freight_agent" }); // Modify as needed
+          } else {
+            toast.error("Error: cannot Add a client");
+            console.error("Error: Must be an agent");
+            setNotFound(true); // Display appropriate message
+          }
+        } else if (user.role === "AGENT") {
+          // Check if fetched user is a client
+          if (response.data.role === "CLIENT") {
+            // Valid scenario for agent
+            console.log("User is a client, setting as client");
+            setUserDetails({ ...response.data, type: "client" }); // Modify as needed
+          } else {
+            toast.error("Error: cannot Add an agent");
+
+            console.error("Error: Must be a client");
+            setNotFound(true); // Display appropriate message
+          }
+        }
       } else {
         setNotFound(true);
       }
@@ -76,8 +126,19 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
 
         await handleSubmit(
           () => {
-            isValid = !!userDetails;
-            values = { freight_agent: userDetails?.id } || null;
+            if (userDetails) {
+              isValid = true;
+              if (user.role === "CLIENT" && userDetails.role === "AGENT") {
+                values = { freight_agent: userDetails.id };
+              } else if (
+                user.role === "AGENT" &&
+                userDetails.role === "CLIENT"
+              ) {
+                values = { client: userDetails.id };
+              } else {
+                isValid = false; // Prevent invalid role assignments
+              }
+            }
           },
           () => {
             isValid = false;
@@ -138,7 +199,7 @@ const Parties = React.forwardRef<ChildFormRef, PartiesProps>(
           <div className='flex items-center space-x-4 p-4 bg-gray-100 shadow-md rounded-lg'>
             {/* Profile Image */}
             <img
-              src={userDetails.profile_image} 
+              src={userDetails.profile_image}
               alt='Profile'
               className='w-14 h-14 rounded-full border border-gray-300'
             />

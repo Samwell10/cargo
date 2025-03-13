@@ -15,7 +15,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MilestoneCell from "../MilestoneCell";
 import {
   useDeleteContractMutation,
@@ -32,6 +32,7 @@ import {
 import { RootState } from "@/redux/store";
 
 import { useSelector } from "react-redux";
+import { toast } from "sonner";
 
 export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
@@ -147,8 +148,14 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       // Mutation hooks for upload and delete
       const [uploadSignedDoc, { isLoading: isUploading, error: uploadError }] =
         useUploadSignedDocMutation();
-      const [deleteContract, { isLoading: isDeleting, error: deleteError }] =
-        useDeleteContractMutation();
+      const [
+        deleteContract,
+        {
+          isLoading: isDeleting,
+          error: deleteError,
+          isSuccess: isSuccessDelete,
+        },
+      ] = useDeleteContractMutation();
 
       const handleDownload = () => {
         const strippedUrl = contract.document.replace(
@@ -178,13 +185,20 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
 
       const handleDelete = async () => {
         try {
-          const response = await deleteContract({ uid: contract.uid }).unwrap();
-          console.log("Delete response:", response);
-          setOpenDelete(false); // Close the delete modal on success.
+          await deleteContract({ uid: contract.uid }).unwrap();
+          // console.log("Delete response:", response);
+          // setOpenDelete(false); // Close the delete modal on success.
         } catch (error) {
           console.error("Delete failed:", error);
         }
       };
+
+      useEffect(() => {
+        if (isSuccessDelete) {
+          setOpenDelete(false);
+          toast.success("contract deleted successfully");
+        }
+      }, [isSuccessDelete]);
 
       return (
         <>
@@ -210,20 +224,18 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
                   Message Client
                 </Link>
               </DropdownMenuItem>
-              {user &&
-                user.role === "CLIENT" &&
-                contract.status === "DRAFT" && (
-                  <>
-                    <DropdownMenuItem>
-                      <Link href={`contract/contract-creation/${contract.uid}`}>
-                        Edit Contract
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setOpenDelete(true)}>
-                      Delete Contract
-                    </DropdownMenuItem>
-                  </>
-                )}
+              {user && contract.status === "DRAFT" && (
+                <>
+                  <DropdownMenuItem>
+                    <Link href={`contract/contract-creation/${contract.uid}`}>
+                      Edit Contract
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setOpenDelete(true)}>
+                    Delete Contract
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 

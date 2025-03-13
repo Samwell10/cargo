@@ -1,6 +1,5 @@
 "use client";
 import ErrorMessage from "@/components/local/errorMessage";
-import LoaderDialog from "@/components/local/LoaderDialog";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { DialogTitle } from "@/components/ui/dialog";
@@ -38,7 +37,11 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ITicket } from "@/lib/types";
 import { ticketSchema } from "@/lib/zodSchema";
-import { useCreateTicketMutation } from "@/redux/appData";
+import {
+  useCreateTicketMutation,
+  useGetTicketCarriersQuery,
+  useGetTicketLocationsQuery,
+} from "@/redux/appData";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import {
@@ -49,6 +52,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  TriangleAlert,
   Upload,
   X,
 } from "lucide-react";
@@ -58,6 +62,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { formatArrivalDate } from "../../cargo/[id]/(components)/UpdateCargo";
+import Groupage from "./Groupage";
 
 export default function NewTicket({
   open,
@@ -90,13 +95,19 @@ export default function NewTicket({
           priority_level: ticket.priority_level,
           ticket_type: ticket.ticket_type,
           description: ticket.description,
-          size: ticket.size,
-          price: ticket.price,
+          // size: ticket.size,
+          // price: ticket.price,
           port_of_loading: ticket.port_of_loading,
           port_of_destination: ticket.port_of_destination,
           date_of_loading: ticket.date_of_loading,
           date_of_arrival: ticket.date_of_arrival,
-          agents: ticket.agents,
+          // agents: ticket.agents,
+          carrier: ticket.carrier,
+          height: ticket.height,
+          breadth: ticket.breadth,
+          freight_type: ticket.freight_type,
+          width: ticket.width,
+          weight: ticket.weight,
           documents: ticket.documents || undefined,
         }
       : {
@@ -104,13 +115,19 @@ export default function NewTicket({
           priority_level: undefined,
           ticket_type: undefined,
           description: "",
-          size: "",
-          price: 0,
+          // size: "",
+          // price: 0,
           port_of_loading: "",
           port_of_destination: "",
           date_of_loading: new Date(),
           date_of_arrival: new Date(),
-          agents: "",
+          width: "",
+          weight: "",
+          height: "",
+          breadth: "",
+          carrier: "",
+          freight_type: undefined,
+          // agents: "",
           documents: undefined,
         },
   });
@@ -121,6 +138,20 @@ export default function NewTicket({
       setUploadedFile(file);
     }
   };
+
+  const {
+    data: carriers,
+    isLoading: isLoadingCarriers,
+    isError: isErrorCarriers,
+  } = useGetTicketCarriersQuery(undefined);
+
+  const {
+    data: locations,
+    isLoading: isLoadingLocation,
+    isError: isErrorLocation,
+  } = useGetTicketLocationsQuery(undefined);
+
+  // console.log(locations && locations);
 
   const onSubmit = async (values: z.infer<typeof ticketSchema>) => {
     setGlobalError("");
@@ -133,8 +164,13 @@ export default function NewTicket({
         documents: uploadedFile,
         ...(values.ticket_type === "GROUPAGE" && {
           groupage: {
-            size: values.size,
-            price: values.price,
+            carrier: values.carrier,
+            height: values.height,
+            width: values.width,
+            weight: values.weight,
+            breadth: values.breadth,
+            freight_type: values.freight_type,
+            // price: values.price,
             port_of_loading: values.port_of_loading,
             port_of_destination: values.port_of_destination,
             date_of_loading: values.date_of_loading
@@ -143,7 +179,7 @@ export default function NewTicket({
             date_of_arrival: values.date_of_arrival
               ? formatArrivalDate(values.date_of_arrival)
               : null,
-            agents: [values.agents],
+            // agents: [values.agents],
           },
         }),
       };
@@ -161,6 +197,7 @@ export default function NewTicket({
       setOpen(false);
       toast.success(`Create Successful`);
     } else if (isErrorCreate) {
+      console.log(errorCreate)
       if ("data" in errorCreate && typeof errorCreate.data === "object") {
         const errorMessage = (errorCreate.data as { message?: string })
           ?.message;
@@ -234,6 +271,25 @@ export default function NewTicket({
                   </FormItem>
                 )}
               />
+              <Groupage
+                containerUid='CTR-738501'
+                maxVolume={32000}
+                agentsData={[
+                  {
+                    id: 2,
+                    height: 2,
+                    width: 22,
+                    breadth: 2,
+                    volume: 88,
+                    price: 2500,
+                  },
+                ]}
+                onNext={() => console.log("Next clicked")}
+                onBack={() => console.log("Back clicked")}
+              />
+
+             
+
               <div className='grid grid-cols-2 gap-4'>
                 <FormField
                   control={form.control}
@@ -300,7 +356,7 @@ export default function NewTicket({
               {ticket_type === "GROUPAGE" && (
                 <>
                   <div className='grid grid-cols-2 gap-4'>
-                    <FormField
+                    {/* <FormField
                       control={form.control}
                       name='size'
                       render={({ field }) => (
@@ -312,9 +368,27 @@ export default function NewTicket({
                           <FormMessage />
                         </FormItem>
                       )}
-                    />
+                    /> */}
 
                     <FormField
+                      control={form.control}
+                      name='width'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Width</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='11ft'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* <FormField
                       control={form.control}
                       name='price'
                       render={({ field }) => (
@@ -330,6 +404,130 @@ export default function NewTicket({
                           <FormMessage />
                         </FormItem>
                       )}
+                    /> */}
+                    <FormField
+                      control={form.control}
+                      name='height'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Height</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='11ft'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className='grid grid-cols-2 gap-4'>
+                    {/* <FormField
+                      control={form.control}
+                      name='size'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Size</FormLabel>
+                          <FormControl>
+                            <Input type='text' placeholder='11ft' {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    /> */}
+
+                    <FormField
+                      control={form.control}
+                      name='breadth'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Breadth</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='11ft'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* <FormField
+                      control={form.control}
+                      name='price'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Price</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='$350'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    /> */}
+                    <FormField
+                      control={form.control}
+                      name='carrier'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className='font-semibold text-base'>
+                            Carrier
+                          </FormLabel>{" "}
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            defaultValue=''
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select Carrier' />
+                            </SelectTrigger>
+                            <SelectContent className=''>
+                              <SelectGroup>
+                                {isLoadingCarriers ? (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    Loading carriers
+                                    <Loader2 className='animate-spin' />
+                                  </div>
+                                ) : isErrorCarriers ? (
+                                  <div className='flex items-center gap-1 text-xs text-red-500'>
+                                    Error loading carriers
+                                    <TriangleAlert />
+                                  </div>
+                                ) : carriers && carriers?.length > 0 ? (
+                                  carriers?.map(
+                                    (
+                                      carrier: { name: string; id: string },
+                                      index: number
+                                    ) => (
+                                      <SelectItem
+                                        className=''
+                                        key={index}
+                                        value={carrier.id.toString()}
+                                      >
+                                        {carrier.name}
+                                      </SelectItem>
+                                    )
+                                  )
+                                ) : (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    No Carriers available
+                                  </div>
+                                )}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
                   </div>
                   <div className='grid grid-cols-2 gap-4'>
@@ -338,14 +536,57 @@ export default function NewTicket({
                       name='port_of_loading'
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Port of Loading</FormLabel>
-                          <FormControl>
-                            <Input
-                              type='text'
-                              placeholder='New York'
-                              {...field}
-                            />
-                          </FormControl>
+                          <FormLabel className='font-semibold text-base'>
+                            Port of Loading
+                          </FormLabel>{" "}
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            defaultValue=''
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select Port of Loading' />
+                            </SelectTrigger>
+                            <SelectContent className=''>
+                              <SelectGroup>
+                                {isLoadingLocation ? (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    Loading locations
+                                    <Loader2 className='animate-spin' />
+                                  </div>
+                                ) : isErrorLocation ? (
+                                  <div className='flex items-center gap-1 text-xs text-red-500'>
+                                    Error loading locations
+                                    <TriangleAlert />
+                                  </div>
+                                ) : locations && locations?.length > 0 ? (
+                                  locations?.map(
+                                    (
+                                      location: {
+                                        state: string;
+                                        id: string;
+                                        country: string;
+                                        region: string;
+                                      },
+                                      index: number
+                                    ) => (
+                                      <SelectItem
+                                        className=''
+                                        key={index}
+                                        value={String(location.id)}
+                                      >
+                                        {location.state}, {location.country}{" "}
+                                      </SelectItem>
+                                    )
+                                  )
+                                ) : (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    No Locations available
+                                  </div>
+                                )}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -356,14 +597,57 @@ export default function NewTicket({
                       name='port_of_destination'
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Port of Destination</FormLabel>
-                          <FormControl>
-                            <Input
-                              type='text'
-                              placeholder='Hong kong'
-                              {...field}
-                            />
-                          </FormControl>
+                          <FormLabel className='font-semibold text-base'>
+                            Port of Destination
+                          </FormLabel>{" "}
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            defaultValue=''
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select Port of Destination' />
+                            </SelectTrigger>
+                            <SelectContent className=''>
+                              <SelectGroup>
+                                {isLoadingLocation ? (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    Loading locations
+                                    <Loader2 className='animate-spin' />
+                                  </div>
+                                ) : isErrorLocation ? (
+                                  <div className='flex items-center gap-1 text-xs text-red-500'>
+                                    Error loading locations
+                                    <TriangleAlert />
+                                  </div>
+                                ) : locations && locations?.length > 0 ? (
+                                  locations?.map(
+                                    (
+                                      location: {
+                                        state: string;
+                                        id: string;
+                                        country: string;
+                                        region: string;
+                                      },
+                                      index: number
+                                    ) => (
+                                      <SelectItem
+                                        className=''
+                                        key={index}
+                                        value={String(location.id)}
+                                      >
+                                        {location.state}, {location.country}{" "}
+                                      </SelectItem>
+                                    )
+                                  )
+                                ) : (
+                                  <div className='flex items-center gap-1 text-xs'>
+                                    No Locations available
+                                  </div>
+                                )}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -449,8 +733,52 @@ export default function NewTicket({
                       )}
                     />
                   </div>
+                  <div className='grid grid-cols-2 gap-4'>
+                    <FormField
+                      control={form.control}
+                      name='freight_type'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Freight Type</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select Frieght Type' />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectItem value='SEA'>Sea</SelectItem>
+                                <SelectItem value='ROAD'>Road</SelectItem>
+                                <SelectItem value='AIR'>Air</SelectItem>
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='weight'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Weight</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              placeholder='11ft'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                  <FormField
+                  {/* <FormField
                     control={form.control}
                     name='agents'
                     render={({ field }) => (
@@ -466,7 +794,7 @@ export default function NewTicket({
                         <FormMessage />
                       </FormItem>
                     )}
-                  />
+                  /> */}
                 </>
               )}
 
@@ -570,7 +898,7 @@ export default function NewTicket({
         </div>
 
         {/* Footer Actions */}
-        <SheetFooter className='p-3 border-t'>
+        <SheetFooter className='p-3 border-t w-full'>
           <SheetClose asChild>
             <Button className='w-1/2' size='sm' variant='secondary'>
               Cancel

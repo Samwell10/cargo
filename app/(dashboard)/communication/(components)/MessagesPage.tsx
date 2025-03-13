@@ -27,7 +27,7 @@ import { RootState } from "@/redux/store";
 import { getCookie } from "@/lib/session";
 import { base_url } from "@/lib/constants";
 
-interface Message {
+export interface Message {
   id: string;
   sender: {
     username: string;
@@ -38,6 +38,7 @@ interface Message {
   profile_image: string;
   fileUrl?: string;
   fileType?: string;
+  isAI?: boolean;
 }
 
 const MessagesPage = ({ room }: { room: string | null }) => {

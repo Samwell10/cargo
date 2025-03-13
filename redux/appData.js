@@ -107,6 +107,47 @@ export const api = createApi({
       },
     }),
 
+    changePassword: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/auth/change-password/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
+    updateProfile: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/me/update/",
+
+        method: "PATCH",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { dispatch, queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          await dispatch(api.endpoints.getUser.initiate());
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
     getUser: builder.query({
       query: () => "/user/me/",
       providesTags: ["User"],
@@ -290,7 +331,7 @@ export const api = createApi({
 
         method: "POST",
 
-        body: {},
+        body: credentials,
 
         headers: {
           "Content-Type": "application/json",
@@ -353,6 +394,7 @@ export const api = createApi({
           console.error("Register failed:", err);
         }
       },
+      invalidatesTags: ["Contracts"],
     }),
     getChatRooms: builder.query({
       query: () => "/communication/chatrooms/",
@@ -554,7 +596,9 @@ export const api = createApi({
 
         // Handle conditional `groupage_data`
         if (credentials.ticket_type === "GROUPAGE" && credentials.groupage) {
-          formData.append("groupage", JSON.stringify(credentials.groupage));
+          Object.entries(credentials.groupage).forEach(([key, value]) => {
+            formData.append(`groupage[${key}]`, value);
+          });
         }
 
         return {
@@ -572,6 +616,25 @@ export const api = createApi({
         }
       },
       invalidatesTags: ["Tickets"],
+    }),
+    getTicketLocations: builder.query({
+      query: () => `/ticket/locations/`,
+      // providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getTicketCarriers: builder.query({
+      query: () => `/ticket/carriers/`,
+      providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getSkipperRooms: builder.query({
+      query: () => "/skipper/chatrooms/",
+      // providesTags: ["ChatRooms"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getSkipperMessages: builder.query({
+      query: (room_name) => `/skipper/chatroom/messages/${room_name}/`,
+      headers: { "Content-Type": "application/json" },
     }),
   }),
 });
@@ -619,4 +682,10 @@ export const {
   useGetNotificationQuery,
   useCreateTicketMutation,
   useGetTicketQuery,
+  useGetSkipperMessagesQuery,
+  useGetSkipperRoomsQuery,
+  useGetTicketCarriersQuery,
+  useGetTicketLocationsQuery,
+  useChangePasswordMutation,
+  useUpdateProfileMutation,
 } = api;

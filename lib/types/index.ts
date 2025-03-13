@@ -37,6 +37,12 @@ export interface ITicket {
     port_of_destination: string;
     date_of_loading: Date;
     date_of_arrival: Date;
+    width: string;
+    weight: string;
+    height: string;
+    breadth: string;
+    carrier: string;
+    freight_type: "AIR" | "SEA" | "ROAD";
     agents: string;
     ticketActivity: {
         time: string;

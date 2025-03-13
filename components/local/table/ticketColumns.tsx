@@ -66,7 +66,7 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
       const TypeIcon = typeIcons[type] || File;
 
       return (
-        <span className='flex items-center gap-2 rounded-[16px] border p-1'>
+        <span className='flex items-center justify-center gap-2 rounded-[16px] border py-1'>
           <TypeIcon className='w-3 h-3' />
           <p className='text-xs'>{type.replace("_", " ")}</p>
         </span>

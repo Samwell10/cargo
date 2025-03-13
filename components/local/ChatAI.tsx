@@ -9,6 +9,7 @@ import { Input } from "../ui/input";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "../ui/button";
+import { Message } from "@/app/(dashboard)/communication/(components)/MessagesPage";
 
 // interface Message {
 //   id: string;
@@ -22,14 +23,15 @@ import { Button } from "../ui/button";
 //   fileType?: string;
 // }
 
-interface Message {
-  id?: string;
-  sender: string;
-  message: string;
-  timestamp?: string;
-  fileUrl?: string;
-  fileType?: string;
-}
+// export interface Message {
+//   id?: string;
+//   sender: string;
+//   message: string;
+//   timestamp?: string;
+//   fileUrl?: string;
+//   fileType?: string;
+//   isAI: boolean;
+// }
 
 // export default function ChatAI() {
 
@@ -311,7 +313,11 @@ export default function ChatAI({
         ) : (
           <>
             {messages.map((msg, index) => (
-              <ChatBubble key={index} sender={msg.sender} text={msg.message} />
+              <ChatBubble
+                key={index}
+                isAI={msg.isAI as boolean}
+                text={msg.message}
+              />
             ))}
             <div ref={messagesEndRef} />
           </>
@@ -335,13 +341,13 @@ export default function ChatAI({
   );
 }
 
-const ChatBubble = ({ sender, text }: { sender: string; text: string }) => {
-  const username = useSelector((state: RootState) => state.user.username);
+const ChatBubble = ({ text, isAI }: { text: string; isAI: boolean }) => {
+  // const username = useSelector((state: RootState) => state.user.username);
 
-  const isUser = sender === username;
+  // const isUser = sender === username;
   return (
-    <div className={`flex items-start space-x-2 ${isUser ? "" : ""}`}>
-      {!isUser && (
+    <div className={`flex items-start space-x-2`}>
+      {isAI && (
         <>
           <Bot className='w-5 h-5 text-black bg-purple-500 p-2 rounded-full' />
           <div className='max-w-[75%] text-gray-900 dark:text-white text-sm'>
@@ -349,7 +355,7 @@ const ChatBubble = ({ sender, text }: { sender: string; text: string }) => {
           </div>
         </>
       )}
-      {isUser && (
+      {!isAI && (
         <>
           <User2 className='w-5 h-5 text-black bg-green-500 p-2 rounded-full' />
           <div className='max-w-[75%] text-gray-900 dark:text-white text-sm'>
