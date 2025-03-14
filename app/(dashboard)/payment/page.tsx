@@ -20,7 +20,7 @@ export default function Payment() {
         </Button>
       </div>
 
-      <div className=' grid grid-cols-3 gap-3'>
+      {/* <div className=' grid grid-cols-3 gap-3'>
         <div className=' space-y-2 flex flex-col  p-2 border rounded-[12px] bg-white dark:bg-[#1F1F1F] text-black dark:text-white'>
           <span className='flex items-center gap-2'>
             <span className='border flex items-center justify-center w-8 h-8 bg-secondary rounded-[12px]'>
@@ -50,7 +50,7 @@ export default function Payment() {
           </span>
           <span className='text-base'>On-chain transactions</span>
         </div>
-      </div>
+      </div> */}
       <CurrencyExchange />
       <PaymentReport />
 

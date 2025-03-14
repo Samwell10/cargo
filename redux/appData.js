@@ -64,6 +64,7 @@ export const api = createApi({
     "Milestones",
     "Documents",
     "Tickets",
+    "BillingTransactions",
   ],
 
   endpoints: (builder) => ({
@@ -636,6 +637,31 @@ export const api = createApi({
       query: (room_name) => `/skipper/chatroom/messages/${room_name}/`,
       headers: { "Content-Type": "application/json" },
     }),
+    payment: builder.mutation({
+      query: (credentials) => ({
+        url: "/billing/pay/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("payment failed:", err);
+        }
+      },
+      invalidatesTags: ["BillingTransactions"],
+    }),
+    getBillingTransactions: builder.query({
+      query: () => "/billing/transactions/",
+      providesTags: ["BillingTransactions"],
+      headers: { "Content-Type": "application/json" },
+    }),
   }),
 });
 
@@ -688,4 +714,6 @@ export const {
   useGetTicketLocationsQuery,
   useChangePasswordMutation,
   useUpdateProfileMutation,
+  usePaymentMutation,
+  useGetBillingTransactionsQuery,
 } = api;

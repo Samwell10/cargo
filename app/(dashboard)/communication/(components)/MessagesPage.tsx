@@ -250,7 +250,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   return (
     <div className='flex h-[90vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
-      <div className='w-1/4 border-r  p-4 flex flex-col '>
+      <div className='w-[30%] border-r  p-4 flex flex-col '>
         <div className='flex justify-between items-center mb-4'>
           <h2 className='text-lg font-bold text-gray-900 dark:text-white'>
             Messages
@@ -273,11 +273,11 @@ const MessagesPage = ({ room }: { room: string | null }) => {
           </div>
         </div>
         {/* Chat List */}
-        <div className='overflow-y-auto h-full'>
+        <div className='overflow-y-auto h-full overflow-x-hidden w-full'>
           {chats?.map((chat: any, index) => (
             <div
               key={index}
-              className={`p-3 rounded-lg cursor-pointer mb-2 flex items-center justify-between ${
+              className={`p-3 rounded-lg cursor-pointer mb-2 flex items-center justify-between w-full ${
                 activeChat === chat?.name
                   ? "bg-[#4759ff] text-white"
                   : "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white"
@@ -288,8 +288,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
               }}
             >
               {/* Profile Picture */}
-              <div className='flex items-center space-x-3'>
-                <div className='w-10 h-10 rounded-full overflow-hidden'>
+              <div className='flex items-center space-x-3 w-full min-w-0'>
+                <div className='w-10 h-10 rounded-full overflow-hidden flex-shrink-0'>
                   <Image
                     src={
                       chat?.profile_image ||
@@ -303,8 +303,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                 </div>
 
                 {/* Chat Details */}
-                <div className='flex flex-col'>
-                  <p className='text-sm font-semibold truncate w-[80%]'>
+                <div className='flex flex-col flex-grow min-w-0'>
+                  <p className='text-sm font-semibold truncate'>
                     {chat?.last_message?.sender?.first_name}{" "}
                     {chat?.last_message?.sender?.last_name}
                   </p>
@@ -315,7 +315,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
               </div>
 
               {/* Timestamp (Top Right) */}
-              <span className='text-xs text-gray-400 dark:text-gray-500'>
+              <span className='text-xs text-gray-400 dark:text-gray-500 flex-shrink-0'>
                 {new Date(chat?.last_message?.timestamp).toLocaleTimeString(
                   [],
                   {
@@ -343,7 +343,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       </div>
 
       {/* Chat Section */}
-      <div className='w-2/4 border-r p-6 flex flex-col h-full'>
+      <div className='w-[70%] border-r p-6 flex flex-col h-full'>
         <div className='flex justify-between items-center mb-4'>
           <h2 className='text-lg font-bold text-gray-900 dark:text-white'>
             {activeChat}
@@ -442,7 +442,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       </div>
 
       {/* Right Sidebar */}
-      <div className='w-1/4  p-4 h-full'>
+      {/* <div className='w-1/4  p-4 h-full'>
         <div className='flex flex-col items-center space-y-5 mt-5'>
           <div className='w-20 h-20 bg-[#4759ff] text-white flex items-center justify-center rounded-full font-semibold'>
             <Image
@@ -477,7 +477,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
             <Edit className='w-5 h-5 text-gray-500 dark:text-gray-400' />
           </button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

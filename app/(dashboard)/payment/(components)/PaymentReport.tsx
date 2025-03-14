@@ -6,29 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IPayment } from "@/lib/types";
-import { ListFilter, Upload } from "lucide-react";
+import { useGetBillingTransactionsQuery } from "@/redux/appData";
+import { ListFilter, Loader2, Upload } from "lucide-react";
 import Image from "next/image";
 import React from "react";
-
-
-const data: IPayment[] = [
-  {
-    id: "ID0808129",
-    client: "Jane Cooper",
-    statusTracking: "In Progress",
-    milestone: "Contract Signed",
-    documentStatus: "Uploaded",
-    releaseTrigger: "Goods Delivered",
-  },
-  {
-    id: "ID0808128",
-    client: "Eleanor Pena",
-    statusTracking: "Completed",
-    milestone: "Goods Shipped",
-    documentStatus: "Pending",
-    releaseTrigger: "Quality Inspection Passed",
-  },
-];
 
 const history = [
   {
@@ -62,6 +43,7 @@ const history = [
 ];
 
 export default function PaymentReport() {
+  const { data, isLoading } = useGetBillingTransactionsQuery(undefined);
   return (
     <div className=''>
       <Tabs defaultValue='active' className=''>
@@ -82,11 +64,15 @@ export default function PaymentReport() {
         <Separator />
         <TabsContent value='active'>
           <div className=' col-span-12'>
-            <DataTable
-              title={"Active Payment"}
-              columns={paymentColumns}
-              data={data}
-            />{" "}
+            {isLoading ? (
+              <Loader2 className='animate-spin' />
+            ) : (
+              <DataTable
+                title={"Active Payment"}
+                columns={paymentColumns}
+                data={data}
+              />
+            )}{" "}
           </div>
         </TabsContent>
 
@@ -95,7 +81,7 @@ export default function PaymentReport() {
             <div className='flex items-center justify-between'>
               <h2 className='font-satoshi font-semibold'>Payment History</h2>
 
-              <div className='flex items-center gap-2'>
+              {/* <div className='flex items-center gap-2'>
                 <Button variant={"secondary"} size='sm'>
                   <ListFilter className='' /> Filter
                 </Button>
@@ -103,10 +89,10 @@ export default function PaymentReport() {
                 <Button size={"sm"}>
                   <Upload className='mr-1' /> Export
                 </Button>
-              </div>
+              </div> */}
             </div>
 
-            <div className='space-y-4'>
+            {/* <div className='space-y-4'>
               {history.map((item, index) => {
                 const statusColor =
                   item.status === "In Progress"
@@ -118,7 +104,6 @@ export default function PaymentReport() {
                     key={index}
                     className='border p-2 rounded-[16px] flex justify-between items-center dark:bg-[#242424]'
                   >
-                    {/* Company Info */}
                     <div className='flex flex-col gap-2'>
                       <p className='font-semibold'>{item.company}</p>
                       <p className='text-sm text-[#191919] dark:text-gray-300'>
@@ -126,7 +111,6 @@ export default function PaymentReport() {
                       </p>
                     </div>
 
-                    {/* Status and Amount */}
                     <div className='flex items-center gap-3'>
                       <span className='flex items-center gap-2 rounded-[16px] border p-1'>
                         <Image
@@ -143,6 +127,59 @@ export default function PaymentReport() {
                   </div>
                 );
               })}
+            </div> */}
+
+            <div className='space-y-4'>
+              {data?.length > 0 ? (
+                data.map((item: any, index: any) => {
+                  // Set colors based on payment status
+                  let statusColor = "status_gray"; // Default for completed/cancelled
+                  if (item.status === "PENDING") statusColor = "status_yellow";
+                  if (item.status === "In Progress")
+                    statusColor = "status_blue";
+
+                  return (
+                    <div
+                      key={index}
+                      className={`border p-2 rounded-[16px] flex justify-between items-center dark:bg-[#242424] ${
+                        item.status === "PENDING" ||
+                        item.status === "In Progress"
+                          ? "border-yellow-500"
+                          : "border-gray-500"
+                      }`}
+                    >
+                      {/* Sender Info */}
+                      <div className='flex flex-col gap-2'>
+                        <p className='font-semibold'>{item.sender}</p>
+                        <p className='text-sm text-[#191919] dark:text-gray-300'>
+                          {new Date(item.created_at).toLocaleDateString()}{" "}
+                          {new Date(item.created_at).toLocaleTimeString()}
+                        </p>
+                      </div>
+
+                      {/* Status and Amount */}
+                      <div className='flex items-center gap-3'>
+                        <span className='flex items-center gap-2 rounded-[16px] border p-1'>
+                          <Image
+                            src={`/images/${statusColor}.png`}
+                            width={10}
+                            height={10}
+                            alt=''
+                          />
+                          {item.status}
+                        </span>
+                        <p className='font-semibold'>
+                          ${parseFloat(item.amount).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className='text-gray-500 text-center'>
+                  No payments available
+                </p>
+              )}
             </div>
           </div>
         </TabsContent>

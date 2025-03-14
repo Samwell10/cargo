@@ -152,34 +152,26 @@ export const cardSchema = z.object({
 });
 
 export const paymentSchema = z.object({
-    name: z
-        .string({ required_error: "Business name is required" })
-        .min(1, "Business Name is required"),
-    email: z
-        .string({ required_error: "Email is required" })
-        .email("Invalid email address"),
-    address: z.string({ required_error: "Address is required" }).min(1, "Address is required"),
+    payment_type: z.enum(["CONTRACT_MILESTONE", "GROUPAGE"], {
+        required_error: "Priority type is required",
+    }),
+    ticket: z.string().optional(),
+    contract: z.string().optional(),
+    milestone: z.string().optional(),
     amount: z.coerce
         .number()
         .min(0, "Amount must be greater than 0"),
-    currency: z.string({ required_error: "Currency is required" }).min(1, "Currency is required"),
-    purpose: z.string({ required_error: "Purpose of Payment is required" }).min(1, "Purpose of Payment is required"),
-    document: z
-        .object({
-            name: z.string(),
-            type: z.string(),
-            size: z.number().max(5 * 1024 * 1024), // 5MB max size
-        })
-        .nullable()
-        .refine(
-            (file) => file === null || /\.(png|jpg|jpeg|pdf)$/i.test(file?.name),
-            { message: "Invalid file type. Only .png, .jpg, .jpeg, and .pdf are allowed." }
-        )
-        .refine(
-            (file) => file !== null, // Ensure at least one file is uploaded
-            { message: "Please upload a file." }
-        ),
-});
+
+}).refine(
+    (data) => data.payment_type !== "GROUPAGE" || !!data.ticket,
+    { message: "Ticket is required for GROUPAGE payment type", path: ["ticket"] }
+).refine(
+    (data) => data.payment_type !== "CONTRACT_MILESTONE" || !!data.contract,
+    { message: "Contract is required for Contract milestone payment type", path: ["contract"] }
+).refine(
+    (data) => data.payment_type !== "CONTRACT_MILESTONE" || !!data.milestone,
+    { message: "Milestone is required for Contract milestone payment type", path: ["milestone"] }
+);
 
 
 

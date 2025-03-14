@@ -767,12 +767,12 @@ function GetPaid() {
             {hasPaymentMethod ? (
               <div>
                 <span className=''>
-                  <h2 className='text-sm text-gray-600'>
+                  {/* <h2 className='text-sm text-gray-600'>
                     To change with withdrawal method is preferred{" "}
                     <Button variant={"link"} className=''>
                       edit your withdrawal schedule
                     </Button>
-                  </h2>
+                  </h2> */}
                 </span>
                 <div className='flex items-center justify-between'>
                   <div className='flex items-center gap-3'>
