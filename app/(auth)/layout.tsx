@@ -37,9 +37,9 @@ export default function RootLayout({
       </div>
 
       {/* Mobile horizontal steps */}
-      <div className="lg:hidden bg-white dark:bg-gray-800 p-2 mb-4 rounded-md shadow fixed top-0 ">
+      {/* <div className="lg:hidden bg-white dark:bg-gray-800 p-2 mb-4 rounded-md shadow fixed top-0 ">
         <MobileSteps />
-      </div>
+      </div> */}
 
       {/* Content section */}
       <div className="mt-[120px] lg:mt-0 bg-white dark:bg-[#1b1b1b] dark:text-white shadow p-4 lg:px-[100px] lg:py-[60px] w-full lg:w-3/4 min-h-screen flex items-start justify-start lg:ml-[25%] rounded-[16px]">

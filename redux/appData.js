@@ -662,6 +662,45 @@ export const api = createApi({
       providesTags: ["BillingTransactions"],
       headers: { "Content-Type": "application/json" },
     }),
+
+    createBank: builder.mutation({
+      query: (credentials) => ({
+        url: "/billing/bank-accounts/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("CREATION failed:", err);
+        }
+      },
+    }),
+    createCard: builder.mutation({
+      query: (credentials) => ({
+        url: "/billing/cards/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("CREATION failed:", err);
+        }
+      },
+    }),
   }),
 });
 
@@ -716,4 +755,6 @@ export const {
   useUpdateProfileMutation,
   usePaymentMutation,
   useGetBillingTransactionsQuery,
+  useCreateBankMutation,
+  useCreateCardMutation,
 } = api;

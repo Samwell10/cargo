@@ -2,14 +2,14 @@
 "use client";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+// import {
+//   Select,
+//   SelectContent,
+//   SelectGroup,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
@@ -22,40 +22,47 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { userPaymentSchema } from "@/lib/zodSchema";
-import { useState } from "react";
+import React, { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
 import Link from "next/link";
+import { useCreateBankMutation } from "@/redux/appData";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+
+const bankSchema = z.object({
+  bank_name: z.string().min(1, "Bank name is required"),
+  account_number: z.string().min(5, "Account number is required"),
+  swift_code: z.string().min(3, "Swift code is required"),
+});
 
 export default function BankAccount() {
   const [globalError, setGlobalError] = useState<string>("");
+  const router = useRouter();
+  const [
+    createBank,
+    {
+      isLoading: isCreatingBank,
+      isError: isErrorBank,
+      isSuccess: isSuccessBank,
+      error: errorBank,
+    },
+  ] = useCreateBankMutation();
 
-  const isLoadingRegister = false;
-
-  //   login,
-  //   {
-  //     isLoading: isLoadingLogin,
-  //     isSuccess: isSuccessLogin,
-  //     isError: isErrorLogin,
-  //     error: errorLogin,
-  //   },
-  // ] = useLoginMutation();
-
-  const form = useForm<z.infer<typeof userPaymentSchema>>({
-    resolver: zodResolver(userPaymentSchema),
+  const form = useForm<z.infer<typeof bankSchema>>({
+    resolver: zodResolver(bankSchema),
     defaultValues: {
-      bankName: "",
-      bankBranch: "",
-      accountNumber: "",
+      bank_name: "",
+      swift_code: "",
+      account_number: "",
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof userPaymentSchema>) => {
+  const onSubmit = async (values: z.infer<typeof bankSchema>) => {
     setGlobalError("");
     try {
       console.log(values);
 
-      // await login(credentials);
+      await createBank(values);
     } catch (error) {
       // toast.error("An unexpected error occurred.");
       setGlobalError("An unexpected error occurred.");
@@ -63,26 +70,27 @@ export default function BankAccount() {
     }
   };
 
-  // React.useEffect(() => {
-  //   if (isSuccessLogin) {
-  //     toast.success(`Login Successful`, {
-  //       position: "top-center",
-  //     });
-  //   } else if (isErrorLogin) {
-  //     if ("data" in errorLogin && typeof errorLogin.data === "object") {
-  //       const errorMessage = (errorLogin.data as { message?: string })?.message;
-  //       setGlobalError(errorMessage || "Login failed.");
-  //       toast.error(errorMessage || "Login failed.", {
-  //         position: "top-center",
-  //       });
-  //     } else {
-  //       setGlobalError("An unexpected error occurred.");
-  //       toast.error("An unexpected error occurred.", {
-  //         position: "top-center",
-  //       });
-  //     }
-  //   }
-  // }, [isSuccessLogin, isErrorLogin, errorLogin, router]);
+  React.useEffect(() => {
+    if (isSuccessBank) {
+      toast.success(`Added Successfully`, {
+        position: "top-center",
+      });
+      router.push("/onboarding/connect-payment/card");
+    } else if (isErrorBank) {
+      if ("data" in errorBank && typeof errorBank.data === "object") {
+        const errorMessage = (errorBank.data as { message?: string })?.message;
+        setGlobalError(errorMessage || "Login failed.");
+        toast.error(errorMessage || "Login failed.", {
+          position: "top-center",
+        });
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.", {
+          position: "top-center",
+        });
+      }
+    }
+  }, [isSuccessBank, isErrorBank, errorBank, router]);
 
   return (
     <div className=' w-full'>
@@ -91,7 +99,7 @@ export default function BankAccount() {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
-            <FormField
+            {/* <FormField
               control={form.control}
               name='bankName'
               render={({ field }) => (
@@ -117,7 +125,28 @@ export default function BankAccount() {
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            /> */}
+            <FormField
+              control={form.control}
+              name='bank_name'
+              render={({ field }) => (
+                <FormItem className='w-full'>
+                  <FormLabel className='font-semibold text-base'>
+                    Bank Name{" "}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      className='  w-full '
+                      type='text'
+                      placeholder='Wells Fargo'
+                      autoComplete='off'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />{" "}
             {/* <FormField
               control={form.control}
               name="bankBranch"
@@ -147,7 +176,7 @@ export default function BankAccount() {
             /> */}
             <FormField
               control={form.control}
-              name='accountNumber'
+              name='account_number'
               render={({ field }) => (
                 <FormItem className='w-full'>
                   <FormLabel className='font-semibold text-base'>
@@ -156,7 +185,28 @@ export default function BankAccount() {
                   <FormControl>
                     <Input
                       className='  w-full '
-                      type='text'
+                      type='number'
+                      placeholder='0948736783'
+                      autoComplete='off'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />{" "}
+            <FormField
+              control={form.control}
+              name='swift_code'
+              render={({ field }) => (
+                <FormItem className='w-full'>
+                  <FormLabel className='font-semibold text-base'>
+                    Swift Code{" "}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      className='w-full '
+                      type='number'
                       placeholder='0948736783'
                       autoComplete='off'
                       {...field}
@@ -188,7 +238,7 @@ export default function BankAccount() {
               )}
             /> */}
             <div className='w-full mt-5'>
-              {isLoadingRegister ? (
+              {isCreatingBank ? (
                 <Button
                   disabled
                   className='flex items-center justify-center gap-1 w-full'
@@ -204,7 +254,7 @@ export default function BankAccount() {
                     <Link href='/'>Skip</Link>
                   </Button>
                   <Button className='w-1/2' type='submit'>
-                    Continue
+                    Add Bank
                   </Button>
                 </div>
               )}
