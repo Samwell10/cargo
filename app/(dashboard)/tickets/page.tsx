@@ -4,9 +4,11 @@ import { Files, Plus } from "lucide-react";
 import React from "react";
 import NewTicket from "./(components)/NewTicket";
 import TicketReport from "./(components)/TicketReport";
+import { useGetTicketStatsQuery } from "@/redux/appData";
 // import Groupage from "./(components)/GroupageTest";
 
 export default function Payment() {
+  const {  isLoading, data:ticketStats, error} = useGetTicketStatsQuery(undefined);
   const [open, setOpen] = React.useState(false);
   return (
     <div className='col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-[#1b1b1b] text-black dark:text-white rounded-[16px] p-2'>
@@ -29,7 +31,7 @@ export default function Payment() {
             <p className='text-sm font-semibold'>Response Time</p>
           </span>
           <span className='text-[20px] font-semibold flex items-center gap-1'>
-            30<p className='text-xs'>min</p>
+            {ticketStats?.response_time}
           </span>
         </div>
 
@@ -41,7 +43,7 @@ export default function Payment() {
             <p className='text-sm font-semibold'>Resolution Time</p>
           </span>
           <span className='text-[20px] font-semibold flex items-center gap-1'>
-            1.5<p className='text-xs'>hour</p>
+            {ticketStats?.resolution_time}
           </span>
         </div>
 
@@ -53,7 +55,7 @@ export default function Payment() {
             <p className='text-sm font-semibold'>Success Rate</p>
           </span>
           <span className='text-[20px] font-semibold flex items-center gap-1'>
-            99%
+            {ticketStats?.success_rate}
           </span>
         </div>
       </div>
