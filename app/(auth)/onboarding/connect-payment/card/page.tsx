@@ -1,3 +1,4 @@
+"use client"
 import Card from "@/components/local/auth-payment/Card";
 import React from "react";
 
@@ -8,7 +9,7 @@ export default function CardDetails() {
         Connect Payment
       </h1>
       <p className='text-sm text-gray-500 mb-6'>Enter card details.</p>
-      <Card />
+      <Card initialData={undefined} onClose={() => {}} />
     </div>
   );
 }

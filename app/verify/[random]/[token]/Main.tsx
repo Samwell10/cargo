@@ -68,39 +68,39 @@ export default function VerifyPage({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen max-w-md mx-auto">
+    <div className='flex flex-col items-center justify-center h-screen max-w-md mx-auto'>
       {isLoadingVerify ? (
-        <div className="flex flex-col items-center">
-          <Loader2 className="animate-spin w-8 h-8 text-primary mb-4" />
-          <p className="text-gray-500">Verifying your email...</p>
+        <div className='flex flex-col items-center'>
+          <Loader2 className='animate-spin w-8 h-8 text-primary mb-4' />
+          <p className='text-gray-500'>Verifying your email...</p>
         </div>
       ) : isSuccess ? (
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold mb-4">
+        <div className='text-center'>
+          <h1 className='text-2xl font-semibold mb-4'>
             Email Verified Successfully!
           </h1>
-          <p className="text-gray-500 mb-6">
+          <p className='text-gray-500 mb-6'>
             Your email has been successfully verified. You can now log in to
             your account.
           </p>
-          <Button onClick={() => router.push("/login")} className="w-full">
+          <Button onClick={() => router.push("/login")} className='w-full'>
             Go to Login
           </Button>
         </div>
       ) : (
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold mb-4">Verification Failed</h1>
-          <p className="text-gray-500 mb-6">
+        <div className='text-center'>
+          <h1 className='text-2xl font-semibold mb-4'>Verification Failed</h1>
+          <p className='text-gray-500 mb-6'>
             {globalError || "Something went wrong."}
           </p>
           <Button
             onClick={handleRequestNewLink}
-            className="w-full mb-2"
+            className='w-full mb-2'
             disabled={isLoadingNewLink}
           >
             {isLoadingNewLink ? (
-              <span className="flex items-center gap-1">
-                <Loader2 className="animate-spin w-4 h-4" />
+              <span className='flex items-center gap-1'>
+                <Loader2 className='animate-spin w-4 h-4' />
                 Requesting...
               </span>
             ) : (
@@ -109,8 +109,8 @@ export default function VerifyPage({
           </Button>
           <Button
             onClick={() => router.push("/login")}
-            variant="secondary"
-            className="w-full"
+            variant='secondary'
+            className='w-full'
           >
             Go to Login
           </Button>

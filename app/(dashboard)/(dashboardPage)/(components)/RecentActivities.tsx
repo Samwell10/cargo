@@ -1,5 +1,3 @@
-
-
 // const activities = [
 //   {
 //     title: "Payment Processed",
@@ -98,10 +96,9 @@
 //   );
 // }
 
-
 "use client";
 import { useGetNotificationQuery } from "@/redux/appData";
-import { DollarSign, FileText, RefreshCw, Truck } from "lucide-react";
+import { DollarSign, FileText, Loader2, RefreshCw, Truck } from "lucide-react";
 import { formatDistanceToNow, parseISO } from "date-fns";
 
 export default function RecentActivity() {
@@ -111,9 +108,9 @@ export default function RecentActivity() {
     isError: isErrorNotifications,
   } = useGetNotificationQuery(undefined);
 
-  if (isLoadingNotifications) return <div>Loading notifications...</div>;
-  if (isErrorNotifications || !notifications)
-    return <div>Error loading notifications.</div>;
+  // if (isLoadingNotifications) return <div>Loading notifications...</div>;
+  // if (isErrorNotifications || !notifications)
+  //   return <div>Error loading notifications.</div>;
 
   // Map the related_object_type to a corresponding icon.
   const getIcon = (relatedType: string) => {
@@ -135,7 +132,7 @@ export default function RecentActivity() {
   };
 
   // Map the notifications to an array of activities.
-  const activities = notifications.map((msg: any) => ({
+  const activities = notifications && notifications.map((msg: any) => ({
     id: msg.id,
     title: msg.title,
     description: msg.message,
@@ -152,7 +149,7 @@ export default function RecentActivity() {
             Recent Activity
           </h2>
           <span className='text-sm bg-blue-500 text-white rounded-full px-2 py-0.5'>
-            {activities.length}
+            {activities && activities?.length}
           </span>
         </div>
         {/* <div className='flex items-center gap-2'>
@@ -172,34 +169,42 @@ export default function RecentActivity() {
       </div>
 
       {/* Activity List */}
-      <ul className='space-y-4 overflow-auto h-[180px]'>
-        {activities.map((activity: any) => {
-          const IconComponent = activity.icon;
-          return (
-            <li key={activity.id} className='flex items-start gap-4'>
-              {/* Icon */}
-              <div className='flex-shrink-0 p-2 bg-gray-100 dark:bg-[#242424] rounded-lg'>
-                <IconComponent className='h-6 w-6 text-gray-500 dark:text-gray-300' />
-              </div>
-              {/* Details */}
-              <div className='flex-1'>
-                <div className='flex justify-between items-center'>
-                  <h3 className='text-sm font-medium text-gray-900 dark:text-gray-100'>
-                    {activity.title}
-                  </h3>
+      {isLoadingNotifications ? (
+        <Loader2 className='animate-spin' />
+      ) : activities?.length > 0 ? (
+        <ul className='space-y-4 overflow-auto max-h-[180px]'>
+          {activities.map((activity: any) => {
+            const IconComponent = activity.icon;
+            return (
+              <li key={activity.id} className='flex items-start gap-4'>
+                {/* Icon */}
+                <div className='flex-shrink-0 p-2 bg-gray-100 dark:bg-[#242424] rounded-lg'>
+                  <IconComponent className='h-6 w-6 text-gray-500 dark:text-gray-300' />
                 </div>
-                <p className='text-sm text-gray-500 dark:text-gray-400'>
-                  {activity.description}
-                </p>
-              </div>
-              {/* Time */}
-              <div className='text-xs text-gray-400 dark:text-gray-500'>
-                {activity.time}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                {/* Details */}
+                <div className='flex-1'>
+                  <div className='flex justify-between items-center'>
+                    <h3 className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+                      {activity.title}
+                    </h3>
+                  </div>
+                  <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    {activity.description}
+                  </p>
+                </div>
+                {/* Time */}
+                <div className='text-xs text-gray-400 dark:text-gray-500'>
+                  {activity.time}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className='text-center text-gray-500 dark:text-gray-400'>
+          No Activities found.
+        </p>
+      )}
     </div>
   );
 }

@@ -2,5 +2,5 @@ import { Loader2 } from "lucide-react";
 import React from "react";
 
 export default function CustomLoader() {
-  return <Loader2 className="animate-spin text-primary w-10 h-10" />;
+  return <Loader2 className='animate-spin text-primary w-10 h-10' />;
 }

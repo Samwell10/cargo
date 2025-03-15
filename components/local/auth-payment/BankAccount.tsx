@@ -25,7 +25,7 @@ import {
 import React, { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
 import Link from "next/link";
-import { useCreateBankMutation } from "@/redux/appData";
+import { useCreateBankMutation, useUpdateBankMutation } from "@/redux/appData";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -35,7 +35,22 @@ const bankSchema = z.object({
   swift_code: z.string().min(3, "Swift code is required"),
 });
 
-export default function BankAccount() {
+interface BankAccountProps {
+  initialData?: {
+    id: number;
+    bank_name: string;
+    account_number: string;
+    swift_code: string;
+  };
+  onClose: () => void;
+  type?: boolean;
+}
+
+export default function BankAccount({
+  initialData,
+  onClose,
+  type = false,
+}: BankAccountProps) {
   const [globalError, setGlobalError] = useState<string>("");
   const router = useRouter();
   const [
@@ -47,10 +62,19 @@ export default function BankAccount() {
       error: errorBank,
     },
   ] = useCreateBankMutation();
+  const [
+    updateBank,
+    {
+      isLoading: isUpdating,
+      isError: isErrorUpdating,
+      isSuccess: isSuccessUpdating,
+      error: errorUpdating,
+    },
+  ] = useUpdateBankMutation();
 
   const form = useForm<z.infer<typeof bankSchema>>({
     resolver: zodResolver(bankSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       bank_name: "",
       swift_code: "",
       account_number: "",
@@ -60,9 +84,15 @@ export default function BankAccount() {
   const onSubmit = async (values: z.infer<typeof bankSchema>) => {
     setGlobalError("");
     try {
-      console.log(values);
-
-      await createBank(values);
+      if (initialData) {
+        // Editing an existing bank
+        const credentials = {
+          ...values,
+        };
+        await updateBank({ id: initialData.id, credentials });
+      } else {
+        await createBank(values);
+      }
     } catch (error) {
       // toast.error("An unexpected error occurred.");
       setGlobalError("An unexpected error occurred.");
@@ -75,7 +105,8 @@ export default function BankAccount() {
       toast.success(`Added Successfully`, {
         position: "top-center",
       });
-      router.push("/onboarding/connect-payment/card");
+      if (!type) router.push("/onboarding/connect-payment/card");
+      if (type) onClose();
     } else if (isErrorBank) {
       if ("data" in errorBank && typeof errorBank.data === "object") {
         const errorMessage = (errorBank.data as { message?: string })?.message;
@@ -91,6 +122,29 @@ export default function BankAccount() {
       }
     }
   }, [isSuccessBank, isErrorBank, errorBank, router]);
+
+  React.useEffect(() => {
+    if (isSuccessUpdating) {
+      toast.success(`Edited Successfully`, {
+        position: "top-center",
+      });
+      onClose();
+    } else if (isErrorUpdating) {
+      if ("data" in errorUpdating && typeof errorUpdating.data === "object") {
+        const errorMessage = (errorUpdating.data as { message?: string })
+          ?.message;
+        setGlobalError(errorMessage || "edit failed.");
+        toast.error(errorMessage || "edit failed.", {
+          position: "top-center",
+        });
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.", {
+          position: "top-center",
+        });
+      }
+    }
+  }, [isSuccessUpdating, isErrorUpdating, errorUpdating]);
 
   return (
     <div className=' w-full'>
@@ -238,7 +292,7 @@ export default function BankAccount() {
               )}
             /> */}
             <div className='w-full mt-5'>
-              {isCreatingBank ? (
+              {isCreatingBank || isUpdating ? (
                 <Button
                   disabled
                   className='flex items-center justify-center gap-1 w-full'
@@ -250,11 +304,18 @@ export default function BankAccount() {
                 </Button>
               ) : (
                 <div className='flex w-full gap-5'>
-                  <Button variant={"outline"} className='w-1/2' type='submit'>
-                    <Link href='/'>Skip</Link>
-                  </Button>
+                  {!initialData ||
+                    (!type && (
+                      <Button
+                        variant={"outline"}
+                        className='w-1/2'
+                        type='submit'
+                      >
+                        <Link href='/'>Skip</Link>
+                      </Button>
+                    ))}
                   <Button className='w-1/2' type='submit'>
-                    Add Bank
+                    {initialData ? "Update Bank" : "Add Bank"}{" "}
                   </Button>
                 </div>
               )}

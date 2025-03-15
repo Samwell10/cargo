@@ -1,3 +1,5 @@
+"use client";
+
 import BankAccount from "@/components/local/auth-payment/BankAccount";
 import React from "react";
 
@@ -8,7 +10,7 @@ export default function BankDetails() {
         Connect Payment
       </h1>
       <p className='text-sm text-gray-500 mb-6'>Enter bank details.</p>
-      <BankAccount />
+      <BankAccount initialData={undefined} onClose={() => {}} />
     </div>
   );
 }

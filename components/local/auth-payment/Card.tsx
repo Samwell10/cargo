@@ -23,9 +23,10 @@ import {
 } from "@/components/ui/select";
 import React, { useState } from "react";
 import ErrorMessage from "@/components/local/errorMessage";
-import { useCreateCardMutation } from "@/redux/appData";
+import { useCreateCardMutation, useUpdateCardMutation } from "@/redux/appData";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const cardSchema = z.object({
   card_holder_name: z.string().min(1, "Cardholder name is required"),
@@ -39,7 +40,23 @@ const cardSchema = z.object({
   card_type: z.enum(["VISA", "MASTERCARD", "AMEX", "OTHER"]).default("VISA"),
 });
 
-export default function CreditCardForm() {
+interface CreditCardProps {
+  initialData?: {
+    id: number;
+    card_holder_name: string;
+    card_number: string;
+    card_type: "MASTERCARD" | "VISA" | "AMEX" | "OTHER";
+    expiry_date: string;
+  };
+  onClose: () => void;
+  type?: boolean;
+}
+
+export default function CreditCardForm({
+  initialData,
+  onClose,
+  type = false,
+}: CreditCardProps) {
   const [globalError, setGlobalError] = useState<string>("");
   const router = useRouter();
   const [
@@ -52,9 +69,19 @@ export default function CreditCardForm() {
     },
   ] = useCreateCardMutation();
 
+  const [
+    updateCard,
+    {
+      isLoading: isUpdating,
+      isError: isErrorUpdating,
+      isSuccess: isSuccessUpdating,
+      error: errorUpdating,
+    },
+  ] = useUpdateCardMutation();
+
   const form = useForm<z.infer<typeof cardSchema>>({
     resolver: zodResolver(cardSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       card_holder_name: "",
       card_number: "",
       expiry_date: "",
@@ -65,8 +92,16 @@ export default function CreditCardForm() {
   const onSubmit = async (values: z.infer<typeof cardSchema>) => {
     setGlobalError("");
     try {
-      console.log(values);
-      await createCard(values);
+      // console.log(values);
+      if (initialData) {
+        // Editing an existing bank
+        const credentials = {
+          ...values,
+        };
+        await updateCard({ id: initialData.id, credentials });
+      } else {
+        await createCard(values);
+      }
     } catch (error) {
       setGlobalError("An unexpected error occurred.");
       console.error("An error occurred:", error);
@@ -76,7 +111,8 @@ export default function CreditCardForm() {
   React.useEffect(() => {
     if (isSuccessCard) {
       toast.success("Card added successfully", { position: "top-center" });
-      router.push("/");
+      if (!type) router.push("/");
+      if (type) onClose();
     } else if (isErrorCard) {
       if ("data" in errorCard && typeof errorCard.data === "object") {
         const errorMessage = (errorCard.data as { message?: string })?.message;
@@ -92,6 +128,29 @@ export default function CreditCardForm() {
       }
     }
   }, [isSuccessCard, isErrorCard, errorCard, router]);
+
+  React.useEffect(() => {
+    if (isSuccessUpdating) {
+      toast.success(`Edited Successfully`, {
+        position: "top-center",
+      });
+      onClose();
+    } else if (isErrorUpdating) {
+      if ("data" in errorUpdating && typeof errorUpdating.data === "object") {
+        const errorMessage = (errorUpdating.data as { message?: string })
+          ?.message;
+        setGlobalError(errorMessage || "edit failed.");
+        toast.error(errorMessage || "edit failed.", {
+          position: "top-center",
+        });
+      } else {
+        setGlobalError("An unexpected error occurred.");
+        toast.error("An unexpected error occurred.", {
+          position: "top-center",
+        });
+      }
+    }
+  }, [isSuccessUpdating, isErrorUpdating, errorUpdating]);
 
   return (
     <div className='w-full'>
@@ -187,13 +246,31 @@ export default function CreditCardForm() {
             )}
           />
 
-          <Button type='submit' className='w-full' disabled={isCreatingCard}>
-            {isCreatingCard ? (
-              <Loader2 className='animate-spin mr-2' size={16} />
+          <div className='w-full mt-5'>
+            {isCreatingCard || isUpdating ? (
+              <Button
+                disabled
+                className='flex items-center justify-center gap-1 w-full'
+                type='submit'
+              >
+                {" "}
+                <span>Please wait</span>
+                <Loader2 className='animate-spin' />
+              </Button>
             ) : (
-              "Add Card"
+              <div className='flex w-full gap-5'>
+                {!initialData ||
+                  (!type && (
+                    <Button variant={"outline"} className='w-1/2' type='submit'>
+                      <Link href='/'>Skip</Link>
+                    </Button>
+                  ))}
+                <Button className='w-1/2' type='submit'>
+                  {initialData ? "Update Card" : "Add Card"}{" "}
+                </Button>
+              </div>
             )}
-          </Button>
+          </div>
         </form>
       </Form>
     </div>

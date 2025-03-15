@@ -187,7 +187,7 @@ export default function AuthSidebar() {
       {/* Footer */}
       <div className='mt-auto space-y-4'>
         <div
-          className='flex items-center space-x-4 cursor-pointer hover:bg-gray-800 rounded-[16px] p-2' 
+          className='flex items-center space-x-4 cursor-pointer hover:bg-gray-800 rounded-[16px] p-2'
           onClick={handleLogout}
         >
           <div className='w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500'>

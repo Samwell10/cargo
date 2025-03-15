@@ -65,8 +65,6 @@ export default function CameraModal({
     };
   }, [open]);
 
-  
-
   const captureImage = () => {
     console.log("Capture image function triggered");
     if (videoRef.current && canvasRef.current) {
@@ -160,7 +158,7 @@ export default function CameraModal({
 
           {/* Display capture button or retake/proceed options */}
           {!photo ? (
-            <div className='flex justify-center bg-primary rounded-full w-10 h-10 items-center mx-auto'>
+            <div className='flex justify-center bg-primary dark:bg-white dark:text-primary text-white rounded-full w-10 h-10 items-center mx-auto'>
               {/* Camera icon */}
               <Camera
                 className='w-6 h-6'

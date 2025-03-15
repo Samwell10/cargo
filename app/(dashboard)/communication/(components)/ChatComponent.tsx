@@ -1,6 +1,5 @@
 //@ts-nocheck
 
-
 // import React, { useEffect, useState, useRef } from "react";
 // import { Mic, Video, Send } from "lucide-react";
 // import { Separator } from "@/components/ui/separator";
@@ -136,7 +135,7 @@
 //               key={index}
 //               className={`max-w-xs p-3 rounded-[16px] flex ${
 //                 (msg.sender as unknown) === username
-//                   ? "bg-primary self-end text-white"
+//                   ? "bg-primary dark:bg-white dark:text-primary text-white self-end text-white"
 //                   : "dark:bg-gray-700 self-start text-black dark:text-white border"
 //               }`}
 //             >
@@ -234,9 +233,6 @@ const ChatComponent = ({
 
   const { data } = useGetChatMessagesQuery(roomName, { skip: !roomName });
 
-
-  
-
   const connectWebSocket = (room: string) => {
     if (socket) {
       socket.close(); // Close existing WebSocket before reconnecting
@@ -272,36 +268,32 @@ const ChatComponent = ({
     }
   }, [roomName]);
 
+  useEffect(() => {
+    if (roomName) {
+      createChatRoom({ name: roomName })
+        .unwrap()
+        .catch((error) =>
+          console.error("❌ Failed to create chat room:", error)
+        );
+    }
+  }, [roomName]);
 
-   useEffect(() => {
-     if (roomName) {
-       createChatRoom({ name: roomName })
-         .unwrap()
-         .catch((error) =>
-           console.error("❌ Failed to create chat room:", error)
-         );
-     }
-   }, [roomName]);
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
-   useEffect(() => {
-     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-   }, [messages]);
+  const handleSendMessage = () => {
+    if (!socket || !message.trim()) return;
 
-   const handleSendMessage = () => {
-     if (!socket || !message.trim()) return;
+    const payload = { sender: username, message };
 
-     const payload = { sender: username, message };
+    // Optimistically update UI before WebSocket response
+    setMessages((prev) => [...prev, payload]);
 
-     // Optimistically update UI before WebSocket response
-     setMessages((prev) => [...prev, payload]);
-
-     // Send message to WebSocket
-     socket.send(JSON.stringify(payload));
-     setMessage("");
-   };
-
-
-  
+    // Send message to WebSocket
+    socket.send(JSON.stringify(payload));
+    setMessage("");
+  };
 
   useEffect(() => {
     if (data?.data) {
@@ -319,16 +311,15 @@ const ChatComponent = ({
   }, [data]);
 
   useEffect(() => {
-  return () => {
-    console.log("Cleaning up WebSocket connection...");
-    if (socket) socket.close();
-  };
-}, []);
+    return () => {
+      console.log("Cleaning up WebSocket connection...");
+      if (socket) socket.close();
+    };
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -366,7 +357,7 @@ const ChatComponent = ({
               key={index}
               className={`max-w-xs p-3 rounded-[16px] flex ${
                 (msg.sender as unknown) === username
-                  ? "bg-primary self-end text-white"
+                  ? "bg-primary dark:bg-white dark:text-primary text-white self-end"
                   : "dark:bg-gray-700 self-start text-black dark:text-white border"
               }`}
             >

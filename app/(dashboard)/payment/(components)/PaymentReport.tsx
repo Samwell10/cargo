@@ -11,36 +11,7 @@ import { ListFilter, Loader2, Upload } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
-const history = [
-  {
-    company: "Biffco Enterprises Ltd.",
-    status: "In Progress",
-    amount: "$645 USD",
-    date: "21 Desember, 2024",
-    time: "02:40 AM",
-  },
-  {
-    company: "Barone LLC.",
-    status: "Completed",
-    amount: "$745 USD",
-    date: "21 Desember, 2024",
-    time: "02:40 AM",
-  },
-  {
-    company: "Acme Co.",
-    status: "Completed",
-    amount: "$745 USD",
-    date: "21 Desember, 2024",
-    time: "02:40 AM",
-  },
-  {
-    company: "Big Kahuna Burger Ltd.",
-    status: "Completed",
-    amount: "$745 USD",
-    date: "21 Desember, 2024",
-    time: "02:40 AM",
-  },
-];
+
 
 export default function PaymentReport() {
   const { data, isLoading } = useGetBillingTransactionsQuery(undefined);

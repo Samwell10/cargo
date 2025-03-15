@@ -65,6 +65,8 @@ export const api = createApi({
     "Documents",
     "Tickets",
     "BillingTransactions",
+    "Banks",
+    "Cards",
   ],
 
   endpoints: (builder) => ({
@@ -681,6 +683,7 @@ export const api = createApi({
           console.error("CREATION failed:", err);
         }
       },
+      invalidatesTags: ["Banks"],
     }),
     createCard: builder.mutation({
       query: (credentials) => ({
@@ -700,6 +703,122 @@ export const api = createApi({
           console.error("CREATION failed:", err);
         }
       },
+      invalidatesTags: ["Cards"],
+    }),
+    getBankList: builder.query({
+      query: () => "/billing/bank-accounts/",
+      providesTags: ["Banks"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    updateBank: builder.mutation({
+      query: ({ credentials, id }) => ({
+        url: `/billing/bank-accounts/${id}/`,
+
+        method: "PATCH",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Banks"],
+    }),
+    deleteBank: builder.mutation({
+      query: (id) => ({
+        url: `/billing/bank-accounts/${id}/`,
+
+        method: "DELETE",
+
+        // body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Banks"],
+    }),
+
+    withdraw: builder.mutation({
+      query: (credentials) => ({
+        url: "/billing/withdraw/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("CREATION failed:", err);
+        }
+      },
+    }),
+
+    getCardList: builder.query({
+      query: () => "/billing/cards/",
+      providesTags: ["Cards"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    updateCard: builder.mutation({
+      query: ({ credentials, id }) => ({
+        url: `/billing/cards/${id}/`,
+
+        method: "PATCH",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Cards"],
+    }),
+    deleteCard: builder.mutation({
+      query: (id) => ({
+        url: `/billing/cards/${id}/`,
+
+        method: "DELETE",
+
+        // body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+      invalidatesTags: ["Cards"],
     }),
   }),
 });
@@ -757,4 +876,11 @@ export const {
   useGetBillingTransactionsQuery,
   useCreateBankMutation,
   useCreateCardMutation,
+  useGetBankListQuery,
+  useUpdateBankMutation,
+  useDeleteBankMutation,
+  useWithdrawMutation,
+  useGetCardListQuery,
+  useUpdateCardMutation,
+  useDeleteCardMutation,
 } = api;

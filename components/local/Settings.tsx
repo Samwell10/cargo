@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -45,9 +46,16 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import {
   useChangePasswordMutation,
+  useDeleteBankMutation,
+  useDeleteCardMutation,
+  useGetBankListQuery,
+  useGetCardListQuery,
   useUpdateProfileMutation,
 } from "@/redux/appData";
 import { toast } from "sonner";
+import BankAccount from "./auth-payment/BankAccount";
+import Withdraw from "./auth-payment/Withdraw";
+import CreditCardForm from "./auth-payment/Card";
 
 export function SettingsDrawer({
   open,
@@ -139,7 +147,7 @@ export function SettingsDrawer({
 
           {/* Content Area */}
           <div
-            className={`overflow-y-auto h-auto flex-1 p-4 bg-white dark:bg-[#1b1b1b] ${
+            className={`overflow-y-auto h-[90%] flex-1 p-4 bg-white dark:bg-[#1b1b1b] ${
               showSidebar ? "hidden" : "block"
             } md:block`}
           >
@@ -688,9 +696,52 @@ function ProfileSettings() {
 }
 
 function GetPaid() {
-  // This state determines whether the user has set up a payment method.
-  const [hasPaymentMethod, setHasPaymentMethod] = React.useState(true);
   const [hasWithdrawalHistory, setHasWithdrawalHistory] = React.useState(true);
+  const [selectedBank, setSelectedBank] = React.useState(null);
+  const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = React.useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+  const [bankToDelete, setBankToDelete] = React.useState("");
+
+  const {
+    data,
+    isLoading: isLoadingBank,
+    isError: isErrorBank,
+  } = useGetBankListQuery(undefined);
+  const hasPaymentMethod = data && data.length > 0;
+  const [deleteBank, { isLoading: isDeleting }] = useDeleteBankMutation();
+  // console.log("d", data && data)
+  const handleEdit = (bank: any) => {
+    setSelectedBank(bank);
+    setIsEditOpen(true);
+  };
+
+  const handleAdd = () => {
+    setIsAddOpen(true);
+  };
+
+  const handleWithdraw = () => {
+    setIsWithdrawOpen(true);
+  };
+
+  // Open delete modal
+  const handleDelete = (id: string) => {
+    setBankToDelete(id);
+    setIsDeleteOpen(true);
+  };
+
+  // Confirm delete
+  const confirmDelete = async () => {
+    try {
+      await deleteBank(bankToDelete);
+      toast.success("Bank deleted successfully!");
+      setIsDeleteOpen(false);
+    } catch (error) {
+      toast.error("Failed to delete bank.");
+    }
+  };
+  // console.log("g", data && data);
 
   return (
     <div className='w-[90%] mx-auto h-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white p-4 rounded-[16px]'>
@@ -713,7 +764,9 @@ function GetPaid() {
 
               {hasPaymentMethod ? (
                 // When the user has a payment method, show the Get Paid Now button.
-                <Button className='w-1/3 mt-4'>Get Paid Now</Button>
+                <Button onClick={() => handleWithdraw()} className='w-1/3 mt-4'>
+                  Get Paid Now
+                </Button>
               ) : (
                 // Otherwise, prompt the user to add a withdrawal method.
                 <div className='bg-gray-200 dark:bg-[#2B2B2B] flex flex-col items-center gap-2 rounded-[16px] p-5 mt-4'>
@@ -724,7 +777,9 @@ function GetPaid() {
                   <p>
                     It may take up to 3 days to activate your withdrawal method.
                   </p>
-                  <Button className='w-1/3 mt-4'>Add Method</Button>
+                  <Button onClick={() => handleAdd()} className='w-1/3 mt-4'>
+                    Add Method
+                  </Button>
                 </div>
               )}
             </div>
@@ -756,68 +811,177 @@ function GetPaid() {
             </div>
           </div>{" "}
         </div>
-        <div className=' w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white'>
+        <div className=' w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white '>
           <div className='flex flex-col gap-1'>
             <div className='flex items-center justify-between'>
               <h2 className='text-base font-semibold'>Withdrawal Methods</h2>
               {!hasPaymentMethod && (
-                <Button variant={"outline"}>Add Method</Button>
+                <Button onClick={() => handleAdd()} variant='outline'>
+                  Add Bank
+                </Button>
               )}
             </div>
-            {hasPaymentMethod ? (
-              <div>
-                <span className=''>
-                  {/* <h2 className='text-sm text-gray-600'>
-                    To change with withdrawal method is preferred{" "}
-                    <Button variant={"link"} className=''>
-                      edit your withdrawal schedule
-                    </Button>
-                  </h2> */}
-                </span>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <Store className='w-8 h-8' />{" "}
-                    <p className=''>
-                      Bank account ending with{" "}
-                      <span className='font-bold'>4544</span>
-                    </p>{" "}
-                    <p className='border rounded-[16px] px-2 py-1 text-gray-500 text-sm font-satoshi'>
-                      preferred
-                    </p>
-                  </div>
-                  <div className='flex items-center gap-3'>
-                    <Button
-                      variant={"ghost"}
-                      size={"sm"}
-                      className='text-primary'
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant={"ghost"}
-                      size={"sm"}
-                      className='text-red-500'
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <h2 className='font-satoshi text-base '>
-                You haven't setup any withdrawal methods yet
-              </h2>
-            )}
+            <div className='overflow-y-auto max-h-[140px]'>
+              {hasPaymentMethod ? (
+                data?.map((bank: any, index: number) => {
+                  const lastFourDigits = bank.account_number.slice(-4);
+                  const isPreferred = index === 0; // First bank is "preferred"
+
+                  return (
+                    <div key={bank.id} className='border p-3 rounded-lg mb-2'>
+                      <div className='flex items-center justify-between'>
+                        <div className='flex items-center gap-3'>
+                          <Store className='w-8 h-8' />
+                          <p>
+                            {bank.bank_name} - Bank account ending with{" "}
+                            <span className='font-bold'>{lastFourDigits}</span>
+                          </p>
+                          {isPreferred && (
+                            <p className='border rounded-[16px] px-2 py-1 text-gray-500 text-sm'>
+                              preferred
+                            </p>
+                          )}
+                        </div>
+                        <div className='flex items-center gap-3'>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            className='text-primary'
+                            onClick={() => handleEdit(bank)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            className='text-red-500'
+                            onClick={() => handleDelete(bank.id)}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <h2 className='text-base'>
+                  You haven't set up any withdrawal methods yet
+                </h2>
+              )}
+            </div>
           </div>
-        </div>{" "}
+        </div>
       </div>
+      {isEditOpen && selectedBank && (
+        <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+          <DialogContent>
+            <DialogHeader>Edit Bank Account</DialogHeader>
+            <BankAccount
+              initialData={selectedBank}
+              onClose={() => setIsEditOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {isAddOpen && (
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogContent>
+            <DialogHeader>Add Bank Account</DialogHeader>
+            <BankAccount
+              initialData={undefined}
+              onClose={() => setIsAddOpen(false)}
+              type
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {isDeleteOpen && (
+        <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+          <DialogContent>
+            <DialogHeader>Are you sure?</DialogHeader>
+            <p className='text-gray-500'>
+              This action cannot be undone. Do you want to delete this bank
+              account?
+            </p>
+            <DialogFooter>
+              <Button variant='ghost' onClick={() => setIsDeleteOpen(false)}>
+                No
+              </Button>
+              <Button
+                variant='destructive'
+                onClick={confirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Yes, delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {isWithdrawOpen && (
+        <Dialog open={isWithdrawOpen} onOpenChange={setIsWithdrawOpen}>
+          <DialogContent>
+            <DialogHeader>Withdraw</DialogHeader>
+            <Withdraw
+              banks={data}
+              onClose={() => setIsWithdrawOpen(false)}
+              isLoadingBank={isLoadingBank}
+              isErrorBank={isErrorBank}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
 
 function Billing() {
   // This state determines whether the user has set up a payment method.
-  const [hasBillingMethod, setHasBillingMethod] = React.useState(true);
+  const [selectedCard, setSelectedCard] = React.useState(null);
+  const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+  const [cardToDelete, setCardToDelete] = React.useState("");
+
+  const {
+    data,
+    isLoading: isLoadingCard,
+    isError: isErrorCard,
+  } = useGetCardListQuery(undefined);
+  const hasBillingMethod = data && data.length > 0;
+  const [deleteCard, { isLoading: isDeleting }] = useDeleteCardMutation();
+  console.log("d", data && data);
+  const handleEdit = (card: any) => {
+    setSelectedCard(card);
+    setIsEditOpen(true);
+  };
+
+  const handleAdd = () => {
+    setIsAddOpen(true);
+  };
+
+  // Open delete modal
+  const handleDelete = (id: string) => {
+    setCardToDelete(id);
+    setIsDeleteOpen(true);
+  };
+
+  // Confirm delete
+  const confirmDelete = async () => {
+    try {
+      await deleteCard(cardToDelete);
+      toast.success("Card deleted successfully!");
+      setIsDeleteOpen(false);
+    } catch (error) {
+      toast.error("Failed to delete card.");
+    }
+  };
+  // console.log("g", data && data);
 
   return (
     <div className='w-[90%] mx-auto h-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white p-4 rounded-[16px]'>
@@ -833,45 +997,57 @@ function Billing() {
           <div className='flex flex-col gap-1'>
             <h2 className='text-base font-semibold'>Manage Billing Methods</h2>
             {hasBillingMethod && (
-              <p className='text-sm text-gray-600'>
-                Add, update or remove your billing methods.
-              </p>
+              <>
+                <p className='text-sm text-gray-600'>
+                  Add, update or remove your billing methods.
+                </p>
+                <h2 className='text-sm text-gray-500 my-2'>
+                  Your primary billing method is used for all recurring payments
+                </h2>
+              </>
             )}
             {hasBillingMethod ? (
-              <div>
-                <span className=''>
-                  <h2 className='text-base font-bold mt-3'>Primary</h2>
-                  <h2 className='text-sm text-gray-500 my-2'>
-                    Your primary billing method is used for all recurring
-                    payments
-                  </h2>
-                </span>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <CreditCard className='w-5 h-5' />{" "}
-                    <p className=''>
-                      Mastercard ending with{" "}
-                      <span className='font-bold'>4544</span>
-                    </p>{" "}
+              data?.map((card: any, index: number) => {
+                const lastFourDigits = card.card_number.slice(-4);
+                const isPreferred = index === 0;
+
+                return (
+                  <div key={index}>
+                    <span className=''>
+                      {isPreferred && (
+                        <h2 className='text-base font-bold mt-3'>Primary</h2>
+                      )}
+                    </span>
+                    <div className='flex items-center justify-between'>
+                      <div className='flex items-center gap-3'>
+                        <CreditCard className='w-5 h-5' />{" "}
+                        <p className=''>
+                          {card.card_type} ending with{" "}
+                          <span className='font-bold'>{lastFourDigits}</span>
+                        </p>{" "}
+                      </div>
+                      <div className='flex items-center gap-3'>
+                        <Button
+                          variant='ghost'
+                          size='sm'
+                          className='text-primary'
+                          onClick={() => handleEdit(card)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant='ghost'
+                          size='sm'
+                          className='text-red-500'
+                          onClick={() => handleDelete(card.id)}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    </div>
                   </div>
-                  <div className='flex items-center gap-3'>
-                    <Button
-                      variant={"ghost"}
-                      size={"sm"}
-                      className='text-primary'
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant={"ghost"}
-                      size={"sm"}
-                      className='text-red-500'
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                );
+              })
             ) : (
               <>
                 <h2 className='font-satoshi text-base '>
@@ -882,12 +1058,65 @@ function Billing() {
               </>
             )}
 
-            <Button className='text-primary w-[23%]' variant={"ghost"}>
+            <Button
+              onClick={() => handleAdd()}
+              className='text-primary w-[23%]'
+              variant={"ghost"}
+            >
               <Plus className='' /> Add Billing method
             </Button>
           </div>
         </div>{" "}
       </div>
+
+      {isEditOpen && selectedCard && (
+        <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+          <DialogContent>
+            <DialogHeader>Edit Card</DialogHeader>
+            <CreditCardForm
+              initialData={selectedCard}
+              onClose={() => setIsEditOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {isAddOpen && (
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogContent>
+            <DialogHeader>Add Card</DialogHeader>
+            <CreditCardForm
+              initialData={undefined}
+              onClose={() => setIsAddOpen(false)}
+              type
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {isDeleteOpen && (
+        <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+          <DialogContent>
+            <DialogHeader>Are you sure?</DialogHeader>
+            <p className='text-gray-500'>
+              This action cannot be undone. Do you want to delete this card?
+            </p>
+            <DialogFooter>
+              <Button variant='ghost' onClick={() => setIsDeleteOpen(false)}>
+                No
+              </Button>
+              <Button
+                variant='destructive'
+                onClick={confirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Yes, delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
