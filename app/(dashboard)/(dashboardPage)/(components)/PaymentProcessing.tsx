@@ -77,7 +77,7 @@ export default function PaymentProcessing() {
         <h2 className='font-satoshi font-semibold text-black dark:text-white'>
           Payment Processing
         </h2>
-        {transactions?.length > 0 && (
+        {transactions && transactions?.length > 0 && (
           <Link href={"/payment"}>
             <Button size='sm' variant={"secondary"}>
               See more <ChevronRight />
@@ -91,14 +91,16 @@ export default function PaymentProcessing() {
         <Loader2 className='animate-spin' />
       ) : transactions?.length > 0 ? (
         <ul className='space-y-4 overflow-auto min-h-[100px]'>
-          {transactions.map((transaction: any, index: number) => (
+          {transactions?.map((transaction: any, index: number) => (
             <li
               key={transaction.id || index}
               className='flex justify-between items-center border-t pt-2 border-gray-200 dark:border-gray-700 dark:bg-[#242424]'
             >
               <div>
                 <h3 className='text-sm font-medium text-black dark:text-white'>
-                  {transaction.sender || "Unknown Sender"}
+                  {transaction?.sender?.business_name ||
+                    transaction?.sender?.name ||
+                    "Unknown Sender"}
                 </h3>
                 <p className='text-xs text-gray-500 dark:text-gray-400'>
                   {new Date(transaction.created_at).toLocaleDateString()} •{" "}

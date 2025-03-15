@@ -41,7 +41,7 @@ const Main = ({ id }: { id: string }) => {
 
   // Header information using cargo details.
   const headerBusinessName =
-    cargo.client_data?.business_name || "Unknown Business";
+    cargo.client_data?.name || "Unknown Business";
   const contractNumber = cargo.contract || "N/A";
   const cargoStatus = cargo.cargo_status || "Status Unknown";
 

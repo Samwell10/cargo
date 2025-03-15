@@ -271,7 +271,7 @@ export default function NewTicket({
                   </FormItem>
                 )}
               />
-              <Groupage
+              {/* <Groupage
                 containerUid='CTR-738501'
                 maxVolume={32000}
                 agentsData={[
@@ -286,7 +286,7 @@ export default function NewTicket({
                 ]}
                 onNext={() => console.log("Next clicked")}
                 onBack={() => console.log("Back clicked")}
-              />
+              /> */}
 
              
 

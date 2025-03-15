@@ -11,20 +11,18 @@ import { ListFilter, Loader2, Upload } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
-
-
 export default function PaymentReport() {
   const { data, isLoading } = useGetBillingTransactionsQuery(undefined);
   return (
     <div className=''>
-      <Tabs defaultValue='active' className=''>
+      <Tabs defaultValue='history' className=''>
         <TabsList className='bg-transparent '>
-          <TabsTrigger
+          {/* <TabsTrigger
             className='data-[state=active]:shadow-none'
             value='active'
           >
             Active Payment
-          </TabsTrigger>
+          </TabsTrigger> */}
           <TabsTrigger
             className='data-[state=active]:shadow-none'
             value='history'
@@ -33,7 +31,7 @@ export default function PaymentReport() {
           </TabsTrigger>
         </TabsList>
         <Separator />
-        <TabsContent value='active'>
+        {/* <TabsContent value='active'>
           <div className=' col-span-12'>
             {isLoading ? (
               <Loader2 className='animate-spin' />
@@ -45,7 +43,7 @@ export default function PaymentReport() {
               />
             )}{" "}
           </div>
-        </TabsContent>
+        </TabsContent> */}
 
         <TabsContent value='history'>
           <div className='border rounded-[16px] p-2 flex flex-col gap-3 dark:bg-[#1F1F1F]'>
@@ -121,7 +119,11 @@ export default function PaymentReport() {
                     >
                       {/* Sender Info */}
                       <div className='flex flex-col gap-2'>
-                        <p className='font-semibold'>{item.sender}</p>
+                        <p className='font-semibold'>
+                          {item?.sender?.business_name ||
+                            item?.sender?.name ||
+                            "unknown sender"}
+                        </p>
                         <p className='text-sm text-[#191919] dark:text-gray-300'>
                           {new Date(item.created_at).toLocaleDateString()}{" "}
                           {new Date(item.created_at).toLocaleTimeString()}

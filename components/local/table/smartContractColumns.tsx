@@ -47,7 +47,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
       const freightAgentData = row.original?.freight_agent_data || {};
 
       const clientName =
-        clientData?.business_name || clientData?.name || "Unknown Client";
+        clientData?.name || clientData?.name || "Unknown Client";
       const freightAgentName =
         freightAgentData?.name || "Unknown Freight Agent";
 

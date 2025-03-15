@@ -147,6 +147,7 @@ export default function NewPayment({
       toast.success(`Payment Successful`, {
         position: "top-center",
       });
+      setOpen(false);
     } else if (isErrorPayment) {
       if ("data" in errorPayment && typeof errorPayment.data === "object") {
         const errorMessage = (errorPayment.data as { message?: string })
@@ -271,7 +272,7 @@ export default function NewPayment({
                                       contract?.freight_agent_data || {};
 
                                     const clientName =
-                                      clientData?.business_name ||
+                                      clientData?.name ||
                                       clientData?.name ||
                                       "Unknown Client";
                                     const freightAgentName =

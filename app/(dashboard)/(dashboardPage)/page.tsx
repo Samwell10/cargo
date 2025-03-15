@@ -42,8 +42,7 @@ console.log("stats", stats);
     } else if (user.role === "AGENT") {
       // Return contracts where the status is SIGNED_BY_CLIENT
       return (
-        contract.freight_agent === user.id &&
-        (contract.status !== "DRAFT" || contract.status !== "PENDING")
+        contract.freight_agent === user.id 
       );
     }
     return false;
