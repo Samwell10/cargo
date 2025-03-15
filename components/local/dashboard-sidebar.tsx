@@ -32,10 +32,9 @@ import { useGetChatRoomsQuery, useGetDashStatsQuery } from "@/redux/appData";
 export function DashboardSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const {  data, error} = useGetDashStatsQuery(undefined);
+  const { data, error } = useGetDashStatsQuery(undefined);
 
-
-  console.log("stat", data)
+  console.log("stat", data);
   const {
     data: allRooms,
     isLoading,
@@ -68,10 +67,16 @@ export function DashboardSidebar() {
   ];
 
   const ticketItems = [
-    { title: "New", badge: data?.data?.ticket_status_counts?.new},
-    { title: "In Progress", badge:  data?.data?.ticket_status_counts?.in_progress       },
-    { title: "Complete", badge:  data?.data?.ticket_status_counts?.completed},
-    { title: "Pending Payment", badge:  data?.data?.ticket_status_counts?.pending_payment},
+    { title: "New", badge: data?.data?.ticket_status_counts?.new },
+    {
+      title: "In Progress",
+      badge: data?.data?.ticket_status_counts?.in_progress,
+    },
+    { title: "Complete", badge: data?.data?.ticket_status_counts?.completed },
+    {
+      title: "Pending Payment",
+      badge: data?.data?.ticket_status_counts?.pending_payment,
+    },
   ];
 
   return (
