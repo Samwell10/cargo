@@ -23,6 +23,13 @@ import NewTicket from "@/app/(dashboard)/tickets/(components)/NewTicket";
 import Link from "next/link";
 import { format } from "date-fns";
 
+
+const priorityColors: Record<string, string> = {
+  HIGH: "bg-[#FD6321]",      // Red for High priority
+  MEDIUM: "bg-[#E9EB60]", // Yellow for Medium priority
+  LOW: "bg-[#4759FF]",      // Blue for Low priority
+};
+
 // Helper function to get initials from name
 function getInitials(name: string | undefined) {
   if (!name) return "NA";
@@ -61,14 +68,15 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
   {
     accessorKey: "ticket_type",
     header: "Type",
+    size: undefined,
     cell: ({ row }) => {
       const type = row.getValue("ticket_type") as keyof typeof typeIcons;
       const TypeIcon = typeIcons[type] || File;
 
       return (
-        <span className='flex items-center justify-center gap-2 rounded-[16px] border py-1'>
+        <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[8px]  whitespace-nowrap'>
           <TypeIcon className='w-3 h-3' />
-          <p className='text-xs'>{type.replace("_", " ")}</p>
+          <p className='text-[12px] font-[500] capitalize'>{type.replace("_", " ").toLowerCase()}</p>
         </span>
       );
     },
@@ -99,13 +107,32 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
   //   },
   // },
   {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const priority = row.getValue("priority_level") as string;
+      const colorClass = priorityColors[priority] || "bg-gray-400";
+      return(
+        <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
+          <span className={`w-2 h-2 rounded-full bg-[#4759FF52]`} />
+          <p className="text-[12px] font-[500] capitalize">{row.getValue("status").toLowerCase()}</p>
+        </span>
+      )
+    },
+  },
+  {
     accessorKey: "priority_level",
     header: "Priority",
-    cell: ({ row }) => (
-      <span className='flex items-center justify-center gap-2 rounded-[16px] border p-1'>
-        {row.getValue("priority_level")}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const priority = row.getValue("priority_level") as string;
+      const colorClass = priorityColors[priority] || "bg-gray-400";
+      return(
+        <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
+          <span className={`w-2 h-2 rounded-full ${colorClass}`} />
+          <p className="text-[12px] font-[500] capitalize">{row.getValue("priority_level").toLowerCase()}</p>
+        </span>
+      )
+    },
   },
   // {
   //   accessorKey: "assignee",

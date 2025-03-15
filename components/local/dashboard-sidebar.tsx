@@ -27,12 +27,15 @@ import { Separator } from "@/components/ui/separator";
 import { usePathname } from "next/navigation";
 import { SettingsDrawer } from "./Settings";
 import { useState } from "react";
-import { useGetChatRoomsQuery } from "@/redux/appData";
+import { useGetChatRoomsQuery, useGetDashStatsQuery } from "@/redux/appData";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const {  data, error} = useGetDashStatsQuery(undefined);
 
+
+  console.log("stat", data)
   const {
     data: allRooms,
     isLoading,
@@ -65,9 +68,10 @@ export function DashboardSidebar() {
   ];
 
   const ticketItems = [
-    { title: "New", badge: 5 },
-    { title: "In Progress", badge: 3 },
-    { title: "Complete", badge: 8 },
+    { title: "New", badge: data?.data?.ticket_status_counts?.new},
+    { title: "In Progress", badge:  data?.data?.ticket_status_counts?.in_progress       },
+    { title: "Complete", badge:  data?.data?.ticket_status_counts?.completed},
+    { title: "Pending Payment", badge:  data?.data?.ticket_status_counts?.pending_payment},
   ];
 
   return (

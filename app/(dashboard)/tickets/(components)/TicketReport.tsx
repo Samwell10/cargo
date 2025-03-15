@@ -5,7 +5,7 @@ import { ticketColumns } from "@/components/local/table/ticketColumns";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // import { ITicket } from "@/lib/types";
-import { useGetTicketQuery } from "@/redux/appData";
+import { useGetTicketQuery} from "@/redux/appData";
 import { Loader2 } from "lucide-react";
 import React from "react";
 
@@ -155,6 +155,7 @@ import React from "react";
 
 export default function TicketReport() {
   const { isLoading, data } = useGetTicketQuery(undefined);
+ 
   console.log("tickets", data && data);
   return (
     <div className=''>
@@ -187,7 +188,9 @@ export default function TicketReport() {
         <TabsContent value='ticket'>
           <div className=' col-span-12'>
             {isLoading ? (
-              <Loader2 className='animate-spin' />
+              <div className="w-full h-40vh flex items-center justify-center">
+                <Loader2 className='animate-spin' />
+              </div>
             ) : (
               <DataTable
                 title={"Ticket"}

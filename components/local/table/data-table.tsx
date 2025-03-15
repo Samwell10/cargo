@@ -164,7 +164,7 @@ export function DataTable<TData, TValue>({
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className='text-gray-900 dark:text-gray-200'
+                      className='text-gray-900 dark:text-gray-200  whitespace-nowrap px-2'
                     >
                       {flexRender(
                         cell.column.columnDef.cell,

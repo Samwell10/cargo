@@ -582,6 +582,11 @@ export const api = createApi({
       providesTags: ["Tickets"],
       headers: { "Content-Type": "application/json" },
     }),
+    getTicketStats: builder.query({
+      query: () => "/ticket/ticket-stats/",
+      providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
     createTicket: builder.mutation({
       query: (credentials) => {
         const formData = new FormData();
@@ -866,6 +871,7 @@ export const {
   useGetNotificationQuery,
   useCreateTicketMutation,
   useGetTicketQuery,
+  useGetTicketStatsQuery,
   useGetSkipperMessagesQuery,
   useGetSkipperRoomsQuery,
   useGetTicketCarriersQuery,
