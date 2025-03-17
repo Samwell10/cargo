@@ -141,11 +141,11 @@ export default function RecentActivity() {
   }));
 
   return (
-    <div className='p-4 rounded-[16px] border bg-white dark:bg-[#1f1f1f] dark:border-gray-700'>
+    <div className='h-full space-y-4 '>
       {/* Header */}
       <div className='flex justify-between items-center mb-4'>
         <div className='flex items-center gap-2'>
-          <h2 className='font-satoshi font-semibold text-gray-900 dark:text-gray-100'>
+          <h2 className='font-satoshi font-[600] text-[16px] text-gray-900 dark:text-gray-100'>
             Recent Activity
           </h2>
           <span className='text-sm bg-blue-500 text-white rounded-full px-2 py-0.5'>
@@ -176,19 +176,19 @@ export default function RecentActivity() {
           {activities.map((activity: any) => {
             const IconComponent = activity.icon;
             return (
-              <li key={activity.id} className='flex items-start gap-4'>
+              <li key={activity.id} className='flex items-center gap-4 mb-[19px]'>
                 {/* Icon */}
-                <div className='flex-shrink-0 p-2 bg-gray-100 dark:bg-[#242424] rounded-lg'>
-                  <IconComponent className='h-6 w-6 text-gray-500 dark:text-gray-300' />
+                <div className='w-[64px] h-[64px] flex items-center justify-center bg-[#FAFAFA] border border-[#EAECF0] dark:bg-[#242424] rounded-lg'>
+                  <IconComponent className=' text-gray-500 dark:text-gray-300' />
                 </div>
                 {/* Details */}
                 <div className='flex-1'>
                   <div className='flex justify-between items-center'>
-                    <h3 className='text-sm font-medium text-gray-900 dark:text-gray-100'>
+                    <h3 className='text-[16px] font-[500] font-satoshi text-gray-900 dark:text-gray-100'>
                       {activity.title}
                     </h3>
                   </div>
-                  <p className='text-sm text-gray-500 dark:text-gray-400'>
+                  <p className='text-[14px] text-gray-500 font-[400] dark:text-gray-400'>
                     {activity.description}
                   </p>
                 </div>

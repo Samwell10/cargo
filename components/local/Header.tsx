@@ -79,21 +79,18 @@ export default function Header({
   };
 
   return (
-    <div className='flex items-center justify-between p-3 w-full bg-secondary   sticky top-0 dark:bg-[#161616] z-50'>
+    <div className='flex items-center justify-between p-3 px-[24px] w-full sticky top-0 bg-white dark:bg-[#1B1B1B] z-50'>
       {/* Search Bar */}
-      <h1 className='hidden md:block text-[24px] font-bold text-[#161616] dark:text-gray-300 font-satoshi'>
-        cargopaid
-      </h1>
       <Menu
         onClick={() => setOpenSidebar(!openSidebar)}
         className='w-6 h-6 cursor-pointer md:hidden'
       />
-      <div className='relative flex items-center lg:w-1/3 w-1/2'>
+      <div className='relative flex items-center lg:w-1/3 w-3/10'>
         <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />
         <Input
           type='text'
           placeholder='Search'
-          className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dar2:placeholder-gray-500'
+          className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dark:placeholder-gray-500'
         />
       </div>
 

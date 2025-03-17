@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
+import tailwindcssScrollbar from "tailwind-scrollbar";
 import { PluginAPI } from "tailwindcss/types/config";
 
 
@@ -82,7 +83,7 @@ export default {
 			}
 		}
 	},
-	plugins: [tailwindcssAnimate,
+	plugins: [tailwindcssAnimate,tailwindcssScrollbar,
 		function ({ addUtilities, theme }: PluginAPI) {
 			const newUtilities = {
 				'.no-scrollbar::-webkit-scrollbar': {

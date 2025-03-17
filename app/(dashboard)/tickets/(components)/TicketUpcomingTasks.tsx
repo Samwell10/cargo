@@ -5,9 +5,9 @@ import { Input } from "@/components/ui/input";
 
 export default function TicketUpcomingTasks({ ticket }: { ticket: ITicket }) {
   return (
-    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-lg shadow-md border dark:border-gray-700'>
+    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-[24px] border border-[#F1F1F1] dark:border-gray-700'>
       <div className='flex items-center justify-between mb-4'>
-        <h2 className='text-lg font-semibold'>
+        <h2 className='text-[18px] font-[500] font-satoshi'>
           Upcoming Task{" "}
           <span className='text-blue-500 text-sm'>
             {ticket?.upcomingTasks?.length}
@@ -17,7 +17,6 @@ export default function TicketUpcomingTasks({ ticket }: { ticket: ITicket }) {
           <Plus size={14} /> Add New Task
         </Button>
       </div>
-
       {/* Task List */}
       <div className='space-y-4'>
         {ticket?.upcomingTasks?.map((task, index) => (

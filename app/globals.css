@@ -16,11 +16,20 @@
   font-style: normal;
 }
 
+@theme {
+  --font-satoshi: "Satoshi"; 
+  --font-interDisplay: "Inter-Display";
+}
+
+
 body {
   font-family: "Inter-Display", sans-serif;
   
 }
 
+.content::-webkit-scrollbar{
+  width: 0px;
+}
 /* For WebKit browsers (Chrome, Edge, Safari) */
 ::-webkit-scrollbar {
   width: 2px;

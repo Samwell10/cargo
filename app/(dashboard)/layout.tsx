@@ -14,29 +14,28 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
-    <div className='grid grid-rows-[auto,1fr] grid-cols-1 min-h-screen'>
-      {/* Fixed Header */}
-      {/* <header className=' '> */}
-      <Header
-        openSidebar={openSidebar}
-        setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
-        open={open}
-        setOpen={(open) => setOpen(open)}
-      />
-
+    <div className='grid grid-cols-[auto,1fr] py-[8px] px-[8px] min-h-screen bg-secondary dark:bg-[#161616] overflow-hidden'>
       <SidebarProvider
-        className='bg-secondary'
+        className=''
         openSidebar={openSidebar}
       >
         <DashboardSidebar />
+      </SidebarProvider>
+      <div className='bg-white dark:bg-[#1B1B1B] rounded-[24px] h-[97.5vh] overflow-scroll scrollbar-none content'>
+        <Header
+          openSidebar={openSidebar}
+          setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
+          open={open}
+          setOpen={(open) => setOpen(open)}
+        />
         <div
-          className={`transition-all duration-300 rounded-t-[16px] p-2 w-full ${
+          className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${
             open && !isMobile ? "mr-[25%]" : ""
           }`}
         >
           {children}
         </div>
-      </SidebarProvider>
+      </div>
     </div>
   );
 }

@@ -14,7 +14,7 @@ export function TicketOwnerDetails({
   document: File | undefined;
 }) {
   return (
-    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-lg shadow-md border dark:border-gray-700'>
+    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-[24px] border border-[#F1F1F1] dark:border-gray-700'>
       <div className='flex items-center gap-4 mb-4'>
         {/* User Avatar */}
         <div className='w-10 h-10 flex items-center justify-center bg-gray-400 dark:bg-gray-700 text-white rounded-full text-sm font-semibold'>

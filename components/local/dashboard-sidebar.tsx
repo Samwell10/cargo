@@ -75,8 +75,17 @@ export function DashboardSidebar() {
   ];
 
   return (
-    <Sidebar>
-      <SidebarContent className='bg-[#fafafa] dark:bg-[#161616]'>
+    <Sidebar className="-my-[50px]">
+      <SidebarContent className='bg-secondary dark:bg-[#161616]'>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <h1 className='hidden md:block text-[24px] font-satoshi text-[#161616] dark:text-gray-300'>
+                cargopaid
+              </h1>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -128,7 +137,7 @@ export function DashboardSidebar() {
             <SidebarMenu>
               {ticketItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <div className='flex items-center justify-between w-full px-2'>
+                  <div className='flex items-center justify-between w-full px-2 mb-[14px]'>
                     <span>{item.title}</span>
                     <span className='bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-1 rounded-full'>
                       {item.badge}
@@ -141,7 +150,7 @@ export function DashboardSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className='bg-[#fafafa] dark:bg-[#161616]'>
+      <SidebarFooter className='bg-secondary dark:bg-[#161616]'>
         <div className='space-y-4'>
           <div
             onClick={() => setOpen(!open)}

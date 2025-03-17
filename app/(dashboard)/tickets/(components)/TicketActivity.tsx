@@ -4,8 +4,8 @@ import { format } from "date-fns";
 
 export default function TicketActivity({ ticket }: { ticket: ITicket }) {
   return (
-    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-lg shadow-md border dark:border-gray-700'>
-      <h2 className='text-lg font-semibold mb-4'>Ticket Activity</h2>
+    <div className='bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-[24px] border border-[#F1F1F1] dark:border-gray-700'>
+      <h2 className='text-[18px] font-[500] font-satoshi mb-4'>Ticket Activity</h2>
       <div className='relative space-y-6'>
         {ticket?.ticketActivity?.map((activity, index) => (
           <div key={index} className='flex items-start relative'>

@@ -71,7 +71,7 @@ export default function PaymentProcessing() {
     useGetBillingTransactionsQuery(undefined);
 
   return (
-    <div className='p-4 bg-white dark:bg-[#1F1F1F] rounded-[16px] space-y-4 border dark:border-gray-700'>
+    <div className='h-full space-y-4'>
       {/* Header */}
       <div className='flex justify-between items-center'>
         <h2 className='font-satoshi font-semibold text-black dark:text-white'>
@@ -90,11 +90,11 @@ export default function PaymentProcessing() {
       {isLoading ? (
         <Loader2 className='animate-spin' />
       ) : transactions?.length > 0 ? (
-        <ul className='space-y-4 overflow-auto min-h-[100px]'>
+        <ul className='space-y-4 h-[85%] overflow-y-auto scrollbar-thin scrollbar-thumb-[#161616] scrollbar-track-[#F6F6F6]'>
           {transactions?.map((transaction: any, index: number) => (
             <li
               key={transaction.id || index}
-              className='flex justify-between items-center border-t pt-2 border-gray-200 dark:border-gray-700 dark:bg-[#242424]'
+              className='flex justify-between items-center border p-[16px] border-[#EAECF0] rounded-[16px] dark:border-gray-700 dark:bg-[#242424]'
             >
               <div>
                 <h3 className='text-sm font-medium text-black dark:text-white'>
@@ -103,20 +103,27 @@ export default function PaymentProcessing() {
                     "Unknown Sender"}
                 </h3>
                 <p className='text-xs text-gray-500 dark:text-gray-400'>
-                  {new Date(transaction.created_at).toLocaleDateString()} •{" "}
+                {new Date(transaction.created_at).toLocaleDateString('en-US', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric',
+                })} •{" "}
                   {new Date(transaction.created_at).toLocaleTimeString()}
                 </p>
               </div>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full inline-block mt-1 ${
-                  transaction.status === "PENDING"
-                    ? "text-yellow-500 bg-yellow-100 dark:bg-yellow-900"
-                    : transaction.status === "RECEIVED"
-                    ? "text-green-500 bg-green-100 dark:bg-green-900"
-                    : "text-red-500 bg-red-100 dark:bg-red-900"
-                }`}
+                className={`capitalize flex items-center gap-2 text-xs font-medium p-[5px] rounded-full border border-[#EAECF0]`}
               >
-                {transaction.status}
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    transaction.status === "PENDING"
+                      ? "bg-[#4759FF]"
+                      : transaction.status === "RECEIVED"
+                      ? "bg-[#129E85]"
+                      : "bg-red-500 "
+                  }`}
+                />
+                {transaction.status.toLowerCase()}
               </span>
               <p className='text-sm font-semibold text-black dark:text-white'>
                 ${transaction.amount || "0.00"} USD

@@ -436,6 +436,7 @@ import { ITicket } from "@/lib/types";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator"
 import TicketSummary from "./TicketSummary";
 import TicketActivity from "./TicketActivity";
 import TicketTimestamps from "./TicketTimestamps";
@@ -478,25 +479,26 @@ export default function ViewTicket({
       <SheetContent
         className={`${
           screen ? "md:w-2/3 w-full" : "lg:w-1/3 md:w-1/2 w-3/4"
-        } rounded-[16px] overflow-hidden h-full flex flex-col`}
+        } rounded-[16px] overflow-hidden h-[97%] flex flex-col mt-3`}
       >
         {/* Header */}
-        <div className='sticky top-0 flex items-center justify-between  p-3 border-b border-gray-700'>
+        <div className='sticky top-0 flex items-center justify-between p-3'>
           <div className='flex items-center gap-2'>
-            <span className='text-lg font-semibold'>
+            <span className='text-[24px] font-[500] font-satoshi'>
               #{currentTicket.ticket_uid}
             </span>
+            <Separator className='mx-2 w-[1px] h-[28]' />
             <button
               onClick={handlePrev}
               disabled={currentIndex === 0}
-              className='p-1 rounded-md bg-gray-800 hover:bg-gray-700'
+              className='w-[35px] h-[35px] flex items-center justify-center border border-[#EAECF0 rounded-[50%] bg-[#FAFAFA] hover:bg-[#FAFAFA] text-[#1D1D1D] hover:text-[#1D1D1D]'
             >
               <ChevronDown size={16} className='' />
             </button>
             <button
               onClick={handleNext}
               disabled={currentIndex === tickets.length - 1}
-              className='p-1 rounded-md bg-gray-800 hover:bg-gray-700'
+              className='w-[35px] h-[35px] flex items-center justify-center border border-[#EAECF0] rounded-[50%] bg-[#FAFAFA] hover:bg-[#FAFAFA] text-[#1D1D1D] hover:text-[#1D1D1D]'
             >
               <ChevronUp size={16} className='' />
             </button>
@@ -507,19 +509,19 @@ export default function ViewTicket({
           <div className='flex items-center gap-2'>
             <button
               onClick={() => setScreen(!screen)}
-              className='p-1 rounded-md bg-gray-800 hover:bg-gray-700'
+              className='w-[35px] h-[35px] flex items-center justify-center border border-[#EAECF0] rounded-[50%] bg-[#FAFAFA] hover:bg-[#FAFAFA] text-[#1D1D1D] hover:text-[#1D1D1D]'
             >
               {screen ? (
-                <Minimize2 size={16} className='text-white' />
+                <Minimize2 size={16} className='text-[#1D1D1D]' />
               ) : (
-                <Maximize2 size={16} className='text-white' />
+                <Maximize2 size={16} className='text-[#1D1D1D]' />
               )}
             </button>
             <button
               onClick={() => setOpen(false)}
-              className='p-1 rounded-md bg-gray-800 hover:bg-gray-700'
+              className='w-[35px] h-[35px] flex items-center justify-center border border-[#EAECF0] rounded-[50%] bg-[#FAFAFA] hover:bg-[#FAFAFA]  hover:text-[#1D1D1D]'
             >
-              <X size={16} className='text-white' />
+              <X size={16} className='text-[#1D1D1D]' />
             </button>
           </div>
         </div>
