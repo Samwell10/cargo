@@ -23,11 +23,10 @@ import NewTicket from "@/app/(dashboard)/tickets/(components)/NewTicket";
 import Link from "next/link";
 import { format } from "date-fns";
 
-
 const priorityColors: Record<string, string> = {
-  HIGH: "bg-[#FD6321]",      // Red for High priority
+  HIGH: "bg-[#FD6321]", // Red for High priority
   MEDIUM: "bg-[#E9EB60]", // Yellow for Medium priority
-  LOW: "bg-[#4759FF]",      // Blue for Low priority
+  LOW: "bg-[#4759FF]", // Blue for Low priority
 };
 
 // Helper function to get initials from name
@@ -76,7 +75,9 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
       return (
         <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[8px]  whitespace-nowrap'>
           <TypeIcon className='w-3 h-3' />
-          <p className='text-[12px] font-[500] capitalize'>{type.replace("_", " ").toLowerCase()}</p>
+          <p className='text-[12px] font-[500] capitalize'>
+            {type.replace("_", " ").toLowerCase()}
+          </p>
         </span>
       );
     },
@@ -110,12 +111,11 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const priority = row.getValue("priority_level") as string;
-      const colorClass = priorityColors[priority] || "bg-gray-400";
+      const status = row.getValue("status") as string;
       return(
         <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
           <span className={`w-2 h-2 rounded-full bg-[#4759FF52]`} />
-          <p className="text-[12px] font-[500] capitalize">{row.getValue("status").toLowerCase()}</p>
+          <p className="text-[12px] font-[500] capitalize">{status.toLowerCase()}</p>
         </span>
       )
     },
@@ -126,12 +126,14 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
     cell: ({ row }) => {
       const priority = row.getValue("priority_level") as string;
       const colorClass = priorityColors[priority] || "bg-gray-400";
-      return(
+      return (
         <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
           <span className={`w-2 h-2 rounded-full ${colorClass}`} />
-          <p className="text-[12px] font-[500] capitalize">{row.getValue("priority_level").toLowerCase()}</p>
+          <p className='text-[12px] font-[500] capitalize'>
+            {priority.toLowerCase()}
+          </p>
         </span>
-      )
+      );
     },
   },
   // {
@@ -153,20 +155,20 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
   //     );
   //   },
   // },
- {
-  accessorKey: "created_at",
-  header: "Creation Time",
-  cell: ({ row }) => {
-    const created_at = row.getValue("created_at") as string;
+  {
+    accessorKey: "created_at",
+    header: "Creation Time",
+    cell: ({ row }) => {
+      const created_at = row.getValue("created_at") as string;
 
-    // Format the date using `date-fns`
-    const formattedDate = created_at
-      ? format(new Date(created_at), "dd MMM yyyy, HH:mm")
-      : "N/A";
+      // Format the date using `date-fns`
+      const formattedDate = created_at
+        ? format(new Date(created_at), "dd MMM yyyy, HH:mm")
+        : "N/A";
 
-    return <span>{formattedDate}</span>;
+      return <span>{formattedDate}</span>;
+    },
   },
-},
   // {
   //   accessorKey: "documents",
   //   header: "Documents",
