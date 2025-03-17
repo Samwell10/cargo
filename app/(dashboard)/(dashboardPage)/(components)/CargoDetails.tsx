@@ -90,7 +90,7 @@ export default function CargoDetails() {
   };
 
   return (
-    <div className="h-full space-y-4  bg-bottom bg-no-repeat bg-cover">
+    <div className="h-full space-y-4 bg-bottom bg-no-repeat bg-cover">
       {/* Header */}
       <div className='flex justify-between items-center'>
         <div className="flex items-center gap-4">
