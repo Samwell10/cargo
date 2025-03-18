@@ -121,13 +121,19 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     header: "Document",
     cell: ({ row }) => {
       const documentUrl = row.original.document;
-      const filename = documentUrl.split("/").pop();
+      if(documentUrl == null){
+        return 
+      };
+      const filename = documentUrl?.split("/").pop();
+      
       const handleDownload = () => {
-        const strippedUrl = row.original.document.replace(
-          /^\/?image\/upload\//,
-          ""
-        );
-        window.open(strippedUrl, "_blank");
+        if(documentUrl){
+          const strippedUrl = row.original.document.replace(
+            /^\/?image\/upload\//,
+            ""
+          );
+          window.open(strippedUrl, "_blank");
+        };
       };
       return (
         <div

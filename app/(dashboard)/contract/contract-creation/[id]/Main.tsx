@@ -281,46 +281,47 @@ const Main = ({ uid }: { uid: string }) => {
   };
 
   return (
-    <div className='flex flex-col min-h-[95vh] dark:bg-gray-900 text-gray-800 dark:text-gray-100'>
-      {/* Breadcrumb */}
-      <div className='text-gray-500 dark:text-gray-400 text-sm mb-4'>
-        Contracts /{" "}
-        <span className='text-gray-800 dark:text-gray-100 font-medium'>
+    <div className='flex flex-col  dark:bg-gray-900 text-gray-800 dark:text-gray-100'>
+      <div className="min-h-[68vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#161616] scrollbar-track-[#F6F6F6]">
+        {/* Breadcrumb */}
+        <div className='text-gray-500 dark:text-gray-400 text-sm mb-4'>
+          Contracts /{" "}
+          <span className='text-gray-800 dark:text-gray-100 font-medium'>
+            Contract Creation
+          </span>
+        </div>
+
+        {/* Title */}
+        <h2 className='text-xl lg:text-2xl font-medium font-satoshi mb-6'>
           Contract Creation
-        </span>
-      </div>
+        </h2>
 
-      {/* Title */}
-      <h2 className='text-xl lg:text-2xl font-medium font-satoshi mb-6'>
-        Contract Creation
-      </h2>
-
-      {/* Step Navigation */}
-      <div className='grid grid-cols-4 items-center space-x-5 mb-6 justify-center w-[90%] mx-auto'>
-        {forms.map((form, index) => (
-          <div key={index} className='flex items-center space-x-2'>
-            <div
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-xl ${
-                index === step
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
-              }`}
-            >
-              {form.icon}
+        {/* Step Navigation */}
+        <div className='flex items-center gap-16 space-x-5 mb-6 justify-center w-[100%] mx-auto'>
+          {forms.map((form, index) => (
+            <div key={index} className='flex items-center space-x-2'>
+              <div
+                className={`w-[48px] h-[48px] flex items-center justify-center rounded-[12px] text-lg ${
+                  index === step
+                    ? "bg-white text-black border border-[#000000] dark:bg-gray-700 dark:text-gray-300"
+                    : "bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                }`}
+              >
+                {form.icon}
+              </div>
+              <p className='dark:text-gray-300'> {form.title}</p>
+              {index < forms.length - 1 && (
+                <div className='w-10 h-px bg-gray-300 dark:bg-gray-700'></div>
+              )}
             </div>
-            <p className='dark:text-gray-300'> {form.title}</p>
-            {index < forms.length - 1 && (
-              <div className='w-10 h-px bg-gray-300 dark:bg-gray-700'></div>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      {/* Step Content */}
-      <div className='p-6 flex-grow bg-white dark:bg-gray-800'>
-        {forms[step].component}
+        {/* Step Content */}
+        <div className='p-6 px-28 flex-grow bg-white dark:bg-gray-800'>
+          {forms[step].component}
+        </div>
       </div>
-
       {/* Navigation Buttons */}
       <Separator className='my-6 dark:bg-gray-700' />
       <div className='mt-auto flex justify-end gap-5 py-4'>
