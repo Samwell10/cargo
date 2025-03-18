@@ -454,8 +454,8 @@ function ProfileSettings() {
       lastName: user.last_name || "",
       phoneNumber: user.phone_number || "",
       profileImage: user.profile_image || null,
-      address: user.business?.[0]?.address || "",
-      name: user.business?.[0]?.name || "",
+      address: Array.isArray(user.business) ? user.business[0]?.address || "" : user.business?.address || "",
+      name: Array.isArray(user.business) ? user.business[0]?.name || "" : user.business?.name || "",
       role: user.role,
     });
   }, [user, form]);

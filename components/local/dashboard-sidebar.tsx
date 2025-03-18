@@ -85,7 +85,7 @@ export function DashboardSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              <h1 className='hidden md:block text-[24px] font-satoshi text-[#161616] dark:text-gray-300'>
+              <h1 className='hidden md:block ml-[10px] text-[24px] font-satoshi text-[#161616] dark:text-gray-300'>
                 cargopaid
               </h1>
             </SidebarMenu>
@@ -142,7 +142,7 @@ export function DashboardSidebar() {
             <SidebarMenu>
               {ticketItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <div className='flex items-center justify-between w-full px-2 mb-[14px]'>
+                  <div className='flex items-center justify-between w-full px-2 mb-[14px] ml-[6px]'>
                     <span>{item.title}</span>
                     <span className='bg-gray-200 text-gray-800 text-xs font-semibold px-2 py-1 rounded-full'>
                       {item.badge}
