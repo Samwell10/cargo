@@ -218,9 +218,9 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
               <DropdownMenuItem onClick={() => setOpenView(true)}>
                 View Ticket
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setOpenEdit(true)}>
+              {/* <DropdownMenuItem onClick={() => setOpenEdit(true)}>
                 Edit
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               <DropdownMenuItem className='text-red-500'>
                 Delete
               </DropdownMenuItem>

@@ -577,6 +577,10 @@ export const api = createApi({
       query: () => `/cargo_admin/notifications/`,
       headers: { "Content-Type": "application/json" },
     }),
+    getNews: builder.query({
+      query: () => `/cargo_admin/news/`,
+      headers: { "Content-Type": "application/json" },
+    }),
     getTicket: builder.query({
       query: () => `/ticket/`,
       providesTags: ["Tickets"],
@@ -635,6 +639,11 @@ export const api = createApi({
       providesTags: ["Tickets"],
       headers: { "Content-Type": "application/json" },
     }),
+    getTicketActivityLog: builder.query({
+      query: (id) => `/ticket/${id}/activity-logs/`,
+      providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
     getSkipperRooms: builder.query({
       query: () => "/skipper/chatrooms/",
       // providesTags: ["ChatRooms"],
@@ -642,6 +651,10 @@ export const api = createApi({
     }),
     getSkipperMessages: builder.query({
       query: (room_name) => `/skipper/chatroom/messages/${room_name}/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getBalance: builder.query({
+      query: () => `/billing/balance/`,
       headers: { "Content-Type": "application/json" },
     }),
     payment: builder.mutation({
@@ -889,4 +902,7 @@ export const {
   useGetCardListQuery,
   useUpdateCardMutation,
   useDeleteCardMutation,
+  useGetNewsQuery,
+  useGetTicketActivityLogQuery,
+  useGetBalanceQuery
 } = api;

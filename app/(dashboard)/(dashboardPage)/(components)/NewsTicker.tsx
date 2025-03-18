@@ -13,6 +13,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import { useGetNewsQuery } from "@/redux/appData";
 
 interface Stats {
   air_freight: number;
@@ -32,17 +33,22 @@ const newsItems: string[] = [
 
 export const NewsTicker: React.FC = () => {
   const [currentNewsIndex, setCurrentNewsIndex] = useState<number>(0);
-
+  const {
+      data: news,
+      isLoading,
+      isError,
+    } = useGetNewsQuery(undefined);
+    console.log("this is news", news)
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentNewsIndex((prevIndex) => (prevIndex + 1) % newsItems.length);
-    }, 3000); // Change news every 30 seconds
+    }, 30000); // Change news every 30 seconds
 
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="w-full h-[40px] rounded-[16px] border border-[#F1F1F1] dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
+    <div className="w-full h-[60px] p- rounded-[16px] bg-secondary border border-[#F1F1F1] dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
      <AnimatePresence mode='sync'>
         <motion.div
           key={currentNewsIndex}
@@ -50,9 +56,20 @@ export const NewsTicker: React.FC = () => {
           animate={{ y: "0%", opacity: 1 }}
           exit={{ y: "-100%", opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="text-lg font-[500] px-4 font-satoshi text-black dark:text-white"
+          className="font-[500] px-4 font-satoshi text-black flex items-center gap-5 dark:text-white"
         >
-          {newsItems[currentNewsIndex]}
+          <img
+            className="w-8 h-8 rounded-full"
+            src={news?.data[currentNewsIndex].image}
+          ></img>
+          <div>
+            <h2 className="text-[14px] font-[500] font-satoshi text-black dark:text-white">
+              {news?.data[currentNewsIndex].title}
+            </h2>
+            <p className="text-[10px] font-satoshi text-black dark:text-white">
+              {news?.data[currentNewsIndex].content}
+            </p>
+          </div>
         </motion.div>
       </AnimatePresence>
     </div>

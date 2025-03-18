@@ -30,23 +30,38 @@ export default function TicketSummary({ ticket }: { ticket: ITicket }) {
     LOW: "bg-[#129E8514]",
   };
   const statusColorMap: Record<string, string> = {
-    New: "bg-gray-400",
-    "In Progress": "bg-blue-500",
-    Completed: "bg-green-500",
+    NEW: "bg-[#FD6321]",
+    OPEN: "bg-[#4759FF]",
+    PENDING_PAYMENT:"bg-[#129E85]",
+    CLOSED: "bg-green-500",
   };
+  const statusbgColorMap: Record<string, string> = {
+    NEW: "bg-[#FD632152]",
+    OPEN: "bg-[#4757E814]",
+    PENDING_PAYMENT:"bg-[#129E8514]",
+    CLOSED: "bg-green-200",
+  };
+
 
   return (
     <div className='w-full bg-white dark:bg-[#111] text-black dark:text-white p-4 rounded-[24px] border border-[#F1F1F1] dark:border-gray-700'>
       {/* Title & Status */}
       <div className='flex items-center gap-2'>
         <h2 className='text-[24px] font-[500] font-satoshi'>{ticket.name}</h2>
-        <Badge
-          className={`text-xs px-2 py-1 rounded-full ${
-            statusColorMap[ticket.status]
-          }`}
-        >
-          {ticket.status}
-        </Badge>
+        <div
+            className={`w-fit text-xs flex items-center gap-1 bg-[transparent] dark:bg-gray-800 p-[8px] border border-[#EAECF0] rounded-[999px]`}
+          >
+            <div className={`w-2 h-2 rounded-[50%] flex items-center justify-center ${
+                  statusbgColorMap[ticket.status]
+                }`}>
+              <div className={`w-1 h-1 rounded-[50%] ${
+                  statusColorMap[ticket.status]
+                }`}
+              >
+              </div>
+            </div>
+            <span className='text-black capitalize'>{ticket.status.toLowerCase()}</span>
+          </div>
       </div>
 
       {/* Ticket Info Grid */}

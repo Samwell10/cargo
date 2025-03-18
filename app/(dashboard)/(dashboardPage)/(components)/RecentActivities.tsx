@@ -178,7 +178,7 @@ export default function RecentActivity() {
             return (
               <li key={activity.id} className='flex items-center gap-4 mb-[19px]'>
                 {/* Icon */}
-                <div className='w-[64px] h-[64px] flex items-center justify-center bg-[#FAFAFA] border border-[#EAECF0] dark:bg-[#242424] rounded-lg'>
+                <div className='w-[50px] h-[50px] flex items-center justify-center bg-[#FAFAFA] border border-[#EAECF0] dark:bg-[#242424] rounded-lg'>
                   <IconComponent className=' text-gray-500 dark:text-gray-300' />
                 </div>
                 {/* Details */}

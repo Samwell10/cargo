@@ -38,17 +38,29 @@ export default function TicketUpcomingTasks({ ticket }: { ticket: ITicket }) {
       </div>
 
       {/* Task Input */}
-      <div className='mt-4 p-3 bg-gray-200 dark:bg-gray-800 rounded-lg flex items-center gap-2'>
+      <div className='mt-4 p-3 bg-gray-200 dark:bg-gray-800 rounded-lg flex flex-col gap-2'>
         <Input
-          placeholder='Type and press enter'
-          className='flex-1 bg-transparent border-none focus:ring-0 text-black dark:text-white placeholder-gray-500'
+          placeholder='Type your task...'
+          className='bg-transparent border-none focus:ring-0 text-black dark:text-white placeholder-gray-500'
+          // value={taskText}
+          // onChange={(e) => setTaskText(e.target.value)}
         />
-        <Button variant='ghost' size='sm'>
-          Cancel
-        </Button>
-        <Button variant='default' size='sm'>
-          Create
-        </Button>
+        <Input
+          type='datetime-local'
+          className='bg-transparent border-none focus:ring-0 text-gray-500 dark:text-white placeholder-gray-500'
+          // value={dueDate}
+          // onChange={(e) => setDueDate(e.target.value)}
+        />
+        <div className='flex items-center gap-2'>
+          <Button variant='ghost' size='sm' 
+          // onClick={() => { setTaskText(""); setDueDate(""); }}
+          >
+            Cancel
+          </Button>
+          <Button variant='default' size='sm'>
+            Create
+          </Button>
+        </div>
       </div>
     </div>
   );

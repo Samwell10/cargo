@@ -48,6 +48,7 @@ import {
   useChangePasswordMutation,
   useDeleteBankMutation,
   useDeleteCardMutation,
+  useGetBalanceQuery,
   useGetBankListQuery,
   useGetCardListQuery,
   useUpdateProfileMutation,
@@ -130,7 +131,7 @@ export function SettingsDrawer({
       ${
         activeTab === item.key
           ? "text-primary font-semibold border rounded-[16px] p-2"
-          : "text-black dark:text-white"
+          : "text-black dark:text-white p-2"
       }
     `}
                   onClick={() => {
@@ -429,6 +430,7 @@ function ProfileSettings() {
   const [showPhoneInput, setShowPhoneInput] = React.useState(false);
   const [uploadedFile, setUploadedFile] = React.useState<File | null>(null);
   const user = useSelector((state: RootState) => state.user);
+  console.log("user", user);
 
   const form = useForm({
     resolver: zodResolver(profileSchema),
@@ -437,8 +439,8 @@ function ProfileSettings() {
       lastName: user.last_name || "",
       phoneNumber: user.phone_number || "",
       profileImage: user.profile_image || null,
-      address: user.business.address || "",
-      name: user.business.name || "",
+      address: Array.isArray(user.business) ? user.business[0]?.address || "" : user.business?.address || "",
+      name: Array.isArray(user.business) ? user.business[0]?.name || "" : "",
       role: user.role, // Add role here
     },
   });
@@ -452,8 +454,8 @@ function ProfileSettings() {
       lastName: user.last_name || "",
       phoneNumber: user.phone_number || "",
       profileImage: user.profile_image || null,
-      address: user.business.address || "",
-      name: user.business.name || "",
+      address: user.business?.[0]?.address || "",
+      name: user.business?.[0]?.name || "",
       role: user.role,
     });
   }, [user, form]);
@@ -703,7 +705,8 @@ function GetPaid() {
   const [isWithdrawOpen, setIsWithdrawOpen] = React.useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [bankToDelete, setBankToDelete] = React.useState("");
-
+  const {data:balance, isLoading, isError} = useGetBalanceQuery(undefined);
+  console.log("balance", balance)
   const {
     data,
     isLoading: isLoadingBank,
@@ -754,11 +757,11 @@ function GetPaid() {
       <Separator className='my-5' />
       <div className='flex flex-col gap-3'>
         <div className='flex flex-col gap-3 lg:flex-row w-full'>
-          <div className='lg:w-1/2 w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white'>
+          <div className='w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white'>
             <div className='flex flex-col gap-1'>
               <h2 className='text-base font-semibold'>Available Balance</h2>
               <h2 className='text-primary text-[20px] font-satoshi font-semibold'>
-                $0.00
+                ${balance?.data?.balance}
               </h2>
               <p className='text-sm'>+$0.00 pending</p>
 
@@ -784,32 +787,6 @@ function GetPaid() {
               )}
             </div>
           </div>
-          <div className='lg:w-1/2 w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white'>
-            <div className='flex flex-col gap-1'>
-              <h2 className='text-base font-semibold'>Last Withdrawal</h2>
-              {hasWithdrawalHistory ? (
-                <>
-                  <h2 className='text-sm text-gray-600'>
-                    <span className='font-bold text-gray-900'>$20.00</span> to
-                    bank account ending with{" "}
-                    <span className='font-bold text-gray-900'>4544</span>
-                  </h2>
-                  <p className='text-sm'>Feb 25, 2026</p>
-
-                  <Button
-                    variant={"link"}
-                    className='mt-4 underline w-1/2 ml-2'
-                  >
-                    View Transaction History
-                  </Button>
-                </>
-              ) : (
-                <h2 className='font-satoshi text-base '>
-                  You haven't made any withdrawals yet
-                </h2>
-              )}
-            </div>
-          </div>{" "}
         </div>
         <div className=' w-full border rounded-[16px] p-5 bg-white dark:bg-[#1F1F1F] text-black dark:text-white '>
           <div className='flex flex-col gap-1'>

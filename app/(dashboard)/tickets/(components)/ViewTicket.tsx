@@ -573,13 +573,13 @@ export default function ViewTicket({
                 lastUpdate={currentTicket.lastUpdate}
                 created_at={currentTicket.created_at}
               />
-              <TicketOwnerDetails
+              {/* <TicketOwnerDetails
                 name={currentTicket.company}
                 company={currentTicket.company}
                 document={currentTicket.documents}
                 languagePreference={currentTicket.languagePreference}
                 preferredContactInfo={currentTicket.preferredContactInfo}
-              />
+              /> */}
               <TicketDescription description={currentTicket.description} />
             </div>
             <div className={`space-y-3 ${screen ? "md:w-1/2 w-full" : "w-full"}`}>
