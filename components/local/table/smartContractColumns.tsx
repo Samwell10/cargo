@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ISmartContract } from "@/lib/types";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontalIcon } from "lucide-react";
+import { MoreHorizontalIcon, FileDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -33,6 +33,19 @@ import { RootState } from "@/redux/store";
 
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
+
+
+
+const priorityColors: Record<string, string> = {
+  FAILED: "bg-[#FD6321]", // Red for High priority
+  SIGNED_BY_CLIENT: "bg-[#129E85]", // Yellow for Medium priority
+  PENDING: "bg-[#4759FF]", // Blue for Low priority
+};
+const prioritybgColors: Record<string, string> = {
+  FAILED: "bg-[#FD632152]", // Red for High priority
+  SIGNED_BY_CLIENT: "bg-[#129E8514]", // Yellow for Medium priority
+  PENDING: "bg-[#4759FF52]", // Blue for Low priority
+};
 
 export const smartContractColumns: ColumnDef<ISmartContract>[] = [
   {
@@ -66,7 +79,8 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
     header: "Status",
     cell: ({ row }) => {
       const status = row.getValue("status") as string; // Ensure it's a string
-
+      const colorClass = priorityColors[status] || "bg-gray-400";
+      const bgcolorClass = prioritybgColors[status] || "bg-gray-400";
       // Define a mapping of statuses to colors
       const statusColorMap: Record<string, string> = {
         DRAFT: "status_blue",
@@ -89,24 +103,58 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
           type='button'
           className='flex items-center gap-2 rounded-[16px]'
         >
-          <Image
-            src={`/images/${statusColor}.png`}
-            width={10}
-            height={10}
-            alt=''
-          />
+          <div className={`w-3 h-3 rounded-full flex items-center justify-center ${bgcolorClass}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${colorClass}`} />
+          </div>
           {capitalizedStatus}
         </Button>
       );
     },
   },
-
   {
     accessorKey: "milestone",
     header: "Milestone",
     cell: ({ row }) => <MilestoneCell contractUid={row.original.uid} />,
   },
-
+  {
+    accessorKey: "document",
+    header: "Document",
+    cell: ({ row }) => {
+      const documentUrl = row.original.document;
+      const filename = documentUrl.split("/").pop();
+      const handleDownload = () => {
+        const strippedUrl = row.original.document.replace(
+          /^\/?image\/upload\//,
+          ""
+        );
+        window.open(strippedUrl, "_blank");
+      };
+      return (
+        <div
+          onClick={handleDownload}
+          className='w-[auto] flex items-center overflow-hidden p-[12px] gap-4 rounded-[999px] bg-[#FAFAFA] border border-[#EAECF0]'
+        >
+          <div className={`w-[32px] h-[32px] rounded-full flex items-center justify-center bg-[#FFFFFF] border border-[#EAECF0]`}>
+            <FileDown className="w-3 h-3"/>
+          </div>
+          {filename}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "created_at",
+    header: "Created",
+    cell: ({ row }) => {
+      return(
+        <p> {new Date(row.original.created_at).toLocaleDateString('en-US', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        })}</p>
+      )
+    }
+  },
   // {
   //   accessorKey: "document",
   //   header: "Document",

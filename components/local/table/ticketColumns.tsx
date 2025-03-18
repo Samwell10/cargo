@@ -28,6 +28,11 @@ const priorityColors: Record<string, string> = {
   MEDIUM: "bg-[#E9EB60]", // Yellow for Medium priority
   LOW: "bg-[#4759FF]", // Blue for Low priority
 };
+const prioritybgColors: Record<string, string> = {
+  HIGH: "bg-[#FD632152]", // Red for High priority
+  MEDIUM: "bg-[#E9EB6052]", // Yellow for Medium priority
+  LOW: "bg-[#4759FF52]", // Blue for Low priority
+};
 
 // Helper function to get initials from name
 function getInitials(name: string | undefined) {
@@ -114,7 +119,9 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
       const status = row.getValue("status") as string;
       return(
         <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
-          <span className={`w-2 h-2 rounded-full bg-[#4759FF52]`} />
+          <div className={`w-3 h-3 rounded-full flex items-center justify-center bg-[#4759FF52]`}>
+            <span className={`w-1.5 h-1.5 rounded-full bg-[#4759FF]`} />
+          </div>
           <p className="text-[12px] font-[500] capitalize">{status.toLowerCase()}</p>
         </span>
       )
@@ -126,9 +133,12 @@ export const ticketColumns: ColumnDef<ITicket>[] = [
     cell: ({ row }) => {
       const priority = row.getValue("priority_level") as string;
       const colorClass = priorityColors[priority] || "bg-gray-400";
+      const bgcolorClass = prioritybgColors[priority] || "bg-gray-400";
       return (
         <span className='w-fit flex items-center gap-2 rounded-[999px] border p-[7px]'>
-          <span className={`w-2 h-2 rounded-full ${colorClass}`} />
+          <div className={`w-3 h-3 rounded-full flex items-center justify-center ${bgcolorClass}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${colorClass}`} />
+          </div>
           <p className='text-[12px] font-[500] capitalize'>
             {priority.toLowerCase()}
           </p>

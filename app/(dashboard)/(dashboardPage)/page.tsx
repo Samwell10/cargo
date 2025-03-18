@@ -1,6 +1,7 @@
 "use client";
 import {
   ChevronRight,
+  Loader2,
   Plane,
   Sailboat,
   TrendingDown,
@@ -49,7 +50,12 @@ console.log("stats", stats);
     return false;
   });
 
-   if (isLoadingStats) return <div>Loading statistics...</div>;
+   if (isLoadingStats) return 
+    <div className="w-full h-90vh flex flex-col items-center justify-center">
+      <Loader2 className='animate-spin' />
+      <p className="font-satoshi font-[500] text-[16px]">Loading....</p>
+    </div>
+  ;
    if (isErrorStats || !stats) return <div>Error loading statistics.</div>;
 
    // Destructure the stats from the response.
