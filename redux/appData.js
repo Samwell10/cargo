@@ -596,6 +596,14 @@ export const api = createApi({
       providesTags: ["Tickets"],
       headers: { "Content-Type": "application/json" },
     }),
+    updateTaskStatus: builder.mutation({
+      query: ({ id, taskId, isCompleted }) => ({
+        url: `/ticket/${id}/tasks/${taskId}/`,
+        method: "PATCH",
+        body: { is_completed: isCompleted },
+      }),
+      invalidatesTags: ["Tickets"],
+    }),
     createTicketTask: builder.mutation({
       query: ({credentials, id}) => ({
         url: `/ticket/${id}/tasks/`,
@@ -930,5 +938,6 @@ export const {
   useGetTicketActivityLogQuery,
   useGetBalanceQuery,
   useCreateTicketTaskMutation,
-  useGetTicketTaskQuery
+  useGetTicketTaskQuery,
+  useUpdateTaskStatusMutation
 } = api;
