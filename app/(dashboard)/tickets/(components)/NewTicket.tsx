@@ -221,7 +221,7 @@ export default function NewTicket({
       <SheetContent
         className={`${
           screen ? "w-3/4" : "w-1/2"
-        } rounded-[16px] overflow-hidden h-full flex flex-col`}
+        } rounded-[16px] overflow-hidden h-[97%] mt-3 flex flex-col`}
       >
         {/* Fixed Header */}
         <div className='sticky top-0 flex items-center justify-between bg-white dark:bg-[#111] text-black dark:text-white p-3 border-b border-gray-300 dark:border-gray-700'>

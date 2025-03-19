@@ -592,7 +592,7 @@ export const api = createApi({
       headers: { "Content-Type": "application/json" },
     }),
     getTicketTask: builder.query({
-      query: (id) => "/ticket/${id}/tasks/",
+      query: (id) => `/ticket/${id}/tasks/`,
       providesTags: ["Tickets"],
       headers: { "Content-Type": "application/json" },
     }),
