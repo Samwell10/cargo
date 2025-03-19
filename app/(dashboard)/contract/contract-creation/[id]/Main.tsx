@@ -282,7 +282,7 @@ const Main = ({ uid }: { uid: string }) => {
 
   return (
     <div className='flex flex-col  dark:bg-gray-900 text-gray-800 dark:text-gray-100'>
-      <div className="min-h-[68vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#161616] scrollbar-track-[#F6F6F6]">
+      <div className="">
         {/* Breadcrumb */}
         <div className='text-gray-500 dark:text-gray-400 text-sm mb-4'>
           Contracts /{" "}
@@ -318,7 +318,7 @@ const Main = ({ uid }: { uid: string }) => {
         </div>
 
         {/* Step Content */}
-        <div className='p-6 px-28 flex-grow bg-white dark:bg-gray-800'>
+        <div className='p-6 px-28 flex-grow h-[46vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#161616] scrollbar-track-[#F6F6F6] dark:bg-gray-800'>
           {forms[step].component}
         </div>
       </div>

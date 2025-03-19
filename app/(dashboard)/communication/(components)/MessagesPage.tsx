@@ -102,13 +102,31 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   //   //   };
   //   // }
   // }, [socket, refetch]);
+  // useEffect(() => {
+  //   if (socket) {
+  //     socket.onmessage = (event) => {
+  //       try {
+  //         const newMessage = JSON.parse(event.data);
+  
+  //         // Ensure message is not duplicated
+  //         setMessages((prev) => {
+  //           const exists = prev.some((msg) => msg.id === newMessage.id);
+  //           return exists ? prev : [...prev, newMessage];
+  //         });
+  
+  //         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  //       } catch (error) {
+  //         console.error("Failed to parse WebSocket message:", error);
+  //       }
+  //     };
+  //   }
+  // }, [socket]);
+
   useEffect(() => {
     if (socket) {
-      socket.onmessage = (event) => {
+      const handleMessage = (event: MessageEvent) => {
         try {
           const newMessage = JSON.parse(event.data);
-  
-          // Ensure message is not duplicated
           setMessages((prev) => {
             const exists = prev.some((msg) => msg.id === newMessage.id);
             return exists ? prev : [...prev, newMessage];
@@ -119,8 +137,14 @@ const MessagesPage = ({ room }: { room: string | null }) => {
           console.error("Failed to parse WebSocket message:", error);
         }
       };
+  
+      socket.onmessage = handleMessage;
+  
+      return () => {
+        socket.onmessage = null; // Cleanup to prevent multiple listeners
+      };
     }
-  }, [socket]);
+  }, [socket]);d
   const { data: chatMessages } = useGetChatMessagesQuery(roomName, {
     skip: !roomName,
   });
@@ -154,18 +178,18 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     setSocket(ws);
   };
 
-  useEffect(() => {
-    if (roomName) {
-      createChatRoom({ name: roomName })
-        .unwrap()
-        .then(() => {
-          connectWebSocket(roomName);
-        })
-        .catch((error) =>
-          console.error("❌ Failed to create chat room:", error)
-        );
-    }
-  }, [roomName]);
+  // useEffect(() => {
+  //   if (roomName) {
+  //     createChatRoom({ name: roomName })
+  //       .unwrap()
+  //       .then(() => {
+  //         connectWebSocket(roomName);
+  //       })
+  //       .catch((error) =>
+  //         console.error("❌ Failed to create chat room:", error)
+  //       );
+  //   }
+  // }, [roomName]);
 
   // useEffect(() => {
   //   if (roomName) {
@@ -176,6 +200,19 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   //       );
   //   }
   // }, [roomName]);
+
+  useEffect(() => {
+    if (!socket && roomName) { // Ensure only one socket instance
+      createChatRoom({ name: roomName })
+        .unwrap()
+        .then(() => {
+          connectWebSocket(roomName);
+        })
+        .catch((error) =>
+          console.error("❌ Failed to create chat room:", error)
+        );
+    }
+  }, [roomName]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -201,32 +238,55 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   // };
   const handleSendMessage = () => {
     if (!socket || !message.trim()) return;
-  
+
     const newMessage = {
-      id: Date.now().toString(), // Temporary unique ID
-      sender:  `${firstName} ${lastName}`,
+      id: Date.now().toString(), 
+      sender: `${firstName} ${lastName}`,
       message,
       timestamp: new Date().toISOString(),
-      profile_image: "", // Adjust if needed
+      profile_image: "", 
     };
-  
-    setMessages((prev) => [...prev, newMessage]); // Optimistic update
+
+    setMessages((prev) => {
+      const exists = prev.some((msg) => msg.message === newMessage.message);
+      return exists ? prev : [...prev, newMessage];
+    });
+
     socket.send(JSON.stringify(newMessage));
     setMessage("");
-  
+
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+  // useEffect(() => {
+  //   if (chatMessages?.data) {
+  //     setMessages(
+  //       chatMessages.data.map((msg: Message) => ({
+  //         id: msg.id,
+  //         sender: `${msg.sender.first_name} ${msg.sender.last_name}`,
+  //         message: msg.content,
+  //         timestamp: msg.timestamp,
+  //         profile_image: msg.sender.profile_image,
+  //       }))
+  //     );
+  //   }
+  // }, [chatMessages]);
+  
   useEffect(() => {
     if (chatMessages?.data) {
-      setMessages(
-        chatMessages.data.map((msg: Message) => ({
+      setMessages((prev) => {
+        const newMessages = chatMessages.data.map((msg: Message) => ({
           id: msg.id,
           sender: `${msg.sender.first_name} ${msg.sender.last_name}`,
           message: msg.content,
           timestamp: msg.timestamp,
           profile_image: msg.sender.profile_image,
-        }))
-      );
+        }));
+  
+        return [...prev, ...newMessages].reduce((unique, msg) => {
+          if (!unique.some((m) => m.id === msg.id)) unique.push(msg);
+          return unique;
+        }, []);
+      });
     }
   }, [chatMessages]);
   useEffect(() => {

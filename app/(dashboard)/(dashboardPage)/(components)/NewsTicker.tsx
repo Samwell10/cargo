@@ -42,13 +42,13 @@ export const NewsTicker: React.FC = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentNewsIndex((prevIndex) => (prevIndex + 1) % newsItems.length);
-    }, 30000); // Change news every 30 seconds
+    }, 20000); // Change news every 30 seconds
 
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="w-full h-[60px] p- rounded-[16px] bg-secondary border border-[#F1F1F1] dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
+    <div className="w-full h-[60px] p- rounded-[16px] bg-secondary border border-[#F1F1F1] flex items-center dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
      <AnimatePresence mode='sync'>
         <motion.div
           key={currentNewsIndex}
@@ -66,9 +66,9 @@ export const NewsTicker: React.FC = () => {
             <h2 className="text-[14px] font-[500] font-satoshi text-black dark:text-white">
               {news?.data[currentNewsIndex].title}
             </h2>
-            <p className="text-[10px] font-satoshi text-black dark:text-white">
+            {/* <p className="text-[10px] font-satoshi text-black dark:text-white">
               {news?.data[currentNewsIndex].content}
-            </p>
+            </p> */}
           </div>
         </motion.div>
       </AnimatePresence>

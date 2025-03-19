@@ -172,7 +172,7 @@ export default function NewPayment({
       {/* <SheetTrigger>
       {" "}
       </SheetTrigger> */}
-      <SheetContent className='w-1/2 rounded-[16px] overflow-hidden h-full flex flex-col'>
+      <SheetContent className='w-1/2 rounded-[16px] overflow-hidden h-[97%] mt-3 flex flex-col'>
         <div className='sticky top-0 flex items-center justify-between bg-white dark:bg-[#111] text-black dark:text-white p-3 border-b border-gray-300 dark:border-gray-700'>
           {/* Left Section: Ticket ID & Expand/Collapse */}
           <SheetTitle>New Payment</SheetTitle>

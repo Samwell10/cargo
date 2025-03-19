@@ -16,20 +16,14 @@ export default function PaymentReport() {
   return (
     <div className=''>
       <Tabs defaultValue='history' className=''>
-        <TabsList className='bg-transparent '>
-          {/* <TabsTrigger
-            className='data-[state=active]:shadow-none'
-            value='active'
-          >
-            Active Payment
-          </TabsTrigger> */}
+        {/* <TabsList className='bg-transparent '>
           <TabsTrigger
             className='data-[state=active]:shadow-none'
             value='history'
           >
             Payment History
           </TabsTrigger>
-        </TabsList>
+        </TabsList> */}
         <Separator />
         {/* <TabsContent value='active'>
           <div className=' col-span-12'>
@@ -100,52 +94,46 @@ export default function PaymentReport() {
 
             <div className='space-y-4'>
               {data?.length > 0 ? (
-                data.map((item: any, index: any) => {
+                data.map((transaction: any, index: any) => {
                   // Set colors based on payment status
-                  let statusColor = "status_gray"; // Default for completed/cancelled
-                  if (item.status === "PENDING") statusColor = "status_yellow";
-                  if (item.status === "In Progress")
-                    statusColor = "status_blue";
-
                   return (
-                    <div
-                      key={index}
-                      className={`border p-2 rounded-[16px] flex justify-between items-center dark:bg-[#242424] ${
-                        item.status === "PENDING" ||
-                        item.status === "In Progress"
-                          ? "border-yellow-500"
-                          : "border-gray-500"
-                      }`}
-                    >
-                      {/* Sender Info */}
-                      <div className='flex flex-col gap-2'>
-                        <p className='font-semibold'>
-                          {item?.sender?.business_name ||
-                            item?.sender?.name ||
-                            "unknown sender"}
-                        </p>
-                        <p className='text-sm text-[#191919] dark:text-gray-300'>
-                          {new Date(item.created_at).toLocaleDateString()}{" "}
-                          {new Date(item.created_at).toLocaleTimeString()}
-                        </p>
-                      </div>
-
-                      {/* Status and Amount */}
-                      <div className='flex items-center gap-3'>
-                        <span className='flex items-center gap-2 rounded-[16px] border p-1'>
-                          <Image
-                            src={`/images/${statusColor}.png`}
-                            width={10}
-                            height={10}
-                            alt=''
-                          />
-                          {item.status}
-                        </span>
-                        <p className='font-semibold'>
-                          ${parseFloat(item.amount).toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
+                    <li
+              key={transaction.id || index}
+              className='flex justify-between items-center border p-[16px] border-[#EAECF0] rounded-[16px] dark:border-gray-700 dark:bg-[#242424]'
+            >
+              <div>
+                <h3 className='text-sm font-medium text-black dark:text-white'>
+                  {transaction?.sender?.business_name ||
+                    transaction?.sender?.name ||
+                    "Unknown Sender"}
+                </h3>
+                <p className='text-xs text-gray-500 dark:text-gray-400'>
+                {new Date(transaction.created_at).toLocaleDateString('en-US', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric',
+                })} •{" "}
+                  {new Date(transaction.created_at).toLocaleTimeString()}
+                </p>
+              </div>
+              <span
+                className={`capitalize flex items-center gap-2 text-xs font-medium p-[5px] rounded-full border border-[#EAECF0]`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    transaction.status === "PENDING"
+                      ? " bg-red-500"
+                      : transaction.status === "RECEIVED"
+                      ? "bg-[#4759FF]"
+                      : " bg-[#129E85]"
+                  }`}
+                />
+                {transaction.status.toLowerCase()}
+              </span>
+              <p className='text-sm font-semibold text-black dark:text-white'>
+                ${transaction.amount || "0.00"} USD
+              </p>
+            </li>
                   );
                 })
               ) : (

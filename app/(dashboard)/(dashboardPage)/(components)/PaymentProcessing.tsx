@@ -117,10 +117,10 @@ export default function PaymentProcessing() {
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     transaction.status === "PENDING"
-                      ? "bg-[#4759FF]"
+                      ? " bg-red-500"
                       : transaction.status === "RECEIVED"
-                      ? "bg-[#129E85]"
-                      : "bg-red-500 "
+                      ? "bg-[#4759FF]"
+                      : " bg-[#129E85]"
                   }`}
                 />
                 {transaction.status.toLowerCase()}

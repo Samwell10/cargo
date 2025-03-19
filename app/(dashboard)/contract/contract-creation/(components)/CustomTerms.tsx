@@ -15,7 +15,7 @@ import React, { useEffect, useImperativeHandle, useState } from "react";
 import { ChildFormRef } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Loader2, PlusIcon, TrashIcon, TriangleAlert } from "lucide-react";
-
+import { ChevronDown } from "lucide-react";
 import { useGetContractTermsQuery } from "@/redux/appData";
 
 const formSchema = z.object({
@@ -47,7 +47,7 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
     });
 
     const [selectedTerms, setSelectedTerms] = useState<string[]>([]);
-
+    const [showCustomTerms, setShowCustomTerms] = useState(false);
     const { data, isLoading, isError } = useGetContractTermsQuery(undefined);
 
     const {
@@ -115,7 +115,7 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
 
     const predefinedTerms = data ? data : [];
     return (
-      <div className='w-full'>
+      <div className='w-full h-full '>
         <Form {...form}>
           <form className='space-y-4'>
             {isLoading ? (
@@ -128,7 +128,7 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
               />
             )}
             {/* Custom Terms */}
-            {fields.map((field, index) => (
+            {showCustomTerms && fields.map((field, index) => (
               <div
                 key={field.id}
                 className='border p-3 rounded-md flex flex-col space-y-2 relative'
@@ -183,7 +183,10 @@ const CustomTerms = React.forwardRef<ChildFormRef, CustomTermsProps>(
               type='button'
               variant='secondary'
               className='flex items-center space-x-2'
-              onClick={() => append({ description: "" })}
+              onClick={() => {
+                setShowCustomTerms(true);
+                append({ description: "" });
+              }}
             >
               <PlusIcon className='w-5 h-5' />
               <span>Add More</span>
@@ -231,10 +234,10 @@ function Test({
                 checked={selectedTerms.includes(term.id)}
                 onChange={() => toggleSelect(term.id)}
               />
-              <span className='font-semibold'>{term.name}</span>
+              <span className='font-[400] text-[14px] capitalize'>{term.name.replace(/_/g, ' ').toLowerCase()}</span>
             </label>
             <button type='button' onClick={() => toggleExpand(term.id)}>
-              🔽
+              <ChevronDown/> 
             </button>
           </div>
           {expanded === term.id && (

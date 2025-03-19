@@ -591,6 +591,30 @@ export const api = createApi({
       providesTags: ["Tickets"],
       headers: { "Content-Type": "application/json" },
     }),
+    getTicketTask: builder.query({
+      query: (id) => "/ticket/${id}/tasks/",
+      providesTags: ["Tickets"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    createTicketTask: builder.mutation({
+      query: ({credentials, id}) => ({
+        url: `/ticket/${id}/tasks/`,
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
     createTicket: builder.mutation({
       query: (credentials) => {
         const formData = new FormData();
@@ -904,5 +928,7 @@ export const {
   useDeleteCardMutation,
   useGetNewsQuery,
   useGetTicketActivityLogQuery,
-  useGetBalanceQuery
+  useGetBalanceQuery,
+  useCreateTicketTaskMutation,
+  useGetTicketTaskQuery
 } = api;
