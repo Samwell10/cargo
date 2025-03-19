@@ -144,7 +144,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
         socket.onmessage = null; // Cleanup to prevent multiple listeners
       };
     }
-  }, [socket]);d
+  }, [socket]);
   const { data: chatMessages } = useGetChatMessagesQuery(roomName, {
     skip: !roomName,
   });
