@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useResetPasswordMutation, useVerifyEmailMutation } from "@/redux/appData";
@@ -20,7 +20,10 @@ export default function ResetPage({
 }) {
   const router = useRouter();
   const [globalError, setGlobalError] = useState<string>("");
-
+    const [showPassword, setShowPassword] = useState({
+        new: false,
+        confirm: false,
+    });
   const [resetPassword, { isLoading}] =
     useResetPasswordMutation();
   // const [requestNewLink, { isLoading: isLoadingNewLink }] =
@@ -76,51 +79,81 @@ export default function ResetPage({
                 onSubmit={form.handleSubmit(onSubmit)}
                 className='space-y-2'
               >
-                <div className='flex md:flex-row flex-col items-center w-full gap-3'>
-                  <FormField
-                    control={form.control}
-                    name='newPassword'
-                    render={({ field }) => (
-                      <FormItem className='w-full'>
-                        <FormLabel className='font-semibold text-base'>
-                          New Password
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            className='w-full '
-                            type='text'
-                            placeholder='first name'
-                            autoComplete='off'
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                {/* <div className='flex md:flex-row flex-col items-center w-full gap-3'> */}
+                    {/* New Password */}
+                    <FormField
+                        control={form.control}
+                        name='newPassword'
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>New Password</FormLabel>
+                            <FormControl>
+                            <div className='relative'>
+                                <Input
+                                type={showPassword.new ? "text" : "password"}
+                                placeholder='Enter new password'
+                                {...field}
+                                />
+                                <button
+                                type='button'
+                                className='absolute right-3 top-1/2 transform -translate-y-1/2'
+                                onClick={() =>
+                                    setShowPassword({
+                                    ...showPassword,
+                                    new: !showPassword.new,
+                                    })
+                                }
+                                >
+                                {showPassword.new ? (
+                                    <EyeOff className='w-5 h-5 text-gray-500' />
+                                ) : (
+                                    <Eye className='w-5 h-5 text-gray-500' />
+                                )}
+                                </button>
+                            </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
 
-                  <FormField
-                    control={form.control}
-                    name='confirmPassword'
-                    render={({ field }) => (
-                      <FormItem className='w-full'>
-                        <FormLabel className='font-semibold text-base'>
-                          Confirm Password
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            className='w-full '
-                            type='text'
-                            placeholder='last name'
-                            autoComplete='off'
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                    {/* Confirm Password */}
+                    <FormField
+                        control={form.control}
+                        name='confirmPassword'
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Confirm Password</FormLabel>
+                            <FormControl>
+                            <div className='relative'>
+                                <Input
+                                type={showPassword.confirm ? "text" : "password"}
+                                placeholder='Confirm new password'
+                                {...field}
+                                />
+                                <button
+                                type='button'
+                                className='absolute right-3 top-1/2 transform -translate-y-1/2'
+                                onClick={() =>
+                                    setShowPassword({
+                                    ...showPassword,
+                                    confirm: !showPassword.confirm,
+                                    })
+                                }
+                                >
+                                {showPassword.confirm ? (
+                                    <EyeOff className='w-5 h-5 text-gray-500' />
+                                ) : (
+                                    <Eye className='w-5 h-5 text-gray-500' />
+                                )}
+                                </button>
+                            </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                {/* </div> */}
           
                 <div className='w-full mt-5'>
                   {isLoading ? (
