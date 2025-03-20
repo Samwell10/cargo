@@ -217,13 +217,13 @@ export default function SignUpPage() {
                       render={({ field }) => (
                         <FormItem className='w-full'>
                           <FormLabel className='font-semibold text-base'>
-                            Business Email
+                            Email
                           </FormLabel>
                           <FormControl>
                             <Input
                               className='w-full'
                               type='email'
-                              placeholder='Business'
+                              placeholder='Email'
                               autoComplete='off'
                               {...field}
                             />

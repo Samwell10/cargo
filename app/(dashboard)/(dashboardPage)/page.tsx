@@ -73,8 +73,28 @@ console.log("stats", stats);
         {/* left div */}
         <div className="col-span-12 lg:col-span-6 flex flex-col gap-3">
           {/* Freight Cards */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div className="space-y-2 flex flex-col p-2 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
+              <p className="text-sm">Pending Contract</p>
+              <span className="flex items-center gap-2">
+                <span className="text-2xl font-satoshi">{active_contracts.count}</span>
+                <span
+                  className={`p-1 h-5 border flex items-center rounded-[30px] gap-2 ${
+                    active_contracts.is_increase
+                      ? "bg-green-500/20 dark:bg-green-500/10 text-green-500 border-green-500"
+                      : "bg-red-500/20 dark:bg-red-500/10 text-red-500 border-red-500"
+                  }`}
+                >
+                  {active_contracts.is_increase ? (
+                    <TrendingUp className="w-4 h-4" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4" />
+                  )}
+                  <p className="text-xs">{active_contracts.percentage}</p>
+                </span>
+              </span>
+            </div>
+            {/* <div className="space-y-2 flex flex-col p-2 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
               <span className="flex items-center gap-2">
                 <span className="border flex items-center justify-center w-8 h-8 bg-secondary dark:bg-gray-700 rounded-[12px]">
                   <Plane className="w-4 h-4 text-black dark:text-white" />
@@ -102,7 +122,7 @@ console.log("stats", stats);
                 <p className="text-sm">Road Freight</p>
               </span>
               <span className="text-2xl font-satoshi">{road_freight}</span>
-            </div>
+            </div> */}
           </div>
 
           {/* Contract Stats */}

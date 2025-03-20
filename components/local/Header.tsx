@@ -54,6 +54,7 @@ import {
 import ChatAI from "./ChatAI";
 import { Separator } from "../ui/separator";
 import {
+  useGetNotificationQuery,
   useGetSkipperMessagesQuery,
   useGetSkipperRoomsQuery,
   useLogoutMutation,
@@ -65,9 +66,13 @@ export default function Header({
   setOpen,
   openSidebar,
   setOpenSidebar,
+  openNotification,
+  setOpenNotification
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
+  openNotification:boolean;
+  setOpenNotification:(openNotification: boolean)=> void;
   openSidebar: boolean;
   setOpenSidebar: (open: boolean) => void;
 }) {
@@ -130,7 +135,7 @@ export default function Header({
 
         {/* Notifications */}
         <button className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <Bell className='w-5 h-5 text-gray-500 dark:text-gray-400' />
+          <Bell onClick={() => setOpenNotification(!openNotification)} className='w-5 h-5 text-gray-500 dark:text-gray-400' />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
           </span> */}
@@ -148,6 +153,7 @@ export default function Header({
         </div> */}
       </div>
       <SkipperAi open={open} setOpen={(open) => setOpen(open)} />
+      <Notification open={openNotification} setOpen={(openNotification) => setOpen(openNotification)} />
     </div>
   );
 }
@@ -169,20 +175,11 @@ function UserProfileComponent() {
     <DropdownMenu>
       <DropdownMenuTrigger>
         <div className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <div className='w-[25px] h-[25px] border rounded-full border-gray-200'>
-            {user && user?.profile_image ? (
-              <Image
-                src={`${user.profile_image}`}
-                width={23}
-                height={23}
-                className='rounded-full '
-                alt=''
-              />
-            ) : (
-              <div className='w-full h-full  flex items-center justify-center bg-gray-300 dark:bg-gray-600 rounded-[12px] text-sm font-semibold text-black dark:text-white'>
-                {initials}
-              </div>
-            )}
+          <div className="w-[40px] h-[40px] flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]">
+            <p className="text-[14px] font-satoshi font-[700] text-[#161616]">
+              {user?.first_name[0]}
+              {user?.last_name[0]}
+            </p>
           </div>
 
           <div className='hidden lg:block ml-2'>
@@ -307,7 +304,7 @@ import { Message } from "@/app/(dashboard)/communication/(components)/MessagesPa
 export function SkipperAi({
   open,
   setOpen,
-}: {
+}: {  
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
@@ -498,6 +495,129 @@ export function SkipperAi({
             isChatStarted={isChatStarted}
             messagesEndRef={messagesEndRef}
           />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+
+
+import { DollarSign, FileText, RefreshCw, Truck } from "lucide-react";
+import { formatDistanceToNow, parseISO } from "date-fns";
+import { useRouter } from "next/navigation";
+
+export function Notification({
+  open,
+  setOpen,
+}: {  
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
+  const router = useRouter();
+
+  const handleRedirect = (title:string) => {
+    if (title.toLowerCase().includes("contract")) {
+      router.push("/contract");
+    } 
+    // else if (title.toLowerCase().includes("cargo")) {
+    //   router.push("/cargo");
+    // }
+  };
+  const {
+      data: notifications,
+      isLoading: isLoadingNotifications,
+      isError: isErrorNotifications,
+  } = useGetNotificationQuery(undefined);
+// Map the related_object_type to a corresponding icon.
+  const getIcon = (relatedType: string) => {
+    switch (relatedType) {
+      case "Payment":
+        return DollarSign;
+      case "Contract":
+        return FileText;
+      case "Cargo":
+        return Truck;
+      default:
+        return FileText;
+    }
+  };
+  console.log("noti", notifications);
+
+
+
+
+  // Format the timestamp to relative time.
+  const formatTime = (timestamp: string) => {
+    return formatDistanceToNow(parseISO(timestamp), { addSuffix: true });
+  };
+
+  // Map the notifications to an array of activities.
+  const activities = notifications && notifications.map((msg: any) => ({
+    id: msg.id,
+    title: msg.title,
+    description: msg.message,
+    time: formatTime(msg.timestamp),
+    icon: getIcon(msg.related_object_type),
+  }));
+
+  return (
+    <Sheet open={open} onOpenChange={() => {}} modal={false}>
+      <SheetContent
+        className='p-4 rounded-t-[16px] border shadow-md dark:bg-[#1b1b1b]'
+        pushPage
+      >
+        <div className='h-full space-y-4 '>
+          {/* Header */}
+          <div className='flex justify-between items-center mb-4'>
+            <div className='flex items-center gap-2'>
+              <h2 className='font-satoshi font-[600] text-[16px] text-gray-900 dark:text-gray-100'>
+                Recent Activity
+              </h2>
+              <span className='text-sm bg-blue-500 text-white rounded-full px-2 py-0.5'>
+                {activities && activities?.length}
+              </span>
+            </div>
+            
+          </div>
+
+          {/* Activity List */}
+          {isLoadingNotifications ? (
+            <Loader2 className='animate-spin' />
+          ) : activities?.length > 0 ? (
+            <ul className='space-y-4 overflow-auto max-h-[180px]'>
+              {activities.map((activity: any) => {
+                const IconComponent = activity.icon;
+                return (
+                  <li key={activity.id} className='flex items-center gap-4 mb-[19px]' onClick={() => handleRedirect(activity.title)}>
+                    {/* Icon */}
+                    <div className='w-[40px] h-[40px] flex items-center justify-center bg-[#FAFAFA] border border-[#EAECF0] dark:bg-[#242424] rounded-lg'>
+                      <IconComponent className=' text-gray-500 text-[10px] dark:text-gray-300' />
+                    </div>
+                    {/* Details */}
+                    <div className='flex-1'>
+                      <div className='flex justify-between items-center'>
+                        <h3 className='text-[14px] font-[500] font-satoshi text-gray-900 dark:text-gray-100'>
+                          {activity.title}
+                        </h3>
+                      </div>
+                      <p className='text-[10px] text-gray-500 font-[400] dark:text-gray-400'>
+                        {activity.description}
+                      </p>
+                    </div>
+                    {/* Time */}
+                    <div className='text-[10px] text-gray-400 dark:text-gray-500'>
+                      {activity.time}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className='text-center text-gray-500 dark:text-gray-400'>
+              No Activities found.
+            </p>
+          )}
         </div>
       </SheetContent>
     </Sheet>

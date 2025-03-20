@@ -64,7 +64,10 @@ export const NewsTicker: React.FC = () => {
           ></img>
           <div>
             <h2 className="text-[14px] font-[500] font-satoshi text-black dark:text-white">
-              {news?.data[currentNewsIndex].title}
+              {news?.data[currentNewsIndex].content
+              .split(" ")
+              .slice(0, 20)
+              .join(" ")}{news?.data[currentNewsIndex].content.split(" ").length > 20 && "...."}
             </h2>
             {/* <p className="text-[10px] font-satoshi text-black dark:text-white">
               {news?.data[currentNewsIndex].content}

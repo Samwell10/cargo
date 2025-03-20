@@ -761,7 +761,7 @@ function GetPaid() {
             <div className='flex flex-col gap-1'>
               <h2 className='text-base font-semibold'>Available Balance</h2>
               <h2 className='text-primary text-[20px] font-satoshi font-semibold'>
-                ${balance?.data?.balance}
+              ${balance?.data?.balance ? new Intl.NumberFormat('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance.data.balance) : '0.00'}
               </h2>
               <p className='text-sm'>+$0.00 pending</p>
 

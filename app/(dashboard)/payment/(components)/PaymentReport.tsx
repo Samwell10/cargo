@@ -24,7 +24,6 @@ export default function PaymentReport() {
             Payment History
           </TabsTrigger>
         </TabsList> */}
-        <Separator />
         {/* <TabsContent value='active'>
           <div className=' col-span-12'>
             {isLoading ? (

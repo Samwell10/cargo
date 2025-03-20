@@ -42,6 +42,7 @@ export interface Message {
 }
 
 const MessagesPage = ({ room }: { room: string | null }) => {
+  const [searchTerm, setSearchTerm] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const [message, setMessage] = useState("");
@@ -60,8 +61,20 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const [activeChat, setActiveChat] = useState(room || "");
   console.log("actice chat", activeChat);
   const chatsData = allRooms?.data || [];
-  console.log(chatsData);
-
+  console.log("chdata",chatsData);
+  
+  // useEffect(() => {
+  //   if (room && chatsData.length) {
+  //     // Search for the room in chatsData
+  //     const matchedRoom = chatsData.find((chat) => chat.name === room);
+  //     console.log("match", matchedRoom)
+  //     if (matchedRoom) {
+  //       // Update roomName with the receiver's name
+  //       setRoomName(`${matchedRoom.receiver.first_name} ${matchedRoom.receiver.last_name}`);
+  //     }
+  //   }
+  // }, [room, chatsData]);
+console.log(roomName,"receiver")
   const [createChatRoom] = useCreateChatRoomMutation();
   // React.useEffect(() => {
   //   if (socket) {
@@ -109,10 +122,10 @@ const MessagesPage = ({ room }: { room: string | null }) => {
           const newMessage = JSON.parse(event.data);
   
           // Ensure message is not duplicated
-          setMessages((prev) => {
-            const exists = prev.some((msg) => msg.id === newMessage.id);
-            return exists ? prev : [...prev, newMessage];
-          });
+          // setMessages((prev) => {
+          //   const exists = prev.some((msg) => msg.id === newMessage.id);
+          //   return exists ? prev : [...prev, newMessage];
+          // });
   
           messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
         } catch (error) {
@@ -139,6 +152,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => console.log("✅ WebSocket connected.");
+    
     // ws.onmessage = (event) => {
     //   try {
     //     const data = JSON.parse(event.data);
@@ -214,7 +228,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       const exists = prev.some((msg) => msg.message === newMessage.message);
       return exists ? prev : [...prev, newMessage];
     });
-
+   
     socket.send(JSON.stringify(newMessage));
     setMessage("");
 
@@ -288,7 +302,17 @@ const MessagesPage = ({ room }: { room: string | null }) => {
 
     return timeB - timeA;
   });
-
+  const handleSearch = (event) => {
+    setSearchTerm(event.target.value.toLowerCase());
+  };
+  
+  // Filter chats based on search term
+  const filteredChats = chats.filter((chat) =>
+    `${chat.receiver.first_name} ${chat.receiver.last_name}`
+      .toLowerCase()
+      .includes(searchTerm)
+  );
+console.log("this is chat", chats)
   return (
     <div className='flex h-[90vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
@@ -307,6 +331,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
             <Input
               type='text'
               placeholder='Search'
+              value={searchTerm}
+              onChange={handleSearch}
               className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px]'
             />
           </div>{" "}
@@ -316,16 +342,16 @@ const MessagesPage = ({ room }: { room: string | null }) => {
         </div>
         {/* Chat List */}
         <div className='overflow-y-auto h-full overflow-x-hidden w-full'>
-          {chats?.map((chat: any, index) => (
+          {filteredChats?.map((chat: any, index) => (
             <div
               key={index}
               className={`p-3 rounded-[24px] cursor-pointer mb-2 flex items-center justify-between w-full ${
-                activeChat === chat?.name
+                activeChat === `${chat?.receiver?.first_name} ${chat?.receiver?.last_name}`
                   ? "border border-[#F1F1F1]"
                   : "bg-[transparent] dark:bg-gray-700 text-gray-900 dark:text-white"
               }`}
               onClick={() => {
-                setActiveChat(chat?.name);
+                setActiveChat(`${chat?.receiver?.first_name} ${chat?.receiver?.last_name}`);
                 setRoomName(chat?.name);
               }}
             >
@@ -344,8 +370,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                   /> */}
                   <div className="w-[40px] h-[40px] flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]">
                     <p className="text-[14px] font-satoshi font-[700] text-[#161616]">
-                      {chat?.last_message?.sender?.first_name[0]}
-                      {chat?.last_message?.sender?.last_name[0]}
+                      {chat?.receiver?.first_name[0]}
+                      {chat?.receiver?.last_name[0]}
                     </p>
                   </div>
                 </div>
@@ -353,8 +379,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                 {/* Chat Details */}
                 <div className='flex flex-col flex-grow min-w-0'>
                   <p className='text-sm font-semibold truncate'>
-                    {chat?.last_message?.sender?.first_name}{" "}
-                    {chat?.last_message?.sender?.last_name}
+                    {chat?.receiver?.first_name}{" "}
+                    {chat?.receiver?.last_name}
                   </p>
                   <p className='text-xs truncate text-gray-500 dark:text-gray-400'>
                     {chat?.last_message?.message}

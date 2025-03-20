@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [openNotification, setOpenNotification] = useState(false);
   const [openSidebar, setOpenSidebar] = useState(false);
   useEffect(() => {
     console.log(openSidebar);
@@ -27,6 +28,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
           open={open}
           setOpen={(open) => setOpen(open)}
+          openNotification={openNotification}
+          setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
         <div
           className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${

@@ -59,7 +59,7 @@ export function DashboardSidebar() {
     // { title: "Cargo", url: "/cargo", icon: Truck },
     { title: "Contract", url: "/contract", icon: File },
     {
-      title: "Communication",
+      title: "Messages",
       url: `/communication/rooms/${latestChat}`,
       icon: MessageCircleMore,
     },

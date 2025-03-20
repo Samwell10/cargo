@@ -285,7 +285,7 @@ export const smartContractColumns: ColumnDef<ISmartContract>[] = [
                       Edit Contract
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setOpenDelete(true)}>
+                  <DropdownMenuItem onClick={() => setOpenDelete(true)} className="text-red-500">
                     Delete Contract
                   </DropdownMenuItem>
                 </>

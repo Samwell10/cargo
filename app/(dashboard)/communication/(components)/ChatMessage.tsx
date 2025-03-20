@@ -51,8 +51,8 @@ export default function ChatMessage({
       {/* Message Content */}
       <div className={`ml-3 px-5 py-3 max-w-xs  ${
           isSender
-            ? "bg-[#161616] text-white self-end rounded-tl-[16px] rounded-tr-[16px] rounded-bl-[16px]"
-            : "bg-gray-200 text-black rounded-tl-[16px] rounded-tr-[16px] rounded-br-[16px]"
+            ? "bg-gray-300 text-black self-end rounded-tl-[16px] rounded-tr-[16px] rounded-bl-[16px]"
+            : "bg-gray-100 text-black rounded-tl-[16px] rounded-tr-[16px] rounded-br-[16px]"
         }`}
       >
          <div className="flex items-center space-x-2">

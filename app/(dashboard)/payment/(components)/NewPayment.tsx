@@ -77,16 +77,16 @@ export default function NewPayment({
 
   const contracts = contractsData ? contractsData : [];
 
-  const filteredContracts = contracts.filter((contract: any) => {
-    if (user?.role === "CLIENT") {
-      // Return contracts where the client's id matches the logged-in user
-      return contract.client_data && contract.client === user?.id;
-    } else if (user?.role === "AGENT") {
-      // Return contracts where the status is SIGNED_BY_CLIENT
-      return contract.freight_agent === user.id;
-    }
-    return false;
-  });
+  // const filteredContracts = contracts.filter((contract: any) => {
+  //   if (user?.role === "CLIENT") {
+  //     // Return contracts where the client's id matches the logged-in user
+  //     return contract.client_data && contract.client === user?.id;
+  //   } else if (user?.role === "AGENT") {
+  //     // Return contracts where the status is SIGNED_BY_CLIENT
+  //     return contract.freight_agent === user.id;
+  //   }
+  //   return false;
+  // });
 
   // console.log("contract", filteredContracts);
   const {
@@ -109,6 +109,15 @@ export default function NewPayment({
       error: errorPayment,
     },
   ] = usePaymentMutation();
+
+  const filteredContracts = contracts.filter((contract: any) => {
+    if (user?.role === "CLIENT") {
+      return contract.client_data && contract.client === user?.id && contract.status !== "COMPLETED" && contract.status !== "SIGNED_BY_CLIENT";
+    } else if (user?.role === "AGENT") {
+      return contract.freight_agent === user.id && contract.status !== "COMPLETED" && contract.status !== "SIGNED_BY_CLIENT";
+    }
+    return false;
+  });
 
   const form = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),

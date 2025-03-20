@@ -145,7 +145,7 @@ export default function SignInPage() {
                           <Input
                             className='w-full'
                             type='email'
-                            placeholder='Business'
+                            placeholder='Email'
                             autoComplete='off'
                             {...field}
                           />
