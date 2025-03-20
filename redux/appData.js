@@ -309,6 +309,11 @@ export const api = createApi({
       providesTags: ["Country"],
       headers: { "Content-Type": "application/json" },
     }),
+    getPendingTask: builder.query({
+      query: () => "/cargo_admin/tasks/pending/",
+      // providesTags: ["Country"],
+      headers: { "Content-Type": "application/json" },
+    }),
 
     getContract: builder.query({
       query: () => "/contract/all/",
@@ -939,5 +944,6 @@ export const {
   useGetBalanceQuery,
   useCreateTicketTaskMutation,
   useGetTicketTaskQuery,
-  useUpdateTaskStatusMutation
+  useUpdateTaskStatusMutation,
+  useGetPendingTaskQuery
 } = api;

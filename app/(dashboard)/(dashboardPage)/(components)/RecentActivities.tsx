@@ -97,7 +97,7 @@
 // }
 
 "use client";
-import { useGetNotificationQuery } from "@/redux/appData";
+import { useGetNotificationQuery, useGetPendingTaskQuery } from "@/redux/appData";
 import { DollarSign, FileText, Loader2, RefreshCw, Truck } from "lucide-react";
 import { formatDistanceToNow, parseISO } from "date-fns";
 
@@ -107,11 +107,15 @@ export default function RecentActivity() {
     isLoading: isLoadingNotifications,
     isError: isErrorNotifications,
   } = useGetNotificationQuery(undefined);
-
+  const {
+    data: task,
+    isLoading: LoadingTask,
+    isError: ErrorTask,
+  } = useGetPendingTaskQuery(undefined);
   // if (isLoadingNotifications) return <div>Loading notifications...</div>;
   // if (isErrorNotifications || !notifications)
   //   return <div>Error loading notifications.</div>;
-
+console.log("this is task", task)
   // Map the related_object_type to a corresponding icon.
   const getIcon = (relatedType: string) => {
     switch (relatedType) {
@@ -146,10 +150,10 @@ export default function RecentActivity() {
       <div className='flex justify-between items-center mb-4'>
         <div className='flex items-center gap-2'>
           <h2 className='font-satoshi font-[600] text-[16px] text-gray-900 dark:text-gray-100'>
-            Recent Activity
+            Recent Pending Task
           </h2>
           <span className='text-sm bg-blue-500 text-white rounded-full px-2 py-0.5'>
-            {activities && activities?.length}
+            {task && task.data?.length}
           </span>
         </div>
         {/* <div className='flex items-center gap-2'>
@@ -169,7 +173,7 @@ export default function RecentActivity() {
       </div>
 
       {/* Activity List */}
-      {isLoadingNotifications ? (
+      {/* {isLoadingNotifications ? (
         <Loader2 className='animate-spin' />
       ) : activities?.length > 0 ? (
         <ul className='space-y-4 overflow-auto max-h-[180px]'>
@@ -177,11 +181,11 @@ export default function RecentActivity() {
             const IconComponent = activity.icon;
             return (
               <li key={activity.id} className='flex items-center gap-4 mb-[19px]'>
-                {/* Icon */}
+         
                 <div className='w-[50px] h-[50px] flex items-center justify-center bg-[#FAFAFA] border border-[#EAECF0] dark:bg-[#242424] rounded-lg'>
                   <IconComponent className=' text-gray-500 dark:text-gray-300' />
                 </div>
-                {/* Details */}
+          
                 <div className='flex-1'>
                   <div className='flex justify-between items-center'>
                     <h3 className='text-[16px] font-[500] font-satoshi text-gray-900 dark:text-gray-100'>
@@ -192,7 +196,7 @@ export default function RecentActivity() {
                     {activity.description}
                   </p>
                 </div>
-                {/* Time */}
+               
                 <div className='text-xs text-gray-400 dark:text-gray-500'>
                   {activity.time}
                 </div>
@@ -204,7 +208,39 @@ export default function RecentActivity() {
         <p className='text-center text-gray-500 dark:text-gray-400'>
           No Activities found.
         </p>
-      )}
+      )} */}
+      <div className='space-y-4 h-[85%] overflow-y-auto scrollbar-thin scrollbar-thumb-[#161616] scrollbar-track-[#F6F6F6]'>
+          {LoadingTask ? (
+            <p className="text-gray-500 text-sm">Loading tasks...</p>
+          ) : task?.data?.length > 0 ? (
+            task?.data?.map((task:any, index:any) => (
+              <div key={task.id} className='flex items-center gap-4 relative'>
+                {/* Checkbox Placeholder */}
+                <div
+                className="w-5 h-5 rounded-full border border-gray-500 dark:border-gray-600 flex items-center justify-center cursor-pointer"
+              >
+                {/* {loadingTaskId === task.id ? (
+                  <Loader2 className="w-4 h-4 text-gray-500 animate-spin" />
+                ) : ( */}
+                  <input
+                    type="checkbox"
+                    checked={task.is_completed}
+                    // onChange={() => toggleTaskCompletion(task.id, task.is_completed)}
+                    className="w-5 h-5 rounded-full border border-gray-500 dark:border-gray-600 cursor-pointer appearance-none checked:bg-blue-500 checked:border-blue-500 flex items-center justify-center relative before:content-['✔'] before:text-white before:text-xs before:font-bold before:opacity-0 checked:before:opacity-100"
+                  />
+                {/* )} */}
+              </div>
+                {/* Task details */}
+                <div className='flex-1'>
+                  <p className={`text-sm text-black dark:text-white font-medium ${task.is_completed ? "line-through text-gray-500 dark:text-gray-400" : "text-black dark:text-white"}`}>{task.task_description}</p>
+                  <span className='text-xs text-gray-500 dark:text-gray-400'>Due date: {task.due_date}</span>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="text-gray-500 text-sm">No tasks available.</p>
+          )}
+        </div>
     </div>
   );
 }

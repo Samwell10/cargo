@@ -37,6 +37,10 @@ const cardSchema = z.object({
   expiry_date: z
     .string()
     .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Invalid expiry date (MM/YY)"),
+  cvv: z
+    .string()
+    .min(3, "CVV must be at least 3 digits")
+    .max(4, "CVV must not be more than 4 digits"),
   card_type: z.enum(["VISA", "MASTERCARD", "AMEX", "OTHER"]).default("VISA"),
 });
 
@@ -45,6 +49,7 @@ interface CreditCardProps {
     id: number;
     card_holder_name: string;
     card_number: string;
+    cvv: string;
     card_type: "MASTERCARD" | "VISA" | "AMEX" | "OTHER";
     expiry_date: string;
   };
@@ -85,6 +90,7 @@ export default function CreditCardForm({
       card_holder_name: "",
       card_number: "",
       expiry_date: "",
+      cvv: "",
       card_type: "VISA",
     },
   });
@@ -217,7 +223,26 @@ export default function CreditCardForm({
               </FormItem>
             )}
           />
-
+          <FormField
+            control={form.control}
+            name='cvv'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className='font-semibold text-base'>
+                  CVV
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type='text'
+                    placeholder='000'
+                    autoComplete='off'
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name='card_type'
