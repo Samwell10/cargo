@@ -48,6 +48,7 @@ import {
   useChangePasswordMutation,
   useDeleteBankMutation,
   useDeleteCardMutation,
+  useForgetPasswordMutation,
   useGetBalanceQuery,
   useGetBankListQuery,
   useGetCardListQuery,
@@ -73,6 +74,7 @@ export function SettingsDrawer({
   const sidebarItems = [
     { key: "account", label: "Account", icon: <User2 className='h-4 w-4' /> },
     { key: "password", label: "Password", icon: <Lock className='h-4 w-4' /> },
+    { key: "forgetpassword", label: "Forget Password", icon: <Lock className='h-4 w-4' /> },
     {
       key: "getPaid",
       label: "Get Paid",
@@ -83,7 +85,7 @@ export function SettingsDrawer({
       label: "Billing & Payments",
       icon: <DollarSign className='h-4 w-4' />,
     },
-    // {
+    // {d
     //   key: "appearance",
     //   label: "Appearance",
     //   icon: <Palette className='h-5 w-5' />,
@@ -169,6 +171,7 @@ export function SettingsDrawer({
               {/* Dynamic Content Placeholder */}
               {activeTab === "account" && <ProfileSettings />}
               {activeTab === "password" && <ChangePassword />}
+              {activeTab === "forgetpassword" && <ForgetPassword />}
               {activeTab === "getPaid" && <GetPaid />}
               {activeTab === "billing" && <Billing />}
             </div>
@@ -192,6 +195,12 @@ const passwordSchema = z
     message: "Passwords do not match",
     path: ["confirmPassword"],
   });
+
+  const emailSchema = z
+  .object({
+    email: z.string().email("Invalid email address"),
+  })
+  
 
 function ChangePassword() {
   const [showPassword, setShowPassword] = React.useState({
@@ -392,6 +401,111 @@ function ChangePassword() {
   );
 }
 
+function ForgetPassword() {
+  const [showPassword, setShowPassword] = React.useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+
+  const [forgetPassword, { isLoading, isSuccess, isError, error }] =
+    useForgetPasswordMutation();
+
+  const form = useForm({
+    resolver: zodResolver(emailSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof emailSchema>) => {
+    try {
+      // console.log(values);
+      const credentials = {
+        email: values.email
+      };
+
+      await forgetPassword(credentials);
+    } catch (error) {
+      const message =
+        (error as { data?: { message?: string } })?.data?.message ||
+        "An unexpected error occurred.";
+      toast.error(message);
+      console.error("An error occurred:", error);
+    }
+  };
+
+  React.useEffect(() => {
+    if (isSuccess) {
+      toast.success(`Forget Password change Successful`);
+    } else if (isError) {
+      if ("data" in error && typeof error.data === "object") {
+        const errorMessage = (error.data as { message?: string })?.message;
+        toast.error(errorMessage || " failed.");
+      } else {
+        toast.error("An unexpected error occurred.");
+      }
+    }
+  }, [isSuccess, isError, error]);
+
+  return (
+    <div className='w-[90%] mx-auto h-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white p-4 rounded-[16px]'>
+      <h2 className='text-[18px] font-semibold text-gray-600 dark:text-gray-400 '>
+        Settings /{" "}
+        <span className='font-semibold text-gray-900 dark:text-gray-200'>
+          Forget Password
+        </span>
+      </h2>
+      <Separator className='my-5' />
+      {/* <h2 className='text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4'>
+        Change Password
+      </h2> */}
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+          {/* Current Password */}
+          <FormField
+            control={form.control}
+            name='email'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <div className='relative'>
+                    <Input
+                      type='email'
+                      placeholder='Enter Email'
+                      {...field}
+                    />
+                    
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className='w-full mt-5'>
+            {isLoading ? (
+              <Button
+                disabled
+                className='flex items-center justify-center gap-1 w-full'
+                type='submit'
+              >
+                {" "}
+                <span>Please wait</span>
+                <Loader2 className='animate-spin' />
+              </Button>
+            ) : (
+              <Button className='w-full' type='submit'>
+                Forget password
+              </Button>
+            )}
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}
 const profileSchema = z
   .object({
     firstName: z.string().min(1, "First name is required"),
@@ -761,7 +875,7 @@ function GetPaid() {
             <div className='flex flex-col gap-1'>
               <h2 className='text-base font-semibold'>Available Balance</h2>
               <h2 className='text-primary text-[20px] font-satoshi font-semibold'>
-              ${balance?.data?.balance ? new Intl.NumberFormat('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance.data.balance) : '0.00'}
+                  ${balance?.data?.balance ? new Intl.NumberFormat('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance.data.balance) : '0.00'}
               </h2>
               <p className='text-sm'>+$0.00 pending</p>
 

@@ -63,6 +63,6 @@ export const config = {
         "/payment/:path*",    // All routes starting with /payment
         "/admin/:path*",      // All routes starting with /admin
         "/verify/:path*",
-
+        "/reset-password/:path*", // All routes starting with /verify   
     ]
 };

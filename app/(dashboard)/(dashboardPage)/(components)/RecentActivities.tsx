@@ -97,9 +97,10 @@
 // }
 
 "use client";
-import { useGetNotificationQuery, useGetPendingTaskQuery } from "@/redux/appData";
+import { useGetNotificationQuery, useGetPendingTaskQuery, useUpdateTaskStatusMutation } from "@/redux/appData";
 import { DollarSign, FileText, Loader2, RefreshCw, Truck } from "lucide-react";
 import { formatDistanceToNow, parseISO } from "date-fns";
+import { useState } from "react";
 
 export default function RecentActivity() {
   const {
@@ -112,6 +113,8 @@ export default function RecentActivity() {
     isLoading: LoadingTask,
     isError: ErrorTask,
   } = useGetPendingTaskQuery(undefined);
+  const [loadingTaskId, setLoadingTaskId] = useState(null);
+    const [updateTaskStatus] = useUpdateTaskStatusMutation();
   // if (isLoadingNotifications) return <div>Loading notifications...</div>;
   // if (isErrorNotifications || !notifications)
   //   return <div>Error loading notifications.</div>;
@@ -136,14 +139,23 @@ console.log("this is task", task)
   };
 
   // Map the notifications to an array of activities.
-  const activities = notifications && notifications.map((msg: any) => ({
-    id: msg.id,
-    title: msg.title,
-    description: msg.message,
-    time: formatTime(msg.timestamp),
-    icon: getIcon(msg.related_object_type),
-  }));
-
+  // const activities = notifications && notifications.map((msg: any) => ({
+  //   id: msg.id,
+  //   title: msg.title,
+  //   description: msg.message,
+  //   time: formatTime(msg.timestamp),
+  //   icon: getIcon(msg.related_object_type),
+  // }));
+  const toggleTaskCompletion = async (ticketId:any, taskId:any, currentStatus:boolean) => {
+    setLoadingTaskId(taskId);
+    try {
+      await updateTaskStatus({id: ticketId, taskId, isCompleted: !currentStatus }).unwrap();
+    } catch (error) {
+      console.error("Failed to update task:", error);
+    }finally {
+      setLoadingTaskId(null); // Reset loading state
+    }
+  };
   return (
     <div className='h-full space-y-4 '>
       {/* Header */}
@@ -219,21 +231,26 @@ console.log("this is task", task)
                 <div
                 className="w-5 h-5 rounded-full border border-gray-500 dark:border-gray-600 flex items-center justify-center cursor-pointer"
               >
-                {/* {loadingTaskId === task.id ? (
+                {loadingTaskId === task.id ? (
                   <Loader2 className="w-4 h-4 text-gray-500 animate-spin" />
-                ) : ( */}
+                ) : (
                   <input
                     type="checkbox"
                     checked={task.is_completed}
-                    // onChange={() => toggleTaskCompletion(task.id, task.is_completed)}
+                    onChange={() => toggleTaskCompletion(task.ticket_uid, task.task_id, task.is_completed)}
                     className="w-5 h-5 rounded-full border border-gray-500 dark:border-gray-600 cursor-pointer appearance-none checked:bg-blue-500 checked:border-blue-500 flex items-center justify-center relative before:content-['✔'] before:text-white before:text-xs before:font-bold before:opacity-0 checked:before:opacity-100"
                   />
-                {/* )} */}
+                )} 
               </div>
                 {/* Task details */}
                 <div className='flex-1'>
                   <p className={`text-sm text-black dark:text-white font-medium ${task.is_completed ? "line-through text-gray-500 dark:text-gray-400" : "text-black dark:text-white"}`}>{task.task_description}</p>
-                  <span className='text-xs text-gray-500 dark:text-gray-400'>Due date: {task.due_date}</span>
+                  <span className='text-xs text-gray-500 dark:text-gray-400'>Due date:{new Date(task.due_date).toLocaleDateString('en-US', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric',
+                })} •{" "}
+                  {new Date(task.due_date).toLocaleTimeString()}</span>
                 </div>
               </div>
             ))

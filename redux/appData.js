@@ -110,9 +110,49 @@ export const api = createApi({
       },
     }),
 
+    resetPassword: builder.mutation({
+      query: ({uuid, token, credentials}) => ({
+        url: `/user/auth/reset-password/${uuid}/${token}/`,
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
     changePassword: builder.mutation({
       query: (credentials) => ({
         url: "/user/auth/change-password/",
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: { "Content-Type": "application/json" },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
+
+    forgetPassword: builder.mutation({
+      query: (credentials) => ({
+        url: "/user/auth/forgot-password/",
 
         method: "POST",
 
@@ -945,5 +985,7 @@ export const {
   useCreateTicketTaskMutation,
   useGetTicketTaskQuery,
   useUpdateTaskStatusMutation,
-  useGetPendingTaskQuery
+  useGetPendingTaskQuery,
+  useForgetPasswordMutation,
+  useResetPasswordMutation
 } = api;
