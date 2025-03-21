@@ -49,7 +49,7 @@ export default function Communication() {
   const id = searchParams.get("id");
 
   return (
-    <div className='min-h-screen w-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
+    <div className='w-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* <div className='grid grid-cols-12 gap-5'>
         <div
           className={`${

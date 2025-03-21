@@ -189,7 +189,9 @@ export default function SignInPage() {
                       </FormItem>
                     )}
                   />
-
+                  <div className="flex justify-end">
+                    <a href="/forgot" className="text-base text-gray-500 font-semibold underline cursor-pointer"><p>Forgot Password?</p></a>
+                  </div>
                   <div className='w-full mt-5'>
                     {isLoadingLogin ? (
                       <Button
@@ -210,7 +212,7 @@ export default function SignInPage() {
                 </form>
               </Form>
             </div>
-
+            
             <p className='mt-4 text-base text-gray-500 text-center'>
               Don&apos;t have an account?{" "}
               <a href='/signup' className='font-semibold underline'>

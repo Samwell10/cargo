@@ -74,7 +74,7 @@ export function SettingsDrawer({
   const sidebarItems = [
     { key: "account", label: "Account", icon: <User2 className='h-4 w-4' /> },
     { key: "password", label: "Password", icon: <Lock className='h-4 w-4' /> },
-    { key: "forgetpassword", label: "Forget Password", icon: <Lock className='h-4 w-4' /> },
+    // { key: "forgetpassword", label: "Forget Password", icon: <Lock className='h-4 w-4' /> },
     {
       key: "getPaid",
       label: "Get Paid",
@@ -171,7 +171,7 @@ export function SettingsDrawer({
               {/* Dynamic Content Placeholder */}
               {activeTab === "account" && <ProfileSettings />}
               {activeTab === "password" && <ChangePassword />}
-              {activeTab === "forgetpassword" && <ForgetPassword />}
+              {/* {activeTab === "forgetpassword" && <ForgetPassword />} */}
               {activeTab === "getPaid" && <GetPaid />}
               {activeTab === "billing" && <Billing />}
             </div>

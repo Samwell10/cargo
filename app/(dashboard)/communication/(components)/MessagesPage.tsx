@@ -314,7 +314,7 @@ console.log(roomName,"receiver")
   );
 console.log("this is chat", chats)
   return (
-    <div className='flex h-[90vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
+    <div className='flex h-[83vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
       <div className='w-[30%] border-r  p-4 flex flex-col '>
         <div className='flex justify-between items-center mb-4'>
