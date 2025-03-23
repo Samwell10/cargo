@@ -15,15 +15,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
-    <div className='grid grid-cols-[auto,1fr] py-[8px] px-[8px] min-h-screen bg-secondary dark:bg-[#161616] overflow-hidden'>
-      <SidebarProvider
-        className=''
-        openSidebar={openSidebar}
-      >
-        <DashboardSidebar />
-      </SidebarProvider>
-      <div className='bg-white dark:bg-[#1B1B1B] rounded-[24px] h-[97.5vh] overflow-scroll scrollbar-none content'>
-        <Header
+    <div className="bg-[#1A1A1A]">
+      <Header
           openSidebar={openSidebar}
           setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
           open={open}
@@ -31,12 +24,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           openNotification={openNotification}
           setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
-        <div
-          className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${
-            open && !isMobile ? "mr-[25%]" : ""
-          }`}
+      <div className='grid grid-cols-[auto,1fr] py-[8px] px-[8px] min-h-screen bg-[#F1F1F1] rounded-[24px] dark:bg-[#161616] overflow-hidden'>
+        <SidebarProvider
+          className=''
+          openSidebar={openSidebar}
         >
-          {children}
+          <DashboardSidebar />
+        </SidebarProvider>
+        <div className='bg-white dark:bg-[#1B1B1B] rounded-[24px] h-[91vh] overflow-scroll scrollbar-none content'>
+          <div
+            className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${
+              open && !isMobile ? "mr-[25%]" : ""
+            }`}
+          >
+            {children}
+          </div>
         </div>
       </div>
     </div>

@@ -84,18 +84,21 @@ export default function Header({
   };
 
   return (
-    <div className='flex items-center justify-between p-3 px-[24px] w-full sticky top-0 bg-white dark:bg-[#1B1B1B] z-50'>
+    <div className='flex items-center justify-between h-[56px] px-[20px] w-full sticky top-0 bg-[#1A1A1A] dark:bg-[#1B1B1B] z-50'>
       {/* Search Bar */}
+      <h1 className='hidden md:block ml-[10px] text-[24px] font-satoshi text-[#FAFAFA] dark:text-gray-300'>
+        cargopaid
+      </h1>
       <Menu
         onClick={() => setOpenSidebar(!openSidebar)}
         className='w-6 h-6 cursor-pointer md:hidden'
       />
-      <div className='relative flex items-center lg:w-1/3 w-3/10'>
+      <div className='relative flex items-center  lg:w-1/3 w-3/10'>
         <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />
         <Input
           type='text'
           placeholder='Search'
-          className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dark:placeholder-gray-500'
+          className='pl-10 bg-[#303030] focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px] dark:placeholder-gray-500'
         />
       </div>
 
@@ -183,7 +186,7 @@ function UserProfileComponent() {
           </div>
 
           <div className='hidden lg:block ml-2'>
-            <p className='text-sm font-medium text-black dark:text-white'>
+            <p className='text-sm font-medium text-[#FAFAFA] dark:text-white'>
               {user?.first_name} {user?.last_name}
             </p>
           </div>
