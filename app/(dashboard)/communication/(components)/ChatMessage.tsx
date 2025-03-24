@@ -25,7 +25,6 @@ export default function ChatMessage({
   isSender,
 }: ChatMessageProps  & { isSender: boolean }) {
   const [isHovered, setIsHovered] = useState(false);
-  console.log("this is sender", isSender)
   return (
     <div
       className={`relative flex items-start p-3 rounded-lg transition-all duration-300 ${

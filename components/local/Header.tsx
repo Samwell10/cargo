@@ -126,10 +126,10 @@ export default function Header({
           </Select>
         </div> */}
 
-        <button className='flex items-center  px-2 py-1 rounded-[16px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
+        <button className='w-[35px] h-[35px] flex items-center justify-center rounded-full border border-[#5C5C5C] dark:hover:border-gray-700'>
           <Bot
             onClick={() => setOpen(!open)}
-            className='w-5 h-5 text-gray-500 dark:text-gray-400'
+            className='w-5 h-5 text-white dark:text-gray-400'
           />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
@@ -137,8 +137,8 @@ export default function Header({
         </button>
 
         {/* Notifications */}
-        <button className='flex items-center  px-2 py-1 rounded-[12px] hover:border hover:border-gray-200 dark:hover:border-gray-700'>
-          <Bell onClick={() => setOpenNotification(!openNotification)} className='w-5 h-5 text-gray-500 dark:text-gray-400' />
+        <button className='w-[35px] h-[35px] flex items-center justify-center rounded-full border border-[#5C5C5C] dark:hover:border-gray-700'>
+          <Bell onClick={() => setOpenNotification(!openNotification)} className='w-5 h-5 text-white dark:text-gray-400' />
           {/* <span className='ml-2 text-sm font-medium text-gray-700 dark:text-gray-300'>
             Notification
           </span> */}
@@ -155,7 +155,7 @@ export default function Header({
           </div>
         </div> */}
       </div>
-      <SkipperAi open={open} setOpen={(open) => setOpen(open)} />
+      {/* <SkipperAi open={open} setOpen={(open) => setOpen(open)}/> */}
       <Notification open={openNotification} setOpen={(openNotification) => setOpen(openNotification)} />
     </div>
   );

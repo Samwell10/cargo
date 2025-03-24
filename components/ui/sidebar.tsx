@@ -527,13 +527,13 @@ const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-[14px] text-left font-satoshi text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-secondary-accent hover:text-primary focus-visible:ring-2 active:bg-secondary-accent active:text-primary  disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-secondary-accent data-[active=true]:font-medium data-[active=true]:dark:text-white data-[active=true]:dark:bg-[#1B1B1B] data-[active=true]:dark:border-[#1D1D1D] data-[active=true]:font-extrabold data-[active=true]:text-primary data-[active=true]:border rounded-[16px] data-[state=open]:hover:bg-secondary-accent data-[state=open]:hover:text-primary group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-[14px] text-left font-satoshi text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-secondary-accent hover:text-primary focus-visible:ring-2 active:bg-secondary-accent active:text-primary  disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-white data-[active=true]:font-medium data-[active=true]:dark:text-white data-[active=true]:dark:bg-[#1B1B1B] data-[active=true]:dark:border-[#1D1D1D] data-[active=true]:font-extrabold data-[active=true]:text-primary rounded-[16px] data-[state=open]:hover:bg-secondary-accent data-[state=open]:hover:text-primary group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "hover:bg-secondary-accent hover:text-primary dark:hover:text-gray-400 mb-[2px]",
+        default: "hover:bg-secondary-accent  hover:text-primary dark:hover:text-gray-400 mb-[2px]",
         outline:
-          "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-secondary-accent hover:text-primary hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "bg-background bg-white shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-secondary-accent hover:text-primary hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
       },
       size: {
         default: "h-8 text-sm",

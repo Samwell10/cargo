@@ -169,7 +169,9 @@ console.log(roomName,"receiver")
   };
 
   useEffect(() => {
+    
     if (roomName) {
+      setMessages([]); 
       createChatRoom({ name: roomName })
         .unwrap()
         .then(() => {
@@ -196,9 +198,6 @@ console.log(roomName,"receiver")
   //   }
   // }, [roomName]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   // const handleSendMessage = () => {
   //   if (!socket || !message.trim()) return;
@@ -241,7 +240,7 @@ console.log(roomName,"receiver")
   useEffect(() => {
     if (chatMessages?.data) {
       setMessages((prev) => {
-        const fetchedMessages = chatMessages.data.map((msg: Message) => ({
+        const fetchedMessages = chatMessages.data.map((msg) => ({
           id: msg.id,
           sender: `${msg.sender.first_name} ${msg.sender.last_name}`,
           message: msg.content,
@@ -250,13 +249,11 @@ console.log(roomName,"receiver")
         }));
   
         // Merge only unique messages
-        const uniqueMessages = [
-          ...prev,
-          ...fetchedMessages.filter(
-            (msg) => !prev.some((existing) => existing.id === msg.id)
-          ),
-        ];
-        return uniqueMessages;
+        const uniqueMessages = fetchedMessages.filter(
+          (msg) => !prev.some((existing) => existing.id === msg.id)
+        );
+  
+        return [...prev, ...uniqueMessages];
       });
     }
    
@@ -291,10 +288,9 @@ console.log(roomName,"receiver")
 
   useEffect(() => {
     return () => {
-      console.log("Cleaning up WebSocket connection...");
       if (socket) socket.close();
     };
-  }, []);
+  }, [socket]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -328,7 +324,7 @@ console.log(roomName,"receiver")
   );
 console.log("this is chat", chats)
   return (
-    <div className='flex h-[83vh] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
+    <div className='flex h-[83vh] mt-[40px]  bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
       <div className='w-[30%] border-r  p-4 flex flex-col '>
         <div className='flex justify-between items-center mb-4'>

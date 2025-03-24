@@ -1,9 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/local/dashboard-sidebar";
 import Header from "@/components/local/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSelector } from "react-redux";
+import { Message } from "./communication/(components)/MessagesPage";
+import { RootState } from "@/redux/store";
+import { useGetSkipperMessagesQuery, useGetSkipperRoomsQuery } from "@/redux/appData";
+import { base_url } from "@/lib/constants";
+import { getCookie } from "@/lib/session";
+import { Clock, Edit, X } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { SheetTitle } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { format } from "date-fns";
+import ChatAI from "@/components/local/ChatAI";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -24,14 +36,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           openNotification={openNotification}
           setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
-      <div className='grid grid-cols-[auto,1fr] py-[8px] px-[8px] min-h-screen bg-[#F1F1F1] rounded-[24px] dark:bg-[#161616] overflow-hidden'>
+      <div className={`grid  ${open ? "grid-cols-[auto,1fr,300px]" : "grid-cols-[auto,1fr]"} py-[8px] px-[8px] bg-[#F1F1F1] rounded-[24px] dark:bg-[#161616] overflow-hidden`}>
         <SidebarProvider
           className=''
           openSidebar={openSidebar}
         >
           <DashboardSidebar />
         </SidebarProvider>
-        <div className='bg-white dark:bg-[#1B1B1B] rounded-[24px] h-[91vh] overflow-scroll scrollbar-none content'>
+        <div className='bg-[#F1F1F1] dark:bg-[#1B1B1B] rounded-[24px] h-[91vh] overflow-scroll scrollbar-none content'>
           <div
             className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${
               open && !isMobile ? "mr-[25%]" : ""
@@ -40,7 +52,273 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </div>
+        <div className="w-3/10 h-full bg-white rounded-[24px] ">
+            {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
+        </div>
       </div>
     </div>
   );
 }
+
+
+export function SkipperAi({
+  open,
+  setOpen,
+}: {  
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [socket, setSocket] = useState<WebSocket | null>(null);
+  const [roomName, setRoomName] = useState<string | null>(null);
+  const [isChatStarted, setIsChatStarted] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const username = useSelector((state: RootState) => state.user.username);
+
+  const {
+    data: skipperRooms,
+    isLoading,
+    refetch: refetchRooms,
+  } = useGetSkipperRoomsQuery(undefined);
+
+  const skipperChatsData = skipperRooms?.data || [];
+  console.log("ffff", skipperChatsData);
+
+  const generateRoomName = () => {
+    return `${username.replace(/[-\s]+/g, "").toLowerCase()}_${Date.now()}`;
+  };
+
+  // Auto-scroll to latest message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSendMessage = async () => {
+    if (!input.trim()) return;
+
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      console.error("❌ WebSocket is not open. Unable to send message.");
+      return;
+    }
+
+    const payload = { sender: username, message: input };
+
+    // Send message via WebSocket
+    socket.send(JSON.stringify(payload));
+
+    // Optimistically update UI before receiving WebSocket response
+    // setMessages((prev) => [...prev, payload]);
+
+    setInput("");
+    setIsChatStarted(true);
+    refetchRooms();
+  };
+
+  // Cleanup WebSocket when component unmounts
+  useEffect(() => {
+    if (!open) {
+      console.log("🛑 Closing WebSocket...");
+      if (socket) {
+        socket.close();
+      }
+      setRoomName(null); // Reset room name when chat is closed
+      setMessages([]); // Clear chat messages
+      setIsChatStarted(false);
+
+      return;
+    }
+
+    if (open && !roomName) {
+      const newRoom = generateRoomName();
+      console.log("🆕 Creating new room:", newRoom);
+      setRoomName(newRoom);
+      connectWebSocket(newRoom);
+    } else {
+      if (roomName && open) connectWebSocket(roomName);
+      console.log("🔄 Reusing existing room:", roomName);
+    }
+  }, [open, roomName]);
+
+  const connectWebSocket = (room: string) => {
+    const token = getCookie("access_token");
+    const ws = new WebSocket(
+      `${base_url}ws/skipper/chat/${room}/?token=${token}`
+    );
+
+    ws.onopen = () => console.log("🔵 WebSocket connected!");
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      setMessages((prevMessages) => {
+        // Prevent duplicate messages
+        if (prevMessages.some((msg) => msg.message === data.message)) {
+          return prevMessages;
+        }
+        return [...prevMessages, data];
+      });
+    };
+    ws.onerror = (error) => console.error("❌ WebSocket error:", error);
+    ws.onclose = () => console.log("❌ WebSocket disconnected.");
+
+    setSocket(ws);
+  };
+
+  const { data: skipperMessages, refetch } = useGetSkipperMessagesQuery(
+    roomName,
+    {
+      skip: !roomName,
+    }
+  );
+
+  console.log("skipper messages", skipperMessages);
+
+  const handleChatSelection = (room: string) => {
+    console.log("Load chat:", room);
+    setRoomName(room);
+    refetch();
+    // Load messages for selected chat...
+  };
+
+  useEffect(() => {
+    if (skipperMessages?.data.length > 0) {
+      setMessages(
+        skipperMessages?.data.map((msg: any) => ({
+          id: msg.id,
+          sender:
+            msg.sender.first_name && msg.sender.last_name
+              ? `${msg.sender.first_name} ${msg.sender.last_name}`
+              : msg.sender.username, // Fallback to username if name is missing
+          message: msg.content,
+          timestamp: msg.timestamp,
+          profile_image: msg.sender.profile_image || "/default-profile.png", // Fallback image
+          isAI: msg.sender.username === "skipper-ai", // Flag AI messages
+        }))
+      );
+      setIsChatStarted(true);
+    }
+  }, [skipperMessages]);
+
+  useEffect(() => {
+    if (!roomName) return; // Avoid fetching if no room is selected
+
+    console.log("Fetching messages for room:", roomName);
+    refetch(); // Ensure messages are always fresh when the room changes
+  }, [roomName, refetch]);
+
+  const createNewRoom = () => {
+    const newRoom = generateRoomName(); // Generate a unique room name
+    setRoomName(newRoom);
+    connectWebSocket(newRoom); // Establish WebSocket connection for the new room
+    setMessages([]); // Clear chat history for the new room
+    setIsChatStarted(false);
+
+    console.log("🆕 New room created:", newRoom);
+  };
+  return(
+    <>
+      <div>
+        <div className='flex items-center justify-between w-full px-2'>
+          {/* <span className='cursor-pointer opacity-70'>
+            <Clock className='h-5 w-5' />
+          </span> */}
+          <ChatHistoryDropdown
+            chatHistory={skipperChatsData}
+            onSelectChat={handleChatSelection}
+          />
+          <p className='text-base'>Skipper</p>
+          <span className='flex items-center gap-3'>
+            <Edit
+              onClick={createNewRoom}
+              className='h-5 w-5 cursor-pointer opacity-70'
+            />
+            <X
+              className='h-5 w-5 cursor-pointer opacity-70'
+              onClick={() => setOpen(false)}
+            />
+          </span>
+        </div>
+        <Separator className='my-2 w-full' />
+        <div className='h-[80vh] flex flex-col'>
+          <ChatAI
+            messages={messages}
+            input={input}
+            setInput={setInput}
+            handleSendMessage={handleSendMessage}
+            isChatStarted={isChatStarted}
+            messagesEndRef={messagesEndRef}
+          />
+        </div>
+      </div>
+    </>
+  )
+}
+
+
+function ChatHistoryDropdown({
+  chatHistory,
+  onSelectChat,
+}: {
+  chatHistory: any;
+  onSelectChat: any;
+}) {
+  // Sort chat history, handling cases where first_message is null
+  // const sortedChats = [...chatHistory].sort((a, b) => {
+  //   const timeA = a.first_message?.timestamp
+  //     ? new Date(a.first_message.timestamp).getTime()
+  //     : 0;
+  //   const timeB = b.first_message?.timestamp
+  //     ? new Date(b.first_message.timestamp).getTime()
+  //     : 0;
+  //   return timeB - timeA;
+  // });
+
+  const sortedChats = [...chatHistory]
+    .filter((chat) => chat.first_message) // Remove chats without messages
+    .sort(
+      (a, b) =>
+        new Date(b.first_message.timestamp).getTime() -
+        new Date(a.first_message.timestamp).getTime()
+    );
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <span className='cursor-pointer opacity-70'>
+          <Clock className='h-5 w-5' />
+        </span>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent className='ml-[180px] w-[200px] dark:bg-[#1b1b1b] bg-white shadow-md rounded-lg '>
+        <DropdownMenuLabel className='text-base font-semibold px-2 py-1'>
+          Chat History
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className='max-h-[200px] overflow-y-auto'>
+          {sortedChats.length > 0 ? (
+            sortedChats.map((chat) => {
+              const chatName = chat.first_message?.message || "No message";
+              const timestamp = chat.first_message?.timestamp
+                ? format(new Date(chat.first_message.timestamp), "MMM d, HH:mm")
+                : "Unknown time";
+
+              return (
+                <DropdownMenuItem
+                  key={chat.id}
+                  className='cursor-pointer px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 flex justify-between'
+                  onClick={() => onSelectChat(chat.name)}
+                >
+                  <span>{chatName}</span>
+                  {/* <span className='text-xs text-gray-500'>{timestamp}</span> */}
+                </DropdownMenuItem>
+              );
+            })
+          ) : (
+            <p className='text-sm px-3 py-2 text-gray-500'>No chat history</p>
+          )}
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+

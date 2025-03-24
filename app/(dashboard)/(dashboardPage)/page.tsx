@@ -67,14 +67,14 @@ console.log("stats", stats);
      completed_contracts,
    } = stats.data;
   return (
-    <>
+    <div className="">
       <NewsTicker />
-      <div className='grid grid-cols-12 gap-3 w-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px] p-2'>
+      <div className='grid grid-cols-12 gap-3 mt-[12px] w-full dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
         {/* left div */}
         <div className="col-span-12 lg:col-span-6 flex flex-col gap-3">
           {/* Freight Cards */}
           <div className="grid grid-cols-1 gap-3">
-            <div className="space-y-2 flex flex-col p-2 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
+            <div className="space-y-2 flex flex-col p-3 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
               <p className="text-sm">Pending Contract</p>
               <span className="flex items-center gap-2">
                 <span className="text-2xl font-satoshi">{active_contracts.count}</span>
@@ -127,7 +127,7 @@ console.log("stats", stats);
 
           {/* Contract Stats */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2 flex flex-col p-2 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
+            <div className="space-y-2 flex flex-col p-3 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
               <p className="text-sm">Active Contract</p>
               <span className="flex items-center gap-2">
                 <span className="text-2xl font-satoshi">{active_contracts.count}</span>
@@ -148,7 +148,7 @@ console.log("stats", stats);
               </span>
             </div>
 
-            <div className="space-y-2 flex flex-col p-2 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
+            <div className="space-y-2 flex flex-col p-3 border border-[#F1F1F1] rounded-[16px] bg-white dark:bg-[#1F1F1F] dark:border-gray-700 text-black dark:text-white">
               <p className="text-sm">Completed Contracts</p>
               <span className="flex items-center gap-2">
                 <span className="text-2xl font-satoshi">{completed_contracts.count}</span>
@@ -228,7 +228,7 @@ console.log("stats", stats);
             </div>
           </div> */}
 
-          <div className='h-full border border-[#F1F1F1] rounded-[24px] p-2 bg-white dark:bg-[#1f1f1f] dark:border-gray-700'>
+          <div className='h-full border border-[#F1F1F1] rounded-[24px] p-3 bg-white dark:bg-[#1f1f1f] dark:border-gray-700'>
             <CargoDetails />
           </div>
         </div>
@@ -240,7 +240,7 @@ console.log("stats", stats);
             <PaymentProcessing />
           </div>
         </div>
-        <div className='col-span-12'>
+        <div className='col-span-12 bg-white rounded-[16px]'>
           <DataTable
             title={"Active Contract"}
             columns={smartContractColumns}
@@ -249,6 +249,6 @@ console.log("stats", stats);
         </div>
         
       </div>
-    </>
+    </div>
   );
 }

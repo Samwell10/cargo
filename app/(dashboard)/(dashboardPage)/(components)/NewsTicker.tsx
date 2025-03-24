@@ -48,7 +48,7 @@ export const NewsTicker: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full h-[60px] p- rounded-[16px] bg-secondary border border-[#F1F1F1] flex items-center dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
+    <div className="w-full h-[60px] p- rounded-[16px] bg-white border border-[#F1F1F1] flex items-center dark:border-gray-700 dark:bg-[#1F1F1F] text-white overflow-hidden">
      <AnimatePresence mode='sync'>
         <motion.div
           key={currentNewsIndex}
