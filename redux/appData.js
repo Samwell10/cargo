@@ -453,6 +453,18 @@ export const api = createApi({
       query: (room_name) => `/communication/chatroom/messages/${room_name}/`,
       headers: { "Content-Type": "application/json" },
     }),
+    getChatLinks: builder.query({
+      query: (room_name) => `/communication/chatroom/${room_name}/links/`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getChatSearch: builder.query({
+      query: (room_name, search) => `/communication/chatroom/messages/${room_name}/search/?query=${search}`,
+      headers: { "Content-Type": "application/json" },
+    }),
+    getChatNotepad: builder.query({
+      query: (room_name) => `/communication/chatroom/${room_name}/notepad/`,
+      headers: { "Content-Type": "application/json" },
+    }),
     getUserByEmail: builder.query({
       query: (credentials) => ({
         url: `/user/check/`,
@@ -556,6 +568,12 @@ export const api = createApi({
       query: ({ contract_uid }) => `/contract/${contract_uid}/milestones/`,
       // query: (contract_uid) => `/contract/7AYBOM/milestones/`,
       providesTags: ["Milestones"],
+      headers: { "Content-Type": "application/json" },
+    }),
+    getTimelines: builder.query({
+      query: ({ contract_uid }) => `/contract/${contract_uid}/timelines/`,
+      // query: (contract_uid) => `/contract/7AYBOM/milestones/`,
+      // providesTags: ["Milestones"],
       headers: { "Content-Type": "application/json" },
     }),
     updateMilestone: builder.mutation({
@@ -987,5 +1005,9 @@ export const {
   useUpdateTaskStatusMutation,
   useGetPendingTaskQuery,
   useForgetPasswordMutation,
-  useResetPasswordMutation
+  useResetPasswordMutation,
+  useGetChatLinksQuery,
+  useGetChatSearchQuery,
+  useGetTimelinesQuery,
+  useGetChatNotepadQuery
 } = api;
