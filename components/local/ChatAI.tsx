@@ -306,7 +306,7 @@ export default function ChatAI({
   messagesEndRef: React.RefObject<HTMLDivElement>;
 }) {
   return (
-    <div className='flex flex-col h-full pb-10'>
+    <div className='flex flex-col h-full'>
       <div className='flex-1 overflow-y-auto p-2 space-y-3 no-scrollbar'>
         {!isChatStarted ? (
           <WelcomeScreen />
@@ -333,8 +333,8 @@ export default function ChatAI({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
         />
-        <Button className='ml-2 p-2 rounded-full' onClick={handleSendMessage}>
-          <Send className='w-5 h-5' />
+        <Button className='ml-2 p-2 w-[30px] h-[30px] rounded-full flex item-center justify-center' onClick={handleSendMessage}>
+          <Send className='' />
         </Button>
       </div>
     </div>

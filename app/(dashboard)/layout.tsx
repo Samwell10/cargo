@@ -16,6 +16,7 @@ import { SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import ChatAI from "@/components/local/ChatAI";
+import { motion } from "framer-motion";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -25,6 +26,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     console.log(openSidebar);
   }, [openSidebar]);
   const isMobile = useIsMobile();
+  const slideInVariants = {
+    hidden: { x: "100%", opacity: 0 },
+    visible: { x: 0, opacity: 1 },
+    exit: { x: "100%", opacity: 0 },
+  };
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
     <div className="bg-[#1A1A1A]">
@@ -43,18 +49,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         >
           <DashboardSidebar />
         </SidebarProvider>
-        <div className='bg-[#F1F1F1] dark:bg-[#1B1B1B] rounded-[24px] h-[91vh] overflow-scroll scrollbar-none content'>
+        <div className='bg-[#F1F1F1] dark:bg-[#1B1B1B] rounded-[24px] overflow-scroll h-[91vh] scrollbar-none content'>
           <div
-            className={`transition-all duration-300 rounded-t-[16px] p-[24px] w-full ${
+            className={`transition-all duration-300 rounded-t-[16px] p-[24px]  w-full ${
               open && !isMobile ? "mr-[25%]" : ""
             }`}
           >
             {children}
           </div>
         </div>
-        <div className="w-3/10 h-full bg-white rounded-[24px] ">
+        <motion.div 
+          variants={slideInVariants}
+          initial="hidden"
+          animate={open ? "visible" : "hidden"}
+          exit="exit"
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="w-3/10 h-full bg-white rounded-[24px]"
+        >
             {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -90,9 +103,9 @@ export function SkipperAi({
   };
 
   // Auto-scroll to latest message
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  // useEffect(() => {
+  //   messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  // }, [messages]);
 
   const handleSendMessage = async () => {
     if (!input.trim()) return;
@@ -218,7 +231,7 @@ export function SkipperAi({
   return(
     <>
       <div>
-        <div className='flex items-center justify-between w-full px-2'>
+        <div className='flex items-center justify-between w-full px-2 py-4'>
           {/* <span className='cursor-pointer opacity-70'>
             <Clock className='h-5 w-5' />
           </span> */}
@@ -239,7 +252,7 @@ export function SkipperAi({
           </span>
         </div>
         <Separator className='my-2 w-full' />
-        <div className='h-[80vh] flex flex-col'>
+        <div className='h-[79vh] flex flex-col'>
           <ChatAI
             messages={messages}
             input={input}
