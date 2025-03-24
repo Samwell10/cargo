@@ -213,7 +213,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar='sidebar'
             data-mobile='true'
-            className='fixed top-[68px] h-[calc(100vh-68px)] w-[--sidebar-width] p-0 text-sidebar-foreground [&>button]:hidden'
+            className='fixed top-[68px] w-[--sidebar-width] p-0 text-sidebar-foreground [&>button]:hidden'
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -263,7 +263,7 @@ const Sidebar = React.forwardRef<
         >
           <div
             data-sidebar='sidebar'
-            className='flex w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow'
+            className='flex w-full h-[91vh] flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow'
           >
             {children}
           </div>

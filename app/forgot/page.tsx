@@ -164,6 +164,13 @@ export default function ForgotPassword() {
                       </Button>
                     )}
                   </div>
+
+                  <p className='mt-4 text-base text-gray-500 text-center'>
+                    Already have an account?{" "}
+                    <a href='/login' className='font-semibold underline'>
+                      Login
+                    </a>
+                  </p>
                 </form>
               </Form>
             </div>

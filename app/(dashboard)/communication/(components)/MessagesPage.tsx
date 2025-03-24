@@ -53,6 +53,11 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const firstName = useSelector((state: RootState) => state.user.first_name);
   const lastName = useSelector((state: RootState) => state.user.last_name);
   const [roomName, setRoomName] = React.useState(room || "");
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const toggleSidebar = () => {
+    setIsCollapsed((prev) => !prev);
+  };
   const {
     data: allRooms,
     isLoading,
@@ -326,30 +331,45 @@ console.log("this is chat", chats)
   return (
     <div className='flex h-[83vh] mt-[40px]  bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]'>
       {/* Left Sidebar */}
-      <div className='w-[30%] border-r  p-4 flex flex-col '>
+      <div className={`${
+        isCollapsed ? "w-[100px] flex flex-col justify-center" : "w-[30%]"
+      } border-r p-4 flex flex-col transition-width duration-300`}>
         <div className='flex justify-between items-center mb-4'>
-          <h2 className='text-lg font-[500] text-gray-900 dark:text-white'>
-            Messages
-          </h2>
+          {!isCollapsed && (
+            <h2 className='text-lg font-[500] text-gray-900 dark:text-white'>
+              Messages
+            </h2>
+          )}
+          <div className="w-[45px] h-[45px] flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]">
+            <button
+              onClick={toggleSidebar}
+              className="text-[#1a1a1a] dark:text-gray-300"
+            >
+              {isCollapsed ? "→" : "←"}
+            </button>
+          </div>
+         
           {/* <div className='flex space-x-2 border rounded-full p-2'>
             <MoreHorizontalIcon className='w-5 h-5 text-gray-500 dark:text-gray-400' />
           </div> */}
         </div>
-        <div className='flex justify-between items-center mb-4'>
-          <div className='relative flex items-center w-full'>
-            <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />
-            <Input
-              type='text'
-              placeholder='Search'
-              value={searchTerm}
-              onChange={handleSearch}
-              className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px]'
-            />
-          </div>{" "}
-          {/* <div className='flex space-x-2'>
-            <ListFilter className='w-5 h-5 text-gray-500 dark:text-gray-400' />
-          </div> */}
-        </div>
+        {!isCollapsed && (
+          <div className='flex justify-between items-center mb-4'>
+            <div className='relative flex items-center w-full'>
+              <Search className='absolute left-4 text-gray-500 dark:text-gray-400 w-4 h-4' />
+              <Input
+                type='text'
+                placeholder='Search'
+                value={searchTerm}
+                onChange={handleSearch}
+                className='pl-10 bg-transparent focus:outline-none text-sm text-gray-700 dark:text-gray-300 w-full rounded-[999px]'
+              />
+            </div>{" "}
+            {/* <div className='flex space-x-2'>
+              <ListFilter className='w-5 h-5 text-gray-500 dark:text-gray-400' />
+            </div> */}
+          </div>
+        )}
         {/* Chat List */}
         <div className='overflow-y-auto h-full overflow-x-hidden w-full'>
           {filteredChats?.map((chat: any, index) => (
@@ -367,7 +387,7 @@ console.log("this is chat", chats)
             >
               {/* Profile Picture */}
               <div className='flex items-center space-x-3 w-full min-w-0'>
-                <div className='w-10 h-10 rounded-full overflow-hidden flex-shrink-0'>
+                <div className='flex-shrink-0'>
                   {/* <Image
                     src={
                       chat?.profile_image ||
@@ -387,27 +407,31 @@ console.log("this is chat", chats)
                 </div>
 
                 {/* Chat Details */}
-                <div className='flex flex-col flex-grow min-w-0'>
-                  <p className='text-sm font-semibold truncate'>
-                    {chat?.receiver?.first_name}{" "}
-                    {chat?.receiver?.last_name}
-                  </p>
-                  <p className='text-xs truncate text-gray-500 dark:text-gray-400'>
-                    {chat?.last_message?.message}
-                  </p>
-                </div>
+                {!isCollapsed && (
+                  <div className='flex flex-col flex-grow min-w-0'>
+                    <p className='text-sm font-semibold truncate'>
+                      {chat?.receiver?.first_name}{" "}
+                      {chat?.receiver?.last_name}
+                    </p>
+                    <p className='text-xs truncate text-gray-500 dark:text-gray-400'>
+                      {chat?.last_message?.message}
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Timestamp (Top Right) */}
-              <span className='text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0'>
-                {new Date(chat?.last_message?.timestamp).toLocaleTimeString(
-                  [],
-                  {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }
-                )}
-              </span>
+              {!isCollapsed && (
+                <span className='text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0'>
+                  {new Date(chat?.last_message?.timestamp).toLocaleTimeString(
+                    [],
+                    {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }
+                  )}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -427,7 +451,9 @@ console.log("this is chat", chats)
       </div>
 
       {/* Chat Section */}
-      <div className='w-[70%] border-r p-6 flex flex-col h-full'>
+      <div className={`${
+        isCollapsed ? "w-[calc(100%-70px)]" : "w-[70%]"
+      } border-r p-6 flex flex-col h-full`}>
         <div className='flex justify-between items-center mb-4'>
           <h2 className='text-lg font-bold text-gray-900 dark:text-white'>
             {activeChat}

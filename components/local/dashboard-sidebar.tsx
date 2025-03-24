@@ -80,8 +80,8 @@ export function DashboardSidebar() {
   ];
 
   return (
-    <Sidebar className="rounded-[24px]">
-      <SidebarContent className='bg-secondary  dark:bg-[#161616]'>
+    <Sidebar className="">
+      <SidebarContent className='bg-secondary mt-2 rounded-tl-[30px] dark:bg-[#161616]'>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>

@@ -43,14 +43,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
       <div className={`grid ${open ? "grid-cols-[1fr,320px]" : "grid-cols-[1fr]"} gap-[5px] overflow-hidden`}>
-        <div className={`grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-[91vh] rounded-[24px] dark:bg-[#161616] overflow-y-auto scrollbar-none content`}>
+        <div className={`grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-[91vh] rounded-t-[24px] dark:bg-[#161616] overflow-y-auto scrollbar-none content`}>
           <SidebarProvider
             className=''
             openSidebar={openSidebar}
           >
             <DashboardSidebar />
           </SidebarProvider>
-          <div className='dark:bg-[#1B1B1B] p-[24px] h-[94vh]'>
+          <div className='dark:bg-[#1B1B1B] p-[24px]'>
             <div
               className={`transition-all duration-300 w-full ${
                 open && !isMobile ? "mr-[25%]" : ""
@@ -66,7 +66,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             animate={open ? "visible" : "hidden"}
             exit="exit"
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="w-3/10 h-full bg-white rounded-[24px]"
+            className="w-3/10 h-full bg-white rounded-t-[24px]"
           >
               {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
           </motion.div>
