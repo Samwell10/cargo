@@ -16,15 +16,19 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  Edit2,
+  Save,
 } from "lucide-react";
 import ChatMessage from "./ChatMessage";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import {
+  useCreateChatNotepadMutation,
   useCreateChatRoomMutation,
   useGetChatLinksQuery,
   useGetChatMessagesQuery,
+  useGetChatNotepadQuery,
   useGetChatRoomsQuery,
   useGetTimelinesQuery,
 } from "@/redux/appData";
@@ -63,6 +67,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [searchTermLink, setSearchTermLink] = useState('');
   const [messageSearch, setmessageSearch] = useState('');
+  const [noteContent, setNoteContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
   const toggleSidebar = () => {
     setIsCollapsed((prev) => !prev);
   };
@@ -83,6 +89,14 @@ const MessagesPage = ({ room }: { room: string | null }) => {
     data: search,
     isLoadingSearch,
   } = useGetTimelinesQuery(room, messageSearch);
+  const {
+    data: noteData,
+    isLoadingNote,
+  } = useGetChatNotepadQuery(room);
+  const [
+    createNote,
+     { isLoading: isLoadingCreate , error},
+    ] = useCreateChatNotepadMutation();
   const [activeChat, setActiveChat] = useState(room || "");
   console.log("actice chat", activeChat);
   const chatsData = allRooms?.data || [];
@@ -358,12 +372,24 @@ console.log(timeline,"Timeline")
       .includes(searchTerm)
   );
 
+  const handleSaveNote = async (e) => {
+    const credentials = {content: e.target.value};
+    try {
+      await createNote({
+        room_name: room,
+        credentials
+      });
+    } catch (error) {
+      console.error('Failed to save note', error);
+    }
+  };
+    
   const renderSearchResults = () => {
     if (!messageSearch) {
       return (
         <div className="flex flex-col items-center justify-center h-full space-y-4 text-center">
-          <div className="w-32 h-32 bg-gray-800 rounded-full flex items-center justify-center">
-            <Search className="w-16 h-16 text-green-500" />
+          <div className="w-32 h-32 bg-[#FAFAFA] border border-[#EAECF0] rounded-full flex items-center justify-center">
+            <Search className="w-14 h-14 text-[#161616]" />
           </div>
           <div>
             <h3 className="text-white text-lg font-semibold">Search messages</h3>
@@ -488,8 +514,8 @@ console.log(timeline,"Timeline")
               placeholder="Search" 
               value={messageSearch}
               onChange={handleSearchMessage}
-              className="w-full pl-10 pr-3 py-2 bg-gray-800 rounded-md text-white 
-                placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full pl-10 pr-3 py-2 bg-white border border-[#F1F1F1] rounded-md text-[#161616] 
+                placeholder-[#161616] placeholder-[14px] focus:outline-none focus:ring-2 focus:ring-[#161616]"
             />
             <Search 
               className={`absolute right-3 top-1/2 -translate-y-1/2 
@@ -511,7 +537,7 @@ console.log(timeline,"Timeline")
               placeholder="Search" 
               value={searchTermLink}
               onChange={(e) => setSearchTermLink(e.target.value)}
-              className="w-full pl-10 pr-3 py-2 bg-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full pl-10 pr-3 py-2 bg-white border border-[#F1F1F1] rounded-md text-[#161616] placeholder-[#161616] placeholder-[14px] focus:outline-none focus:ring-2 focus:ring-[#161616]"
             />
           </div>
           {/* <div className="flex mb-3 space-x-2">
@@ -562,12 +588,44 @@ console.log(timeline,"Timeline")
     </div>
     ),
     'Personal notepad': (
-      <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-b-lg">
-        <textarea 
-          placeholder="Write your notes..." 
-          className="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600"
-          rows="4"
-        />
+      <div className="p-3 bg-white rounded-b-lg">
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Edit2 className="w-5 h-5 text-gray-400" />
+            <span className="text-[#161616] font-medium">Personal Notepad</span>
+          </div>
+
+          {isLoadingNote ? (
+            <div className="text-center text-gray-400 py-4">
+              Loading note...
+            </div>
+          ) : (
+            <div className="relative">
+              <textarea
+                defaultValue={noteData?.data?.content || ''}
+                onBlur={handleSaveNote}
+                placeholder="Start typing your note here..."
+                className={`w-full min-h-[250px] bg-[#1A1A1A] rounded-lg p-3 text-white 
+                  border border-transparent focus:border-green-500 focus:outline-none`}
+              />
+              {!noteData?.data?.content && (
+                <div className="absolute inset-0 flex items-center justify-center text-gray-500 pointer-events-none">
+                  No notes yet
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="text-xs text-gray-400">
+            Note: Your changes will be saved automatically when you stop typing
+          </div>
+
+          {isLoadingCreate && (
+            <div className="text-xs text-green-500">
+              Saving...
+            </div>
+          )}
+        </div>
       </div>
     )
   };
@@ -578,7 +636,7 @@ console.log(timeline,"Timeline")
 console.log("this is chat", chats)
   return (
     <div className="flex items-stretch gap-[10px]">
-      <div className={`flex h-[83vh] ${isCollapsed ? "w-[80%]" : "w-[100%]"} transition-width duration-300 mt-[0px] gap-[10px] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]`}>
+      <div className={`flex h-[83vh] ${isCollapsed ? "w-[75%]" : "w-[100%]"} transition-width duration-300 mt-[0px] gap-[10px] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]`}>
         {/* Left Sidebar */}
         <div className={`${
           isCollapsed ? "w-[100px] flex flex-col justify-center" : "w-[30%]"
@@ -805,7 +863,7 @@ console.log("this is chat", chats)
       </div>
        {/* Right Sidebar */}
        {isCollapsed && (
-       <div className='w-[20%] transition-width duration-300 bg-white rounded-[16px] p-4'>
+       <div className='w-[25%] h-[83vh] overflow-y-auto transition-width duration-300 bg-white rounded-[16px] p-4'>
           <div className='flex flex-col items-center space-y-3 mt-5'>
             <div className='w-20 h-20 flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]'>
               <p className="text-[16px] font-satoshi font-[700] text-[#161616]">
@@ -825,7 +883,7 @@ console.log("this is chat", chats)
                     ${openDropdown === title 
                       ? 'bg-gray-200 dark:bg-gray-600' 
                       : 'bg-gray-100 dark:bg-gray-700'} 
-                    rounded-lg text-gray-900 dark:text-white transition-all duration-300`}
+                    rounded-lg text-[#161616] text-[14px] dark:text-white transition-all duration-300`}
                 >
                   {title}
                   {openDropdown === title ? (
@@ -837,6 +895,7 @@ console.log("this is chat", chats)
                 
                 <div 
                   className={`grid transition-all duration-300 ease-in-out 
+                    border border-[#F1F1F1] rounded-b-[16px]
                     ${openDropdown === title 
                       ? 'grid-rows-[1fr] opacity-100' 
                       : 'grid-rows-[0fr] opacity-0'}`}

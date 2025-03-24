@@ -465,6 +465,29 @@ export const api = createApi({
       query: (room_name) => `/communication/chatroom/${room_name}/notepad/`,
       headers: { "Content-Type": "application/json" },
     }),
+    createChatNotepad: builder.mutation({
+      query: ({credentials, room_name}) => ({
+        url: `/communication/chatroom/${room_name}/notepad/`,
+
+        method: "POST",
+
+        body: credentials,
+
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+
+      onQueryStarted: async (arg, { queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          // console.log("kyc", r);
+        } catch (err) {
+          console.error("Register failed:", err);
+        }
+      },
+    }),
     getUserByEmail: builder.query({
       query: (credentials) => ({
         url: `/user/check/`,
@@ -1009,5 +1032,6 @@ export const {
   useGetChatLinksQuery,
   useGetChatSearchQuery,
   useGetTimelinesQuery,
-  useGetChatNotepadQuery
+  useGetChatNotepadQuery,
+  useCreateChatNotepadMutation,
 } = api;
