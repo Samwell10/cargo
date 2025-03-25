@@ -50,7 +50,7 @@ export default function ContractReport({ data }: { data: any[] }) {
         </TabsList>
         <Separator />
         <TabsContent value='active'>
-          <div className=' col-span-12'>
+          <div className='overflow-y-auto h-[520px] col-span-12'>
             <DataTable
               title={"Active Contract"}
               columns={smartContractColumns}
@@ -59,7 +59,7 @@ export default function ContractReport({ data }: { data: any[] }) {
           </div>
         </TabsContent>
         <TabsContent value='template'>
-          <div className='flex flex-col gap-3'>
+          <div className='flex flex-col h-[520px]   gap-3'>
             <StandardTemplates />
             {/* <CustomTemplates />
             <ClauseLibrary />

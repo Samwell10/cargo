@@ -33,7 +33,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
-    <div className="h-screen bg-[#1A1A1A]">
+    <div className="h-screen bg-[#1A1A1A] flex flex-col overflow-hidden">
       <Header
           openSidebar={openSidebar}
           setOpenSidebar={(openSidebar) => setOpenSidebar(openSidebar)}
@@ -42,34 +42,29 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           openNotification={openNotification}
           setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
-      <div className={`grid ${open ? "grid-cols-[1fr,320px]" : "grid-cols-[1fr]"} gap-[5px] overflow-hidden`}>
-        <div className={`grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-[91vh] rounded-t-[24px] dark:bg-[#161616] overflow-y-auto scrollbar-none content`}>
-          <SidebarProvider
-            className=''
-            openSidebar={openSidebar}
-          >
+      <div className={`flex flex-1 overflow-hidden transition-all duration-300 
+        ${open ? "grid grid-cols-[1fr,320px]" : "grid grid-cols-[1fr]"} 
+        gap-[5px]`}>
+        <div className={`transition-all duration-300 grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-full rounded-t-[24px] dark:bg-[#161616] overflow-hidden content`}>
+          <SidebarProvider openSidebar={openSidebar}>
             <DashboardSidebar />
           </SidebarProvider>
-          <div className='dark:bg-[#1B1B1B] p-[24px]'>
-            <div
-              className={`transition-all duration-300 w-full ${
-                open && !isMobile ? "mr-[25%]" : ""
-              }`}
-            >
+          <div className='dark:bg-[#1B1B1B] p-[24px] transition-all duration-300 h-full overflow-y-auto overflow-x-hidden'>
+            <div className={`transition-all duration-300 w-full h-full ${open && !isMobile ? "mr-[25%]" : ""}`}>
               {children}
             </div>
           </div>
         </div>
         <motion.div 
-            variants={slideInVariants}
-            initial="hidden"
-            animate={open ? "visible" : "hidden"}
-            exit="exit"
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="w-3/10 h-full bg-white rounded-t-[24px]"
-          >
-              {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
-          </motion.div>
+          variants={slideInVariants}
+          initial="hidden"
+          animate={open ? "visible" : "hidden"}
+          exit="exit"
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="w-3/10 h-full bg-white rounded-t-[24px] transition-all duration-300"
+        >
+          {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
+        </motion.div>
       </div>
     </div>
   );

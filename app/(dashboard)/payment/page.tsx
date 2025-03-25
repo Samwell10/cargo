@@ -9,7 +9,7 @@ import NewPayment from "./(components)/NewPayment";
 export default function Payment() {
   const [open, setOpen] = React.useState(false);
   return (
-    <div className='min-h-screen col-span-12 flex flex-col space-y-3 w-full bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px] p-2'>
+    <div className='h-full col-span-12 flex flex-col space-y-3 w-full overflow-y-auto bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px] p-2'>
       <div className='flex items-center justify-between'>
         <h2 className='text-xl lg:text-2xl font-medium font-satoshi'>
           Payment

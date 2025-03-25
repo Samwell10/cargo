@@ -36,6 +36,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { getCookie } from "@/lib/session";
 import { base_url } from "@/lib/constants";
+import { useRouter } from "next/navigation";
 
 export interface Message {
   id: string;
@@ -52,6 +53,7 @@ export interface Message {
 }
 
 const MessagesPage = ({ room }: { room: string | null }) => {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [socket, setSocket] = useState<WebSocket | null>(null);
@@ -113,24 +115,29 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   //     }
   //   }
   // }, [room, chatsData]);
-console.log(roomName,"receiver")
-console.log(timeline,"Timeline")
+  console.log(roomName,"receiver")
   const [createChatRoom] = useCreateChatRoomMutation();
   React.useEffect(() => {
     if (socket) {
       socket.onmessage = (event) => {
         const newMessage = JSON.parse(event.data);
-        console.log(newMessage);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: newMessage.id,
-            sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
-            message: newMessage.message, // Ensure correct key mapping
-            timestamp: newMessage.timestamp,
-            profile_image: newMessage.sender.profile_image,
-          },
-        ]);
+        setMessages((prev) => {
+          // Ensure no duplicate messages
+          const isDuplicate = prev.some(msg => msg.id === newMessage.id);
+          if (!isDuplicate) {
+            return [
+              ...prev,
+              {
+                id: newMessage.id,
+                sender: `${newMessage.sender.first_name} ${newMessage.sender.last_name}`,
+                message: newMessage.message,
+                timestamp: newMessage.timestamp,
+                profile_image: newMessage.sender.profile_image,
+              }
+            ];
+          }
+          return prev;
+        });
         refetch(); // Fetch new chat list when a new message arrives
       };
     }
@@ -209,9 +216,8 @@ console.log(timeline,"Timeline")
   };
 
   useEffect(() => {
-    
     if (roomName) {
-      setMessages([]); 
+      setMessages([]);
       createChatRoom({ name: roomName })
         .unwrap()
         .then(() => {
@@ -293,7 +299,7 @@ console.log(timeline,"Timeline")
           (msg) => !prev.some((existing) => existing.id === msg.id)
         );
   
-        return [...prev, ...uniqueMessages];
+        return [...uniqueMessages, ...prev ];
       });
     }
    
@@ -387,7 +393,7 @@ console.log(timeline,"Timeline")
   const renderSearchResults = () => {
     if (!messageSearch) {
       return (
-        <div className="flex flex-col items-center justify-center h-full space-y-4 text-center">
+        <div className="h-full flex flex-col items-center justify-center h-full space-y-4 text-center">
           <div className="w-32 h-32 bg-[#FAFAFA] border border-[#EAECF0] rounded-full flex items-center justify-center">
             <Search className="w-14 h-14 text-[#161616]" />
           </div>
@@ -629,11 +635,21 @@ console.log(timeline,"Timeline")
       </div>
     )
   };
-
   const toggleDropdown = (key) => {
     setOpenDropdown(openDropdown === key ? null : key);
   };
-console.log("this is chat", chats)
+  const handleChatSelect = (chat: any) => {
+    const fullName = `${chat?.receiver?.first_name} ${chat?.receiver?.last_name}`;
+
+    setMessages([]);
+    setRoomName(chat?.name);
+    setActiveChat(fullName);
+    if (chat?.name) {
+      router.push(`/communication/rooms/${chat.name}`);
+    }
+  };
+
+  console.log("this is chat", chats)
   return (
     <div className="flex items-stretch gap-[10px]">
       <div className={`flex h-[83vh] ${isCollapsed ? "w-[75%]" : "w-[100%]"} transition-width duration-300 mt-[0px] gap-[10px] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]`}>
@@ -647,18 +663,6 @@ console.log("this is chat", chats)
                 Messages
               </h2>
             )}
-            {/* <div className="w-[45px] h-[45px] flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]">
-              <button
-                onClick={toggleSidebar}
-                className="text-[#1a1a1a] dark:text-gray-300"
-              >
-                {isCollapsed ? "→" : "←"}
-              </button>
-            </div> */}
-          
-            {/* <div className='flex space-x-2 border rounded-full p-2'>
-              <MoreHorizontalIcon className='w-5 h-5 text-gray-500 dark:text-gray-400' />
-            </div> */}
           </div>
           {!isCollapsed && (
             <div className='flex justify-between items-center mb-4'>
@@ -687,10 +691,7 @@ console.log("this is chat", chats)
                     ? "border border-[#F1F1F1]"
                     : "bg-[transparent] dark:bg-gray-700 text-gray-900 dark:text-white"
                 }`}
-                onClick={() => {
-                  setActiveChat(`${chat?.receiver?.first_name} ${chat?.receiver?.last_name}`);
-                  setRoomName(chat?.name);
-                }}
+                onClick={() => handleChatSelect(chat)}
               >
                 {/* Profile Picture */}
                 <div className='flex items-center space-x-3 w-full min-w-0'>
