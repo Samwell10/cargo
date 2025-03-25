@@ -652,7 +652,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   console.log("this is chat", chats)
   return (
     <div className="flex items-stretch gap-[10px]">
-      <div className={`flex h-[83vh] ${isCollapsed ? "w-[75%]" : "w-[100%]"} transition-width duration-300 mt-[0px] gap-[10px] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]`}>
+      <div className={`flex h-[91vh] ${isCollapsed ? "w-[75%]" : "w-[100%]"} transition-width duration-300 mt-[0px] gap-[10px] bg-white dark:bg-[#1B1B1B] text-black dark:text-white rounded-[16px]`}>
         {/* Left Sidebar */}
         <div className={`${
           isCollapsed ? "w-[100px] flex flex-col justify-center" : "w-[30%]"
@@ -791,7 +791,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
             </div>
           </div> */}
 
-          <div className='overflow-y-auto flex-1'>
+          <div className='overflow-y-auto flex-1' >
             {messages
               .sort(
                 (a, b) =>
@@ -830,13 +830,14 @@ const MessagesPage = ({ room }: { room: string | null }) => {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
+                    messageref={messagesEndRef}
                     isSender={msg.sender === `${firstName} ${lastName}`}
                   />
                 );
 
                 return acc;
               }, [])}
-            <div ref={messagesEndRef} />
+            <div />
           </div>
 
           {/* Message Input */}
@@ -864,7 +865,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
       </div>
        {/* Right Sidebar */}
        {isCollapsed && (
-       <div className='w-[25%] h-[83vh] overflow-y-auto transition-width duration-300 bg-white rounded-[16px] p-4'>
+       <div className='w-[25%] h-[91vh] overflow-y-auto transition-width duration-300 bg-white rounded-[16px] p-4'>
           <div className='flex flex-col items-center space-y-3 mt-5'>
             <div className='w-20 h-20 flex items-center justify-center rounded-full bg-[#FAFAFA] border border-[#EAECF0]'>
               <p className="text-[16px] font-satoshi font-[700] text-[#161616]">

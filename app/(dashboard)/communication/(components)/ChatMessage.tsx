@@ -15,6 +15,7 @@ interface ChatMessageProps {
   message: string;
   timestamp: string;
   avatar: string;
+  messageref:any
 }
 
 export default function ChatMessage({
@@ -23,6 +24,7 @@ export default function ChatMessage({
   timestamp,
   avatar,
   isSender,
+  messageref
 }: ChatMessageProps  & { isSender: boolean }) {
   const [isHovered, setIsHovered] = useState(false);
   return (
@@ -34,6 +36,7 @@ export default function ChatMessage({
       }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      // ref={messageref}
     >
       {/* Avatar & Status Indicator */}
       {/* <div className='relative'>

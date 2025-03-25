@@ -31,6 +31,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     visible: { x: 0, opacity: 1 },
     exit: { x: "100%", opacity: 0 },
   };
+  const contentVariants = {
+    closed: { 
+      width: "100%",
+      transition: {
+        type: "spring",
+        stiffness: 300,
+        damping: 30
+      }
+    },
+    open: { 
+      width: "calc(126% - 320px)", // Adjust width when Skipper is open
+      transition: {
+        type: "spring",
+        stiffness: 300,
+        damping: 30
+      }
+    }
+  };
   return (
     // <div className='bg-secondary min-h-screen flex flex-col '>
     <div className="h-screen bg-[#1A1A1A] flex flex-col overflow-hidden">
@@ -42,10 +60,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           openNotification={openNotification}
           setOpenNotification={(openNotification) => setOpenNotification(openNotification)}
         />
-      <div className={`flex flex-1 overflow-hidden transition-all duration-300 
+      <div className={`flex flex-1 overflow-hidden  
         ${open ? "grid grid-cols-[1fr,320px]" : "grid grid-cols-[1fr]"} 
         gap-[5px]`}>
-        <div className={`transition-all duration-300 grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-full rounded-t-[24px] dark:bg-[#161616] overflow-hidden content`}>
+        <div 
+          className={`transition-width duration-300 grid grid-cols-[auto,1fr] bg-[#F1F1F1] h-full rounded-t-[24px] dark:bg-[#161616] overflow-hidden content`}
+          // animate={open ? "open" : "closed"}
+          // variants={contentVariants}
+        >
           <SidebarProvider openSidebar={openSidebar}>
             <DashboardSidebar />
           </SidebarProvider>
@@ -61,7 +83,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           animate={open ? "visible" : "hidden"}
           exit="exit"
           transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="w-3/10 h-full bg-white rounded-t-[24px] transition-all duration-300"
+          className="w-3/10 h-full bg-white rounded-t-[24px] transition-width duration-300"
         >
           {open && <SkipperAi open={open} setOpen={(open: boolean | ((prevState: boolean) => boolean)) => setOpen(open)}/>}
         </motion.div>
