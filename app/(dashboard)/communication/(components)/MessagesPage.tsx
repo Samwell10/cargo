@@ -42,6 +42,7 @@ export interface Message {
   id: string;
   sender: {
     username: string;
+  
   };
   content: string;
   message: string;
@@ -61,9 +62,11 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const username = useSelector((state: RootState) => state.user.username);
   const firstName = useSelector((state: RootState) => state.user.first_name);
   const lastName = useSelector((state: RootState) => state.user.last_name);
+
   const [roomName, setRoomName] = React.useState(room || "");
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -71,6 +74,8 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const [messageSearch, setmessageSearch] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [activeChat, setActiveChat] = useState(room || "");
+
   const toggleSidebar = () => {
     setIsCollapsed((prev) => !prev);
   };
@@ -98,11 +103,13 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   const [
     createNote,
      { isLoading: isLoadingCreate , error},
-    ] = useCreateChatNotepadMutation();
-  const [activeChat, setActiveChat] = useState(room || "");
-  console.log("actice chat", activeChat);
+  ] = useCreateChatNotepadMutation();
+  const [createChatRoom] = useCreateChatRoomMutation();
   const chatsData = allRooms?.data || [];
+
+  console.log("actice chat", activeChat);
   console.log("chdata",chatsData);
+  console.log(roomName,"receiver")
   
   // useEffect(() => {
   //   if (room && chatsData.length) {
@@ -115,12 +122,40 @@ const MessagesPage = ({ room }: { room: string | null }) => {
   //     }
   //   }
   // }, [room, chatsData]);
-  console.log(roomName,"receiver")
-  const [createChatRoom] = useCreateChatRoomMutation();
+
+  const connectWebSocket = (room: string) => {
+    if (socket) {
+      socket.close(); // Close existing WebSocket before reconnecting
+    }
+
+    const token = getCookie("access_token");
+    const wsUrl = `${base_url}ws/chat/${room}/?token=${token}`;
+    console.log("🔗 Connecting WebSocket:", wsUrl);
+
+    const ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => console.log("✅ WebSocket connected.");
+    
+    // ws.onmessage = (event) => {
+    //   try {
+    //     const data = JSON.parse(event.data);
+    //     console.log(event.data, "data");
+    //     setMessages((prevMessages) => [...prevMessages, data]);
+    //   } catch (error) {
+    //     console.error("❌ Failed to parse WebSocket message:", error);
+    //   }
+    // };
+    ws.onerror = (error) => console.error("❌ WebSocket error:", error);
+    ws.onclose = () => console.log("❌ WebSocket disconnected.");
+
+    setSocket(ws);
+  };
+
   React.useEffect(() => {
     if (socket) {
       socket.onmessage = (event) => {
         const newMessage = JSON.parse(event.data);
+        console.log("new message", newMessage)
         setMessages((prev) => {
           // Ensure no duplicate messages
           const isDuplicate = prev.some(msg => msg.id === newMessage.id);
@@ -187,34 +222,7 @@ const MessagesPage = ({ room }: { room: string | null }) => {
 
   console.log("jjj", chatMessages);
 
-  const connectWebSocket = (room: string) => {
-    if (socket) {
-      socket.close(); // Close existing WebSocket before reconnecting
-    }
-
-    const token = getCookie("access_token");
-    const wsUrl = `${base_url}ws/chat/${room}/?token=${token}`;
-    console.log("🔗 Connecting WebSocket:", wsUrl);
-
-    const ws = new WebSocket(wsUrl);
-
-    ws.onopen = () => console.log("✅ WebSocket connected.");
-    
-    // ws.onmessage = (event) => {
-    //   try {
-    //     const data = JSON.parse(event.data);
-    //     console.log(event.data, "data");
-    //     setMessages((prevMessages) => [...prevMessages, data]);
-    //   } catch (error) {
-    //     console.error("❌ Failed to parse WebSocket message:", error);
-    //   }
-    // };
-    ws.onerror = (error) => console.error("❌ WebSocket error:", error);
-    ws.onclose = () => console.log("❌ WebSocket disconnected.");
-
-    setSocket(ws);
-  };
-
+  
   useEffect(() => {
     if (roomName) {
       setMessages([]);
